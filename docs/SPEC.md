@@ -77,6 +77,7 @@ Out of scope: accounts, persistence, recording, moderation, hosting LiveKit itse
 | HOME-1 | Shows Create and Join tabs; Create is the default. | B |
 | HOME-2 | "Create private room" calls `/api/rooms` and displays the room link and the room key as separate, individually copyable values. | B/U |
 | HOME-3 | An "Open room" action navigates to `/room/<roomId>` carrying the key to the room page. | B/U (see GAP-1) |
+| HOME-2a | A "Copy link with key" button copies `<joinUrl>#key=<key>`; the key sits in the fragment, so the room page pre-fills it (JOIN-2). The plain room link stays keyless (ROOM-3). | B/U |
 | HOME-4 | Join tab: user pastes a room link and key; empty key → notice "Paste the room key before joining."; invalid URL → "Paste a valid room link."; otherwise navigates to the room page with the key. | B |
 | HOME-5 | Creation failure shows an error notice and re-enables the button. | B |
 
@@ -100,6 +101,8 @@ Out of scope: accounts, persistence, recording, moderation, hosting LiveKit itse
 | LIVE-3 | Mute toggle enables/disables the microphone and reflects state in label and style. | M |
 | LIVE-4 | Screen-share toggle starts/stops sharing (with audio); the shared track is shown on the stage for all participants; otherwise an empty-state message is shown. | M |
 | LIVE-5 | Remote audio tracks are attached on subscribe and removed on unsubscribe. | M |
+| LIVE-8 | A "Copy invite link (includes key)" control in the call controls copies `<origin>/room/<roomId>#key=<key>` and briefly shows "Link copied". | B/U |
+| LIVE-9 | A noise-cancellation toggle (on by default) in the call controls sets the browser's built-in noise suppression, echo cancellation and auto-gain on the microphone. Changing it restarts the live mic track, or applies on next unmute if there is none. Processing happens on the user's device. | B/U |
 | LIVE-6 | Leave disconnects and returns to the pre-join form. Unmounting the page disconnects. | M |
 | LIVE-7 | A server-initiated disconnect returns the UI to idle and clears participants and screen. | M |
 

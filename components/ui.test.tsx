@@ -42,6 +42,42 @@ describe("room UI", () => {
     );
   });
 
+  it("copies a link that carries the key in the fragment", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.assign(navigator, { clipboard: { writeText } });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          roomId: "room_123456",
+          roomKey: "key_123456789012345",
+          joinUrl: "https://voice.example/room/room_123456",
+        }),
+      }),
+    );
+
+    render(<HomeShell />);
+    await userEvent.click(screen.getByRole("button", { name: /create private/i }));
+    await userEvent.click(
+      await screen.findByRole("button", { name: /copy link with key/i }),
+    );
+
+    expect(writeText).toHaveBeenCalledWith(
+      "https://voice.example/room/room_123456#key=key_123456789012345",
+    );
+  });
+
+  it("pre-fills the room key from the URL fragment", async () => {
+    window.history.replaceState(null, "", "/room/room_123456#key=key_123456789012345");
+    render(<RoomShell roomId="room_123456" />);
+
+    await waitFor(() =>
+      expect(screen.getByLabelText(/room key/i)).toHaveValue("key_123456789012345"),
+    );
+    expect(window.location.hash).toBe("");
+  });
+
   it("requires a display name and room key before joining", async () => {
     render(<RoomShell roomId="room_123456" />);
 

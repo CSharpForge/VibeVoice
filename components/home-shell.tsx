@@ -4,6 +4,7 @@ import {
   Copy,
   DoorOpen,
   KeyRound,
+  Link2,
   Lock,
   Plus,
   ShieldCheck,
@@ -60,6 +61,12 @@ export function HomeShell() {
     } catch {
       setNotice("Paste a valid room link.");
     }
+  }
+
+  // The key goes in the fragment (#key=), which browsers never send to the
+  // server; the room page reads it into the form and strips it from the URL.
+  function linkWithKey(created: CreatedRoom) {
+    return `${created.joinUrl}#key=${encodeURIComponent(created.roomKey)}`;
   }
 
   async function copy(value: string, label: string) {
@@ -175,6 +182,19 @@ export function HomeShell() {
                       </button>
                     </div>
                   </div>
+
+                  <button
+                    className="button secondary"
+                    onClick={() =>
+                      copy(
+                        linkWithKey(room),
+                        "Link with key (anyone with it can join)",
+                      )
+                    }
+                    type="button"
+                  >
+                    <Link2 size={16} /> Copy link with key
+                  </button>
 
                   <a
                     className="button"

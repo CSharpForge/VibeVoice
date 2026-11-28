@@ -1,7 +1,10 @@
 "use client";
 
 import {
+  AudioLines,
+  Check,
   KeyRound,
+  Link2,
   Maximize,
   Mic,
   MicOff,
@@ -14,6 +17,8 @@ import {
   Users,
 } from "lucide-react";
 import {
+  type AudioCaptureOptions,
+  LocalAudioTrack,
   LocalTrack,
   Participant,
   RemoteTrack,
@@ -54,6 +59,18 @@ type TokenResponse = {
   url: string;
 };
 
+// The browser's own WebRTC audio processing: it runs on the user's device, so
+// nothing extra leaves it. voiceIsolation is a stronger, experimental mode that
+// browsers without it simply ignore.
+function micOptions(noiseCancellation: boolean): AudioCaptureOptions {
+  return {
+    noiseSuppression: noiseCancellation,
+    echoCancellation: true,
+    autoGainControl: true,
+    voiceIsolation: noiseCancellation,
+  };
+}
+
 export function RoomShell({
   roomId,
 }: {
@@ -72,7 +89,9 @@ export function RoomShell({
   const [sharing, setSharing] = useState(false);
   const [micIntro, setMicIntro] = useState(false);
   const [micNotice, setMicNotice] = useState("");
+  const [noiseCancellation, setNoiseCancellation] = useState(true);
   const [audioBlocked, setAudioBlocked] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
   // getDisplayMedia is missing on iOS and most phone browsers: viewers can
   // still watch a share there, they just can't start one.
   const [canShare, setCanShare] = useState(false);
@@ -109,6 +128,19 @@ export function RoomShell({
       roomRef.current = null;
     };
   }, []);
+
+  // Invite link for this room, key in the fragment (#key=) so it is never sent
+  // to the server; whoever opens it lands on the join form with the key filled.
+  async function copyInviteLink() {
+    const url = `${window.location.origin}/room/${roomId}#key=${encodeURIComponent(roomKey)}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setLinkCopied(true);
+      window.setTimeout(() => setLinkCopied(false), 2000);
+    } catch {
+      setMicNotice("Couldn't copy the link. Copy it from the address bar instead.");
+    }
+  }
 
   async function joinRoom(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -176,7 +208,10 @@ export function RoomShell({
   // listening: stay connected, muted, and say why.
   async function enableMicrophone(room: Room) {
     try {
-      await room.localParticipant.setMicrophoneEnabled(true);
+      await room.localParticipant.setMicrophoneEnabled(
+        true,
+        micOptions(noiseCancellation),
+      );
       setMuted(false);
       setMicNotice("");
     } catch {
@@ -284,6 +319,26 @@ export function RoomShell({
     }
     await room.localParticipant.setMicrophoneEnabled(false);
     setMuted(true);
+  }
+
+  // Applies to the live mic track by restarting capture with new constraints,
+  // so it works mid-call. With no track yet (listen-only, or never unmuted) the
+  // choice is used the next time the microphone is enabled.
+  async function toggleNoiseCancellation() {
+    const next = !noiseCancellation;
+    setNoiseCancellation(next);
+    const track = roomRef.current?.localParticipant.getTrackPublication(
+      Track.Source.Microphone,
+    )?.track;
+    if (!(track instanceof LocalAudioTrack)) {
+      return;
+    }
+    try {
+      await track.restartTrack(micOptions(next));
+    } catch {
+      setNoiseCancellation(!next);
+      setMicNotice("Couldn't change noise cancellation. Try again.");
+    }
   }
 
   async function toggleScreenShare() {
@@ -545,6 +600,24 @@ export function RoomShell({
             >
               {muted ? <MicOff /> : <Mic />}
             </button>
+            <button
+              aria-label={
+                noiseCancellation
+                  ? "Turn off noise cancellation"
+                  : "Turn on noise cancellation"
+              }
+              aria-pressed={noiseCancellation}
+              className={noiseCancellation ? "icon-button active" : "icon-button"}
+              onClick={() => void toggleNoiseCancellation()}
+              title={
+                noiseCancellation
+                  ? "Noise cancellation on"
+                  : "Noise cancellation off"
+              }
+              type="button"
+            >
+              <AudioLines />
+            </button>
             {canShare ? (
               <button
                 aria-label={sharing ? "Stop screen share" : "Start screen share"}
@@ -556,6 +629,15 @@ export function RoomShell({
                 <MonitorUp />
               </button>
             ) : null}
+            <button
+              aria-label={linkCopied ? "Link copied" : "Copy invite link (includes key)"}
+              className={linkCopied ? "icon-button active" : "icon-button"}
+              onClick={() => void copyInviteLink()}
+              title={linkCopied ? "Link copied" : "Copy invite link (includes key)"}
+              type="button"
+            >
+              {linkCopied ? <Check /> : <Link2 />}
+            </button>
             <button
               aria-label="Leave room"
               className="icon-button danger"
