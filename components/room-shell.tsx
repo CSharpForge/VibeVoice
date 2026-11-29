@@ -32,6 +32,7 @@ import {
   Track,
 } from "livekit-client";
 import Link from "next/link";
+import { createRnnoiseProcessor } from "../lib/rnnoise";
 import { playJoinTone, playLeaveTone } from "../lib/tones";
 import {
   clampZoom,
@@ -64,15 +65,18 @@ type TokenResponse = {
   url: string;
 };
 
-// The browser's own WebRTC audio processing: it runs on the user's device, so
-// nothing extra leaves it. voiceIsolation is a stronger, experimental mode that
-// browsers without it simply ignore.
-function micOptions(noiseCancellation: boolean): AudioCaptureOptions {
+// Noise cancellation normally comes from RNNoise (lib/rnnoise.ts), which runs
+// on the user's device and is much better than the browser's own suppression
+// at clicks and keystrokes. The browser's suppression (voiceIsolation is a
+// stronger, experimental mode that browsers without it ignore) is only the
+// fallback when RNNoise cannot run, so by default it is off to avoid
+// processing the voice twice.
+function micOptions(browserSuppression = false): AudioCaptureOptions {
   return {
-    noiseSuppression: noiseCancellation,
+    noiseSuppression: browserSuppression,
     echoCancellation: true,
     autoGainControl: true,
-    voiceIsolation: noiseCancellation,
+    voiceIsolation: browserSuppression,
   };
 }
 
@@ -110,6 +114,9 @@ export function RoomShell({
   const [micIntro, setMicIntro] = useState(false);
   const [micNotice, setMicNotice] = useState("");
   const [noiseCancellation, setNoiseCancellation] = useState(true);
+  // True while the mic is captured with the browser's own suppression, which
+  // is the fallback for when RNNoise is unavailable.
+  const browserSuppressionRef = useRef(false);
   const [audioBlocked, setAudioBlocked] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
   // getDisplayMedia is missing on iOS and most phone browsers: viewers can
@@ -231,10 +238,20 @@ export function RoomShell({
     try {
       await room.localParticipant.setMicrophoneEnabled(
         true,
-        micOptions(noiseCancellation),
+        micOptions(browserSuppressionRef.current),
       );
       setMuted(false);
       setMicNotice("");
+      const track = room.localParticipant.getTrackPublication(
+        Track.Source.Microphone,
+      )?.track;
+      if (track instanceof LocalAudioTrack) {
+        // The mic works without it, so a filter failure must not read as a
+        // blocked microphone.
+        await applyNoiseCancellation(track, noiseCancellation).catch(() =>
+          setMicNotice("Noise cancellation isn't available in this browser."),
+        );
+      }
     } catch {
       setMuted(true);
       setMicNotice(
@@ -401,9 +418,35 @@ export function RoomShell({
     setMuted(true);
   }
 
-  // Applies to the live mic track by restarting capture with new constraints,
-  // so it works mid-call. With no track yet (listen-only, or never unmuted) the
-  // choice is used the next time the microphone is enabled.
+  // Puts RNNoise on the mic track (or takes it off). If RNNoise cannot run in
+  // this browser, falls back to the browser's own suppression instead.
+  async function applyNoiseCancellation(track: LocalAudioTrack, on: boolean) {
+    if (!on) {
+      await track.stopProcessor();
+      if (browserSuppressionRef.current) {
+        await track.restartTrack(micOptions(false));
+        browserSuppressionRef.current = false;
+      }
+      return;
+    }
+    if (track.getProcessor()) {
+      return;
+    }
+    try {
+      if (browserSuppressionRef.current) {
+        await track.restartTrack(micOptions(false));
+        browserSuppressionRef.current = false;
+      }
+      await track.setProcessor(createRnnoiseProcessor());
+    } catch {
+      await track.restartTrack(micOptions(true));
+      browserSuppressionRef.current = true;
+    }
+  }
+
+  // Applies to the live mic track, so it works mid-call. With no track yet
+  // (listen-only, or never unmuted) the choice is used the next time the
+  // microphone is enabled.
   async function toggleNoiseCancellation() {
     const next = !noiseCancellation;
     setNoiseCancellation(next);
@@ -414,7 +457,7 @@ export function RoomShell({
       return;
     }
     try {
-      await track.restartTrack(micOptions(next));
+      await applyNoiseCancellation(track, next);
     } catch {
       setNoiseCancellation(!next);
       setMicNotice("Couldn't change noise cancellation. Try again.");

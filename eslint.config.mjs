@@ -5,7 +5,7 @@ const config = [
   ...nextVitals,
   ...nextTypescript,
   {
-    ignores: [".next/**", "node_modules/**", "coverage/**", "vitest.setup.ts"],
+    ignores: [".next/**", "node_modules/**", "coverage/**", "vitest.setup.ts", "public/rnnoise/**"],
   },
 ];
 

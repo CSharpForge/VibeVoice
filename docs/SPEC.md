@@ -102,7 +102,7 @@ Out of scope: accounts, persistence, recording, moderation, hosting LiveKit itse
 | LIVE-4 | Screen-share toggle starts/stops sharing (with audio); the shared track is shown on the stage for all participants; otherwise an empty-state message is shown. | M |
 | LIVE-5 | Remote audio tracks are attached on subscribe and removed on unsubscribe. | M |
 | LIVE-8 | A "Copy invite link (includes key)" control in the call controls copies `<origin>/room/<roomId>#key=<key>` and briefly shows "Link copied". | B/U |
-| LIVE-9 | A noise-cancellation toggle (on by default) in the call controls sets the browser's built-in noise suppression, echo cancellation and auto-gain on the microphone. Changing it restarts the live mic track, or applies on next unmute if there is none. Processing happens on the user's device. | B/U |
+| LIVE-9 | A noise-cancellation toggle (on by default) in the call controls runs the microphone through RNNoise (`@sapphi-red/web-noise-suppressor`, an AudioWorklet loaded from this app's own origin) before it is sent, which handles clicks and keystrokes far better than the browser's built-in suppression. The mic is captured with echo cancellation and auto-gain but without the browser's noise suppression, which is used only as a fallback when RNNoise cannot run. Toggling applies to the live mic track, or on next unmute if there is none. Processing happens on the user's device. | B/U |
 | LIVE-6 | Leave disconnects and returns to the pre-join form. Unmounting the page disconnects. | M |
 | LIVE-7 | A server-initiated disconnect returns the UI to idle and clears participants and screen. | M |
 

@@ -10,10 +10,19 @@ type Handler = (...args: unknown[]) => void;
 const setMicrophoneEnabled = vi.hoisted(() => vi.fn());
 // When set, someone is already screen sharing at the moment we connect.
 const sharing = vi.hoisted(() => ({ active: false }));
+type MicTrack = {
+  setProcessor: ReturnType<typeof vi.fn>;
+  stopProcessor: ReturnType<typeof vi.fn>;
+  getProcessor: ReturnType<typeof vi.fn>;
+  restartTrack: ReturnType<typeof vi.fn>;
+};
 // The live fake room and the stream's audio track, so a test can fire events.
 const live = vi.hoisted(() => ({
   room: null as null | { handlers: Map<string, (...args: unknown[]) => void> },
   streamTrack: null as unknown,
+  // The local mic track the fake room reports, if a test wants one.
+  micTrack: null as null | MicTrack,
+  makeMicTrack: (() => null) as unknown as () => MicTrack,
 }));
 
 // Regression test for the "late joiner cannot hear people already in the room" bug:
@@ -33,7 +42,8 @@ vi.mock("livekit-client", async () => {
       name: "Me",
       isScreenShareEnabled: false,
       setMicrophoneEnabled,
-      getTrackPublication: vi.fn().mockReturnValue(undefined),
+      getTrackPublication: () =>
+        live.micTrack ? { track: live.micTrack } : undefined,
     };
 
     on(event: string, handler: Handler) {
@@ -82,6 +92,14 @@ vi.mock("livekit-client", async () => {
     disconnect = vi.fn().mockResolvedValue(undefined);
   }
 
+  live.makeMicTrack = () =>
+    Object.assign(Object.create(actual.LocalAudioTrack.prototype), {
+      setProcessor: vi.fn().mockResolvedValue(undefined),
+      stopProcessor: vi.fn().mockResolvedValue(undefined),
+      getProcessor: vi.fn().mockReturnValue(undefined),
+      restartTrack: vi.fn().mockResolvedValue(undefined),
+    });
+
   return { ...actual, Room: FakeRoom };
 });
 
@@ -94,6 +112,7 @@ describe("remote audio", () => {
 
   afterEach(() => {
     sharing.active = false;
+    live.micTrack = null;
     vi.restoreAllMocks();
     delete (HTMLElement.prototype as Partial<HTMLElement>).requestFullscreen;
   });
@@ -154,7 +173,7 @@ describe("remote audio", () => {
     ).toBeInTheDocument();
   });
 
-  it("captures the mic with noise cancellation on, and honours turning it off", async () => {
+  async function joinRoom() {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue({
@@ -162,32 +181,57 @@ describe("remote audio", () => {
         json: async () => ({ token: "t", url: "ws://livekit.test" }),
       }),
     );
-
     render(<RoomShell roomId="room_123456" />);
     await userEvent.type(screen.getByLabelText(/display name/i), "Bob");
     await userEvent.type(screen.getByLabelText(/room key/i), "key_123456789012345");
     await userEvent.click(screen.getByRole("button", { name: /join room/i }));
+  }
+
+  it("filters the mic with RNNoise by default, and removes it when turned off", async () => {
+    const mic = (live.micTrack = live.makeMicTrack());
+    await joinRoom();
 
     const toggle = await screen.findByRole("button", {
       name: /turn off noise cancellation/i,
     });
     expect(toggle).toHaveAttribute("aria-pressed", "true");
+    // Raw capture (the browser's own suppression would double-process it).
     expect(setMicrophoneEnabled).toHaveBeenLastCalledWith(
       true,
-      expect.objectContaining({ noiseSuppression: true, echoCancellation: true }),
+      expect.objectContaining({ noiseSuppression: false, echoCancellation: true }),
+    );
+    await vi.waitFor(() =>
+      expect(mic.setProcessor).toHaveBeenCalledWith(
+        expect.objectContaining({ name: "rnnoise" }),
+      ),
     );
 
-    // No live track to restart here, so the choice applies on the next unmute.
     await userEvent.click(toggle);
+    expect(mic.stopProcessor).toHaveBeenCalled();
     expect(
       screen.getByRole("button", { name: /turn on noise cancellation/i }),
     ).toHaveAttribute("aria-pressed", "false");
-    await userEvent.click(screen.getByRole("button", { name: /mute microphone/i }));
-    await userEvent.click(screen.getByRole("button", { name: /unmute microphone/i }));
-    expect(setMicrophoneEnabled).toHaveBeenLastCalledWith(
-      true,
-      expect.objectContaining({ noiseSuppression: false }),
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /turn on noise cancellation/i }),
     );
+    await vi.waitFor(() => expect(mic.setProcessor).toHaveBeenCalledTimes(2));
+  });
+
+  it("falls back to the browser's suppression when RNNoise cannot run", async () => {
+    const mic = (live.micTrack = live.makeMicTrack());
+    mic.setProcessor.mockRejectedValue(new Error("no AudioWorklet"));
+    await joinRoom();
+
+    await vi.waitFor(() =>
+      expect(mic.restartTrack).toHaveBeenCalledWith(
+        expect.objectContaining({ noiseSuppression: true }),
+      ),
+    );
+    // Still in the room with a live mic.
+    expect(
+      await screen.findByRole("button", { name: /mute microphone/i }),
+    ).toBeInTheDocument();
   });
 
   it("plays audio from participants who were in the room before we joined", async () => {

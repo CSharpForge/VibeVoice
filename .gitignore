@@ -16,3 +16,6 @@ dev-server*.log
 
 # TypeScript incremental build cache
 *.tsbuildinfo
+
+# Copied from node_modules by scripts/copy-rnnoise.mjs
+/public/rnnoise/

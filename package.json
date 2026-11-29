@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/copy-rnnoise.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/copy-rnnoise.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
@@ -11,6 +13,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@sapphi-red/web-noise-suppressor": "^0.4.2",
     "clsx": "2.1.1",
     "livekit-client": "2.19.2",
     "livekit-server-sdk": "2.15.4",

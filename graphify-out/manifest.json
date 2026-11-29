@@ -42,9 +42,9 @@
     "semantic_hash": ""
   },
   "components/room-shell.tsx": {
-    "mtime": 1795923270.7910771,
-    "seen": 1795923556.5039864,
-    "ast_hash": "bc15bc453457ce5e510f813e31d11dbd",
+    "mtime": 1795924392.6645648,
+    "seen": 1795924816.7475553,
+    "ast_hash": "f01d3a69660a67a4d47e00aca1096501",
     "semantic_hash": ""
   },
   "components/ui.test.tsx": {
@@ -90,21 +90,21 @@
     "semantic_hash": ""
   },
   "next-env.d.ts": {
-    "mtime": 1795923554.8508003,
-    "seen": 1795923556.5040095,
+    "mtime": 1795924785.146555,
+    "seen": 1795924816.7475874,
     "ast_hash": "2a74d3909800ca5467fa83b0ab4a4890",
     "semantic_hash": ""
   },
   "next.config.ts": {
-    "mtime": 1795923494.8428855,
-    "seen": 1795923556.5040112,
-    "ast_hash": "b876f5c07f0904679e05ff2aced72420",
+    "mtime": 1795924389.269475,
+    "seen": 1795924816.7475893,
+    "ast_hash": "e2870ed3241189156016d4c5fe91dddf",
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1795744708.294487,
-    "seen": 1795744976.2279558,
-    "ast_hash": "5914bb58cc31c79baf27f01c1c150666",
+    "mtime": 1795924379.1761408,
+    "seen": 1795924816.7475917,
+    "ast_hash": "2604a4106c37c494f8e1eb6f5a50a32d",
     "semantic_hash": ""
   },
   "tsconfig.json": {
@@ -186,9 +186,9 @@
     "semantic_hash": ""
   },
   "components/room-shell.audio.test.tsx": {
-    "mtime": 1795923308.524369,
-    "seen": 1795923556.5039828,
-    "ast_hash": "79e5467843ac3601408c5c21c2c43400",
+    "mtime": 1795924435.8970346,
+    "seen": 1795924816.7475522,
+    "ast_hash": "3985e0823f9d3ee5cfacc68c12bffdf0",
     "semantic_hash": ""
   },
   "deploy/deploy.sh": {
@@ -204,9 +204,9 @@
     "semantic_hash": ""
   },
   "docs/SPEC.md": {
-    "mtime": 1795908371.5223913,
-    "seen": 1795915658.5657792,
-    "ast_hash": "72b04f8bb74b031a56d7438304fa2b29",
+    "mtime": 1795924785.1719403,
+    "seen": 1795924816.7477024,
+    "ast_hash": "b4222cbf762c20623c9fe0a5af72e9fb",
     "semantic_hash": ""
   },
   "lib/zoom.test.ts": {
@@ -237,6 +237,18 @@
     "mtime": 1795918553.5846462,
     "seen": 1795920435.123463,
     "ast_hash": "789f226b0a8f4dfeca1cb1c24a49bc81",
+    "semantic_hash": ""
+  },
+  "lib/rnnoise.ts": {
+    "mtime": 1795924575.4503176,
+    "seen": 1795924816.747573,
+    "ast_hash": "ff1b29df02a794cf8ffca97dcf8cefc8",
+    "semantic_hash": ""
+  },
+  "scripts/copy-rnnoise.mjs": {
+    "mtime": 1795924379.0703647,
+    "seen": 1795924816.7475948,
+    "ast_hash": "19fd89fa2ee7c5a1b633850c1f648181",
     "semantic_hash": ""
   }
 }
