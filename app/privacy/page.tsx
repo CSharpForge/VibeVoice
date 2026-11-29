@@ -47,6 +47,12 @@ export default function PrivacyPage() {
             in the room by our own LiveKit server and are not written to disk.
           </li>
           <li>
+            So that reloading the page puts you back in the room, your browser
+            keeps your display name and the room key in this tab&apos;s session
+            storage. It stays on your device, is cleared when you leave the room
+            or close the tab, and is only ever sent to us in the request to join.
+          </li>
+          <li>
             Calls are encrypted in transit, but they are not end-to-end
             encrypted: the server that relays them can technically access the
             media while it passes through.

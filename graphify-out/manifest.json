@@ -42,9 +42,9 @@
     "semantic_hash": ""
   },
   "components/room-shell.tsx": {
-    "mtime": 1795924392.6645648,
-    "seen": 1795924816.7475553,
-    "ast_hash": "f01d3a69660a67a4d47e00aca1096501",
+    "mtime": 1795925678.8667831,
+    "seen": 1795925820.9790869,
+    "ast_hash": "2dd89cec5eb05f3d658d86474fa73bbc",
     "semantic_hash": ""
   },
   "components/ui.test.tsx": {
@@ -54,9 +54,9 @@
     "semantic_hash": ""
   },
   "eslint.config.mjs": {
-    "mtime": 1795738846.7637515,
-    "seen": 1795744389.7443073,
-    "ast_hash": "ab4650a37773b3e9b5f811a89fa0270a",
+    "mtime": 1795924830.8041961,
+    "seen": 1795925820.9790945,
+    "ast_hash": "33310d6307d8c21ec1cd7ca97a1926eb",
     "semantic_hash": ""
   },
   "lib/config.ts": {
@@ -90,8 +90,8 @@
     "semantic_hash": ""
   },
   "next-env.d.ts": {
-    "mtime": 1795924785.146555,
-    "seen": 1795924816.7475874,
+    "mtime": 1795925792.2418995,
+    "seen": 1795925820.9791234,
     "ast_hash": "2a74d3909800ca5467fa83b0ab4a4890",
     "semantic_hash": ""
   },
@@ -186,9 +186,9 @@
     "semantic_hash": ""
   },
   "components/room-shell.audio.test.tsx": {
-    "mtime": 1795924435.8970346,
-    "seen": 1795924816.7475522,
-    "ast_hash": "3985e0823f9d3ee5cfacc68c12bffdf0",
+    "mtime": 1795925711.282229,
+    "seen": 1795925820.979084,
+    "ast_hash": "6ba6e0d93044e5cce209883a698ef4b5",
     "semantic_hash": ""
   },
   "deploy/deploy.sh": {
@@ -204,9 +204,9 @@
     "semantic_hash": ""
   },
   "docs/SPEC.md": {
-    "mtime": 1795924785.1719403,
-    "seen": 1795924816.7477024,
-    "ast_hash": "b4222cbf762c20623c9fe0a5af72e9fb",
+    "mtime": 1795925792.267927,
+    "seen": 1795925820.979166,
+    "ast_hash": "8b7f4ca0f1000215c6bb17f1fa7efbcb",
     "semantic_hash": ""
   },
   "lib/zoom.test.ts": {
@@ -228,9 +228,9 @@
     "semantic_hash": ""
   },
   "app/privacy/page.tsx": {
-    "mtime": 1795759358.4817696,
-    "seen": 1795908367.3744462,
-    "ast_hash": "79193d8e4f51a26820df453143df9ec4",
+    "mtime": 1795925792.2674296,
+    "seen": 1795925820.979075,
+    "ast_hash": "93669fbaf11ebf5b1df00b195bae89ff",
     "semantic_hash": ""
   },
   "lib/tones.ts": {
@@ -249,6 +249,12 @@
     "mtime": 1795924379.0703647,
     "seen": 1795924816.7475948,
     "ast_hash": "19fd89fa2ee7c5a1b633850c1f648181",
+    "semantic_hash": ""
+  },
+  "lib/session.ts": {
+    "mtime": 1795925678.8660305,
+    "seen": 1795925820.9791117,
+    "ast_hash": "e0c72896db86b3d46388b5fa564af9ed",
     "semantic_hash": ""
   }
 }

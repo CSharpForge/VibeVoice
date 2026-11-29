@@ -33,6 +33,12 @@ import {
 } from "livekit-client";
 import Link from "next/link";
 import { createRnnoiseProcessor } from "../lib/rnnoise";
+import {
+  clearSession,
+  loadSession,
+  saveSession,
+  type SavedSession,
+} from "../lib/session";
 import { playJoinTone, playLeaveTone } from "../lib/tones";
 import {
   clampZoom,
@@ -87,6 +93,7 @@ export function RoomShell({
 }) {
   const roomRef = useRef<Room | null>(null);
   const audioSinkRef = useRef<HTMLDivElement | null>(null);
+  const autoJoinedRef = useRef(false);
   // LiveKit detaches a track's elements itself before TrackUnsubscribed fires,
   // so track.detach() returns nothing by then: remember ours to remove them.
   const attachedAudioRef = useRef(new Map<RemoteTrack, HTMLMediaElement>());
@@ -136,6 +143,7 @@ export function RoomShell({
 
   // Pick the key up from the URL fragment (never sent to the server), then
   // remove it from the address bar so it doesn't linger in screenshots/history.
+  // With no fragment, a refresh of a tab that was in this room rejoins it.
   useEffect(() => {
     const fromHash = new URLSearchParams(window.location.hash.slice(1)).get("key");
     if (fromHash) {
@@ -146,7 +154,18 @@ export function RoomShell({
         "",
         window.location.pathname + window.location.search,
       );
+      return;
     }
+    const saved = loadSession(roomId);
+    if (saved && !autoJoinedRef.current) {
+      // Once only: React runs effects twice in development.
+      autoJoinedRef.current = true;
+      setRoomKey(saved.roomKey);
+      setDisplayName(saved.displayName);
+      void (saved.listenOnly ? startJoin(false, saved) : beginJoin(saved));
+    }
+    // Runs once on load. beginJoin only uses the credentials passed to it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -169,8 +188,12 @@ export function RoomShell({
     }
   }
 
-  async function joinRoom(event: FormEvent<HTMLFormElement>) {
+  function joinRoom(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    return beginJoin({ roomKey, displayName });
+  }
+
+  async function beginJoin(credentials: SavedSession) {
     // Browsers show their own microphone prompt and a page cannot replace it.
     // When it is about to appear, explain it first so it isn't a surprise.
     try {
@@ -184,10 +207,13 @@ export function RoomShell({
     } catch {
       // Permissions API unavailable for "microphone": just join.
     }
-    await startJoin(true);
+    await startJoin(true, credentials);
   }
 
-  async function startJoin(withMic: boolean) {
+  async function startJoin(
+    withMic: boolean,
+    credentials: SavedSession = { roomKey, displayName },
+  ) {
     setMicIntro(false);
     setConnectionState("connecting");
     setError("");
@@ -197,7 +223,11 @@ export function RoomShell({
       const response = await fetch("/api/livekit-token", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ roomId, roomKey, displayName }),
+        body: JSON.stringify({
+          roomId,
+          roomKey: credentials.roomKey,
+          displayName: credentials.displayName,
+        }),
       });
 
       if (!response.ok) {
@@ -225,8 +255,11 @@ export function RoomShell({
       }
       refreshParticipants(room);
       tonesReadyRef.current = true;
+      saveSession(roomId, { ...credentials, listenOnly: !withMic });
       setConnectionState("connected");
     } catch (caught) {
+      // A remembered key that no longer works must not retry on every refresh.
+      clearSession(roomId);
       setConnectionState("error");
       setError(caught instanceof Error ? caught.message : "Unable to join.");
     }
@@ -492,6 +525,8 @@ export function RoomShell({
   }
 
   async function leaveRoom() {
+    // Leaving on purpose: a refresh after this shows the join form again.
+    clearSession(roomId);
     tonesReadyRef.current = false;
     await roomRef.current?.disconnect(true);
     roomRef.current = null;

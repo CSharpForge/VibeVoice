@@ -91,6 +91,7 @@ Out of scope: accounts, persistence, recording, moderation, hosting LiveKit itse
 | JOIN-2 | The key field is pre-filled when the key was supplied by the link. | B |
 | JOIN-3 | Submitting calls `/api/livekit-token`; on non-OK response shows the server's error message and returns to the form. | B/U |
 | JOIN-4 | While connecting the button is disabled and reads "Joining". | B |
+| JOIN-5 | After a successful join, the display name, key and whether the person joined listen-only are kept in the tab's `sessionStorage`. Reloading the page rejoins automatically (no form, no microphone explainer if they joined listen-only). Leaving on purpose, or a failed rejoin, erases it; closing the tab discards it. An invite link with `#key=` takes precedence over it. | B/U |
 
 ### 8.2 In room (requires LiveKit)
 

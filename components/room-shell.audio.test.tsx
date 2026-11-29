@@ -113,6 +113,8 @@ describe("remote audio", () => {
   afterEach(() => {
     sharing.active = false;
     live.micTrack = null;
+    window.sessionStorage.clear();
+    Object.assign(navigator, { permissions: undefined });
     vi.restoreAllMocks();
     delete (HTMLElement.prototype as Partial<HTMLElement>).requestFullscreen;
   });
@@ -320,6 +322,75 @@ describe("remote audio", () => {
     expect(
       screen.queryByRole("button", { name: /stream sound/i }),
     ).not.toBeInTheDocument();
+  });
+
+  it("puts someone back in the room when they refresh, until they leave on purpose", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ token: "t", url: "ws://livekit.test" }),
+      }),
+    );
+    const first = render(<RoomShell roomId="room_123456" />);
+    await userEvent.type(screen.getByLabelText(/display name/i), "Bob");
+    await userEvent.type(screen.getByLabelText(/room key/i), "key_123456789012345");
+    await userEvent.click(screen.getByRole("button", { name: /join room/i }));
+    await screen.findByText(/ephemeral room active/i);
+
+    // A refresh: the page is gone, a new one loads with no form input.
+    first.unmount();
+    const second = render(<RoomShell roomId="room_123456" />);
+    expect(await screen.findByText(/ephemeral room active/i)).toBeInTheDocument();
+    expect(fetch).toHaveBeenLastCalledWith(
+      "/api/livekit-token",
+      expect.objectContaining({
+        body: JSON.stringify({
+          roomId: "room_123456",
+          roomKey: "key_123456789012345",
+          displayName: "Bob",
+        }),
+      }),
+    );
+
+    // Leaving on purpose forgets it: the next load shows the form.
+    await userEvent.click(screen.getByRole("button", { name: /leave room/i }));
+    second.unmount();
+    render(<RoomShell roomId="room_123456" />);
+    expect(screen.getByLabelText(/display name/i)).toHaveValue("");
+    expect(screen.queryByText(/ephemeral room active/i)).not.toBeInTheDocument();
+  });
+
+  it("rejoins listen-only without asking for the microphone again", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ token: "t", url: "ws://livekit.test" }),
+      }),
+    );
+    // Not granted yet, so a normal join would show the microphone explainer.
+    Object.assign(navigator, {
+      permissions: { query: vi.fn().mockResolvedValue({ state: "prompt" }) },
+    });
+    const first = render(<RoomShell roomId="room_123456" />);
+    await userEvent.type(screen.getByLabelText(/display name/i), "Bob");
+    await userEvent.type(screen.getByLabelText(/room key/i), "key_123456789012345");
+    await userEvent.click(screen.getByRole("button", { name: /join room/i }));
+    await userEvent.click(await screen.findByRole("button", { name: /listen only/i }));
+    await screen.findByText(/ephemeral room active/i);
+
+    first.unmount();
+    setMicrophoneEnabled.mockClear();
+    render(<RoomShell roomId="room_123456" />);
+    expect(await screen.findByText(/ephemeral room active/i)).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(setMicrophoneEnabled).not.toHaveBeenCalled();
+  });
+
+  it("does not rejoin a room for which nothing was remembered", async () => {
+    render(<RoomShell roomId="room_other_999" />);
+    expect(screen.getByLabelText(/display name/i)).toHaveValue("");
   });
 
   it("copies an invite link with the key from inside the room", async () => {
