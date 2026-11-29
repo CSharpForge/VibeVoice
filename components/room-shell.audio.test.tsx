@@ -441,6 +441,24 @@ describe("remote audio", () => {
     expect(screen.queryByText(/microphone is blocked/i)).not.toBeInTheDocument();
   });
 
+  it("joins under a random name when the display name is left empty", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ token: "t", url: "ws://livekit.test" }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    render(<RoomShell roomId="room_123456" />);
+    await userEvent.type(screen.getByLabelText(/room key/i), "key_123456789012345");
+    await userEvent.click(screen.getByRole("button", { name: /join room/i }));
+    await screen.findByText(/ephemeral room active/i);
+
+    const sent = JSON.parse(fetchMock.mock.calls[0][1].body as string);
+    expect(sent.displayName).toMatch(/^[A-Z][a-z]+ [A-Z][a-z]+$/);
+    // The same name is remembered, so a reload keeps it.
+    expect(JSON.parse(window.sessionStorage.getItem("vibevoice:session:room_123456")!)
+      .displayName).toBe(sent.displayName);
+  });
+
   it("does not rejoin a room for which nothing was remembered", async () => {
     render(<RoomShell roomId="room_other_999" />);
     expect(screen.getByLabelText(/display name/i)).toHaveValue("");

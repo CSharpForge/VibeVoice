@@ -78,11 +78,11 @@ describe("room UI", () => {
     expect(window.location.hash).toBe("");
   });
 
-  it("requires a display name and room key before joining", async () => {
+  it("requires a room key, but not a display name, before joining", async () => {
     render(<RoomShell roomId="room_123456" />);
 
     expect(screen.getByRole("heading", { name: /join private room/i })).toBeInTheDocument();
-    expect(screen.getByLabelText(/display name/i)).toBeRequired();
+    expect(screen.getByLabelText(/display name/i)).not.toBeRequired();
     expect(screen.getByLabelText(/room key/i)).toBeRequired();
   });
 

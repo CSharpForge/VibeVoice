@@ -42,9 +42,9 @@
     "semantic_hash": ""
   },
   "components/room-shell.tsx": {
-    "mtime": 1795925678.8667831,
-    "seen": 1795925820.9790869,
-    "ast_hash": "2dd89cec5eb05f3d658d86474fa73bbc",
+    "mtime": 1795926051.468383,
+    "seen": 1795926196.1755311,
+    "ast_hash": "a67765825c7a95ee154e3752b5cdd0cd",
     "semantic_hash": ""
   },
   "components/ui.test.tsx": {
@@ -90,8 +90,8 @@
     "semantic_hash": ""
   },
   "next-env.d.ts": {
-    "mtime": 1795925792.2418995,
-    "seen": 1795925820.9791234,
+    "mtime": 1795926167.1376143,
+    "seen": 1795926196.1755617,
     "ast_hash": "2a74d3909800ca5467fa83b0ab4a4890",
     "semantic_hash": ""
   },
@@ -186,9 +186,9 @@
     "semantic_hash": ""
   },
   "components/room-shell.audio.test.tsx": {
-    "mtime": 1795925711.282229,
-    "seen": 1795925820.979084,
-    "ast_hash": "6ba6e0d93044e5cce209883a698ef4b5",
+    "mtime": 1795926051.4687502,
+    "seen": 1795926196.1755283,
+    "ast_hash": "e43f03c7487c31d37c9d91695c978e9a",
     "semantic_hash": ""
   },
   "deploy/deploy.sh": {
@@ -204,9 +204,9 @@
     "semantic_hash": ""
   },
   "docs/SPEC.md": {
-    "mtime": 1795925792.267927,
-    "seen": 1795925820.979166,
-    "ast_hash": "8b7f4ca0f1000215c6bb17f1fa7efbcb",
+    "mtime": 1795926167.163877,
+    "seen": 1795926196.1756423,
+    "ast_hash": "598dbc282792288126d5fc79b0d27fbb",
     "semantic_hash": ""
   },
   "lib/zoom.test.ts": {

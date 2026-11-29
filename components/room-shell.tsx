@@ -32,6 +32,7 @@ import {
   Track,
 } from "livekit-client";
 import Link from "next/link";
+import { randomName } from "../lib/names";
 import { createRnnoiseProcessor } from "../lib/rnnoise";
 import {
   clearSession,
@@ -241,7 +242,13 @@ export function RoomShell({
     return beginJoin({ roomKey, displayName });
   }
 
-  async function beginJoin(credentials: SavedSession) {
+  async function beginJoin(given: SavedSession) {
+    // The name is optional: fill in a random one so everyone has a label.
+    const credentials = {
+      ...given,
+      displayName: given.displayName.trim() || randomName(),
+    };
+    setDisplayName(credentials.displayName);
     // Browsers show their own microphone prompt and a page cannot replace it.
     // When it is about to appear, explain it first so it isn't a surprise.
     try {
@@ -656,14 +663,13 @@ export function RoomShell({
             </p>
             <div className="form-stack">
               <div className="field">
-                <label htmlFor="display-name">Display name</label>
+                <label htmlFor="display-name">Display name (optional)</label>
                 <input
                   className="input"
                   id="display-name"
                   maxLength={42}
                   onChange={(event) => setDisplayName(event.target.value)}
-                  placeholder="How friends see you"
-                  required
+                  placeholder="Leave empty for a random name"
                   value={displayName}
                 />
               </div>

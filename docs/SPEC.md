@@ -87,7 +87,7 @@ Out of scope: accounts, persistence, recording, moderation, hosting LiveKit itse
 
 | ID | Requirement | Verification |
 |----|-------------|--------------|
-| JOIN-1 | Shows heading "Join private room" with required Display name (max 42) and Room key fields. | B/U |
+| JOIN-1 | Shows heading "Join private room" with an optional Display name (max 42) and a required Room key field. Leaving the name empty joins under a random name such as "Swift Otter". | B/U |
 | JOIN-2 | The key field is pre-filled when the key was supplied by the link. | B |
 | JOIN-3 | Submitting calls `/api/livekit-token`; on non-OK response shows the server's error message and returns to the form. | B/U |
 | JOIN-4 | While connecting the button is disabled and reads "Joining". | B |
