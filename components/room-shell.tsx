@@ -30,6 +30,7 @@ import {
   Track,
 } from "livekit-client";
 import Link from "next/link";
+import { playJoinTone, playLeaveTone } from "../lib/tones";
 import {
   clampZoom,
   INITIAL_ZOOM,
@@ -91,6 +92,10 @@ export function RoomShell({
   // Deafened = we stop hearing others (local only). Independent of the mic.
   const [deafened, setDeafened] = useState(false);
   const deafenedRef = useRef(false);
+  // True once we are fully in the room, so join/leave tones only play for
+  // people arriving or leaving after us, never for the initial roster or
+  // while we ourselves are leaving.
+  const tonesReadyRef = useRef(false);
   const [sharing, setSharing] = useState(false);
   const [micIntro, setMicIntro] = useState(false);
   const [micNotice, setMicNotice] = useState("");
@@ -202,6 +207,7 @@ export function RoomShell({
         setMuted(true);
       }
       refreshParticipants(room);
+      tonesReadyRef.current = true;
       setConnectionState("connected");
     } catch (caught) {
       setConnectionState("error");
@@ -229,8 +235,20 @@ export function RoomShell({
 
   function bindRoomEvents(room: Room) {
     room
-      .on(RoomEvent.ParticipantConnected, () => refreshParticipants(room))
-      .on(RoomEvent.ParticipantDisconnected, () => refreshParticipants(room))
+      .on(RoomEvent.ParticipantConnected, () => {
+        // Participants already in the room arrive during connect(): no tone
+        // for them, only for people who join while we are here.
+        if (tonesReadyRef.current && !deafenedRef.current) {
+          playJoinTone();
+        }
+        refreshParticipants(room);
+      })
+      .on(RoomEvent.ParticipantDisconnected, () => {
+        if (tonesReadyRef.current && !deafenedRef.current) {
+          playLeaveTone();
+        }
+        refreshParticipants(room);
+      })
       .on(RoomEvent.ActiveSpeakersChanged, () => refreshParticipants(room))
       .on(RoomEvent.AudioPlaybackStatusChanged, () =>
         setAudioBlocked(!room.canPlaybackAudio),
@@ -290,6 +308,7 @@ export function RoomShell({
         ]);
       })
       .on(RoomEvent.Disconnected, () => {
+        tonesReadyRef.current = false;
         setConnectionState("idle");
         setScreenTrack(null);
         setSharing(false);
@@ -391,6 +410,7 @@ export function RoomShell({
   }
 
   async function leaveRoom() {
+    tonesReadyRef.current = false;
     await roomRef.current?.disconnect(true);
     roomRef.current = null;
     setConnectionState("idle");
