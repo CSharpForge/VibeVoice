@@ -35,6 +35,7 @@ import Link from "next/link";
 import { randomName } from "../lib/names";
 import { createRnnoiseProcessor } from "../lib/rnnoise";
 import {
+  closeSpeakerAudio,
   createSpeakerOutput,
   onSpeakerAudioState,
   resumeSpeakerAudio,
@@ -445,6 +446,7 @@ export function RoomShell({
         setStreamHasAudio(false);
         outputsRef.current.forEach((output) => output.dispose());
         outputsRef.current.clear();
+        closeSpeakerAudio();
         volumesRef.current = {};
         setVolumes({});
       });

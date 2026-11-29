@@ -50,6 +50,16 @@ export function onSpeakerAudioState(listener: (running: boolean) => void) {
   };
 }
 
+// Releases the audio context when the call ends; the next join makes a new one.
+export function closeSpeakerAudio() {
+  const ctx = context;
+  context = null;
+  if (ctx) {
+    ctx.removeEventListener("statechange", notify);
+    void ctx.close().catch(() => undefined);
+  }
+}
+
 export function createSpeakerOutput(
   element: HTMLMediaElement,
   track: MediaStreamTrack | undefined,
@@ -65,7 +75,11 @@ export function createSpeakerOutput(
     };
   }
 
+  // The element must stay silent or every voice plays twice (an echo). LiveKit's
+  // startAudio() sets muted = false on every element, so muted alone is not
+  // enough; it never touches volume, so volume 0 keeps the element silent.
   element.muted = true;
+  element.volume = 0;
   const source = ctx.createMediaStreamSource(new MediaStream([track]));
   const gainNode = ctx.createGain();
   source.connect(gainNode);

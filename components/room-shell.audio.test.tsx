@@ -60,6 +60,7 @@ vi.mock("livekit-client", async () => {
         kind: actual.Track.Kind.Audio,
         attach: () => document.createElement("audio"),
         detach: () => [],
+        mediaStreamTrack: {},
       };
       // Delivered during connect(), exactly like a real server does for
       // participants who were already in the room.
@@ -502,6 +503,43 @@ describe("remote audio", () => {
     await userEvent.click(screen.getByRole("button", { name: /^undeafen/i }));
     expect(voice.muted).toBe(false);
     expect(voice.volume).toBe(0.5);
+  });
+
+  it("keeps the voice element silent when LiveKit unmutes it, so voices never play twice", async () => {
+    const gains: Array<{ gain: { value: number } }> = [];
+    class FakeAudioContext {
+      state = "running";
+      destination = {};
+      addEventListener() {}
+      removeEventListener() {}
+      resume = vi.fn().mockResolvedValue(undefined);
+      close = vi.fn().mockResolvedValue(undefined);
+      createMediaStreamSource = () => ({ connect() {}, disconnect() {} });
+      createGain = () => {
+        const node = { gain: { value: 1 }, connect() {}, disconnect() {} };
+        gains.push(node);
+        return node;
+      };
+    }
+    vi.stubGlobal("AudioContext", FakeAudioContext);
+    vi.stubGlobal("MediaStream", class {});
+    await joinRoom();
+    await screen.findByText(/ephemeral room active/i);
+
+    const voice = document.querySelector("audio") as HTMLAudioElement;
+    // Played through Web Audio: the element itself must make no sound.
+    expect(voice.muted).toBe(true);
+    expect(voice.volume).toBe(0);
+    // What room.startAudio() does to every element once the call is joined.
+    voice.muted = false;
+    expect(voice.volume).toBe(0);
+
+    // Deafen drives the gain, not the element.
+    await userEvent.click(screen.getByRole("button", { name: /^deafen/i }));
+    expect(gains.at(-1)!.gain.value).toBe(0);
+    await userEvent.click(screen.getByRole("button", { name: /^undeafen/i }));
+    expect(gains.at(-1)!.gain.value).toBe(1);
+    expect(voice.volume).toBe(0);
   });
 
   it("does not rejoin a room for which nothing was remembered", async () => {
