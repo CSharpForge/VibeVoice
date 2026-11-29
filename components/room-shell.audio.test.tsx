@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -18,7 +18,10 @@ type MicTrack = {
 };
 // The live fake room and the stream's audio track, so a test can fire events.
 const live = vi.hoisted(() => ({
-  room: null as null | { handlers: Map<string, (...args: unknown[]) => void> },
+  room: null as null | {
+    handlers: Map<string, (...args: unknown[]) => void>;
+    remoteParticipants: Map<string, unknown>;
+  },
   streamTrack: null as unknown,
   // The local mic track the fake room reports, if a test wants one.
   micTrack: null as null | MicTrack,
@@ -457,6 +460,48 @@ describe("remote audio", () => {
     // The same name is remembered, so a reload keeps it.
     expect(JSON.parse(window.sessionStorage.getItem("vibevoice:session:room_123456")!)
       .displayName).toBe(sent.displayName);
+  });
+
+  it("lets a listener turn one person's voice down or up, locally", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ token: "t", url: "ws://livekit.test" }),
+      }),
+    );
+    render(<RoomShell roomId="room_123456" />);
+    await userEvent.type(screen.getByLabelText(/display name/i), "Bob");
+    await userEvent.type(screen.getByLabelText(/room key/i), "key_123456789012345");
+    await userEvent.click(screen.getByRole("button", { name: /join room/i }));
+    await screen.findByText(/ephemeral room active/i);
+    const voice = document.querySelector("audio") as HTMLAudioElement;
+
+    // The fake room only lists us; add the speaker so there is a row for them.
+    act(() => {
+      live.room!.remoteParticipants.set("alice", {
+        identity: "alice",
+        name: "alice",
+        isScreenShareEnabled: false,
+      });
+      live.room!.handlers.get("participantConnected")?.();
+    });
+    const slider = await screen.findByRole("slider", { name: /volume for alice/i });
+    expect(slider).toHaveValue("100");
+    expect(screen.queryByRole("slider", { name: /volume for me/i })).toBeNull();
+
+    fireEvent.change(slider, { target: { value: "50" } });
+    expect(voice.volume).toBe(0.5);
+    fireEvent.change(slider, { target: { value: "0" } });
+    expect(voice.muted).toBe(true);
+
+    // Deafen then undeafen restores the chosen level, not 100 %.
+    fireEvent.change(slider, { target: { value: "50" } });
+    await userEvent.click(screen.getByRole("button", { name: /^deafen/i }));
+    expect(voice.muted).toBe(true);
+    await userEvent.click(screen.getByRole("button", { name: /^undeafen/i }));
+    expect(voice.muted).toBe(false);
+    expect(voice.volume).toBe(0.5);
   });
 
   it("does not rejoin a room for which nothing was remembered", async () => {

@@ -1,16 +1,16 @@
 # Graph Report - VibeVoice  (2026-11-28)
 
 ## Corpus Check
-- 41 files · ~21,481 words
+- 42 files · ~21,713 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 307 nodes · 372 edges · 32 communities (23 shown, 9 thin omitted)
+- 312 nodes · 380 edges · 32 communities (23 shown, 9 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 3 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `6838a3b0`
+- Built from commit: `5753e06f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -59,10 +59,10 @@
 10. `HomeShell()` - 7 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `leaveRoom()` --calls--> `clearSession()`  [EXTRACTED]
-  components/room-shell.tsx → lib/session.ts
 - `RoomShell()` --calls--> `loadSession()`  [EXTRACTED]
   components/room-shell.tsx → lib/session.ts
+- `beginJoin()` --calls--> `randomName()`  [EXTRACTED]
+  components/room-shell.tsx → lib/names.ts
 - `startJoin()` --calls--> `clearSession()`  [EXTRACTED]
   components/room-shell.tsx → lib/session.ts
 - `startJoin()` --calls--> `saveSession()`  [EXTRACTED]
@@ -88,8 +88,8 @@ Cohesion: 0.12
 Nodes (17): clsx, livekit-server-sdk, lucide-react, next, dependencies, clsx, livekit-client, livekit-server-sdk (+9 more)
 
 ### Community 3 - "RoomShell"
-Cohesion: 0.14
-Nodes (18): PageProps, decodeMessage(), micOptions(), RoomShell(), applyMute(), applyMuteToAll(), applyNoiseCancellation(), beginJoin() (+10 more)
+Cohesion: 0.15
+Nodes (17): PageProps, decodeMessage(), micOptions(), RoomShell(), applyMute(), applyMuteToAll(), applyNoiseCancellation(), beginJoin() (+9 more)
 
 ### Community 4 - "VibeVoice — Feature Specification"
 Cohesion: 0.12
@@ -104,8 +104,8 @@ Cohesion: 0.08
 Nodes (23): For /graphify add and --watch, For /graphify query, For the commit hook and native CLAUDE.md integration, For --update and --cluster-only, /graphify, Honesty Rules, Interpreter guard for subcommands, Part A - Structural extraction for code files (+15 more)
 
 ### Community 7 - "room-shell.tsx"
-Cohesion: 0.14
-Nodes (18): ChatMessage, ConnectionState, ParticipantView, ScreenTrack(), onPointerMove(), onWheel(), TokenResponse, clearSession() (+10 more)
+Cohesion: 0.11
+Nodes (23): ChatMessage, ConnectionState, ParticipantView, leaveRoom(), ScreenTrack(), onPointerMove(), onWheel(), TokenResponse (+15 more)
 
 ### Community 8 - "VibeVoice"
 Cohesion: 0.25
@@ -160,7 +160,7 @@ Cohesion: 0.36
 Nodes (7): getContext(), JOIN_NOTES, LEAVE_NOTES, Note, play(), playJoinTone(), playLeaveTone()
 
 ## Knowledge Gaps
-- **142 isolated node(s):** `metadata`, `viewport`, `metadata`, `dynamic`, `PageProps` (+137 more)
+- **144 isolated node(s):** `metadata`, `viewport`, `metadata`, `dynamic`, `PageProps` (+139 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **9 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -170,14 +170,14 @@ _Questions this graph is uniquely positioned to answer:_
 - **Why does `RoomShell()` connect `RoomShell` to `HomeShell`, `room-shell.audio.test.tsx`, `room-shell.tsx`?**
   _High betweenness centrality (0.025) - this node is a cross-community bridge._
 - **Why does `devDependencies` connect `devDependencies` to `scripts`?**
-  _High betweenness centrality (0.020) - this node is a cross-community bridge._
+  _High betweenness centrality (0.019) - this node is a cross-community bridge._
 - **Why does `dependencies` connect `dependencies` to `scripts`?**
   _High betweenness centrality (0.015) - this node is a cross-community bridge._
 - **What connects `metadata`, `viewport`, `metadata` to the rest of the system?**
-  _142 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _144 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `compilerOptions` be split into smaller, more focused modules?**
   _Cohesion score 0.07142857142857142 - nodes in this community are weakly interconnected._
 - **Should `dependencies` be split into smaller, more focused modules?**
   _Cohesion score 0.11764705882352941 - nodes in this community are weakly interconnected._
-- **Should `RoomShell` be split into smaller, more focused modules?**
-  _Cohesion score 0.1422924901185771 - nodes in this community are weakly interconnected._
+- **Should `VibeVoice — Feature Specification` be split into smaller, more focused modules?**
+  _Cohesion score 0.11764705882352941 - nodes in this community are weakly interconnected._

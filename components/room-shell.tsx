@@ -35,6 +35,12 @@ import Link from "next/link";
 import { randomName } from "../lib/names";
 import { createRnnoiseProcessor } from "../lib/rnnoise";
 import {
+  createSpeakerOutput,
+  onSpeakerAudioState,
+  resumeSpeakerAudio,
+  type SpeakerOutput,
+} from "../lib/speaker-audio";
+import {
   clearSession,
   loadSession,
   saveSession,
@@ -95,6 +101,13 @@ export function RoomShell({
   const roomRef = useRef<Room | null>(null);
   const audioSinkRef = useRef<HTMLDivElement | null>(null);
   const autoJoinedRef = useRef(false);
+  // Local-only level for each person's voice, in percent (100 = normal).
+  const [volumes, setVolumes] = useState<Record<string, number>>({});
+  const volumesRef = useRef<Record<string, number>>({});
+  // Voices are played through Web Audio so they can go past 100 %; the page
+  // holds one output per voice element.
+  const outputsRef = useRef(new Map<HTMLMediaElement, SpeakerOutput>());
+  const [speakerBlocked, setSpeakerBlocked] = useState(false);
   // The browser's microphone permission for this site ("unknown" where the
   // Permissions API cannot report it). The mic stays off until it is granted.
   const [micPermission, setMicPermission] = useState<PermissionState | "unknown">(
@@ -151,33 +164,6 @@ export function RoomShell({
     setCanShare(typeof navigator.mediaDevices?.getDisplayMedia === "function");
   }, []);
 
-  // Pick the key up from the URL fragment (never sent to the server), then
-  // remove it from the address bar so it doesn't linger in screenshots/history.
-  // With no fragment, a refresh of a tab that was in this room rejoins it.
-  useEffect(() => {
-    const fromHash = new URLSearchParams(window.location.hash.slice(1)).get("key");
-    if (fromHash) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setRoomKey(fromHash);
-      window.history.replaceState(
-        null,
-        "",
-        window.location.pathname + window.location.search,
-      );
-      return;
-    }
-    const saved = loadSession(roomId);
-    if (saved && !autoJoinedRef.current) {
-      // Once only: React runs effects twice in development.
-      autoJoinedRef.current = true;
-      setRoomKey(saved.roomKey);
-      setDisplayName(saved.displayName);
-      void (saved.listenOnly ? startJoin(false, saved) : beginJoin(saved));
-    }
-    // Runs once on load. beginJoin only uses the credentials passed to it.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   // Follow the browser's microphone permission. When it becomes granted while
   // we are in a room without a live mic (the person just allowed it in the
   // address bar or site settings), turn the mic on without another click.
@@ -213,9 +199,8 @@ export function RoomShell({
     };
   }, []);
 
-  useEffect(() => {
-    enableMicrophoneRef.current = enableMicrophone;
-  });
+  // Web Audio only starts after a user gesture; tell the person when it has not.
+  useEffect(() => onSpeakerAudioState((running) => setSpeakerBlocked(!running)), []);
 
   useEffect(() => {
     return () => {
@@ -269,6 +254,7 @@ export function RoomShell({
     withMic: boolean,
     credentials: SavedSession = { roomKey, displayName },
   ) {
+    resumeSpeakerAudio();
     setMicIntro(false);
     setConnectionState("connecting");
     setError("");
@@ -392,6 +378,12 @@ export function RoomShell({
           const element = track.attach();
           element.dataset.participant = participant.identity;
           element.dataset.source = publication.source;
+          if (publication.source !== Track.Source.ScreenShareAudio) {
+            outputsRef.current.set(
+              element,
+              createSpeakerOutput(element, track.mediaStreamTrack),
+            );
+          }
           // LiveKit resets muted on attach; honour the current mute state.
           applyMute(element);
           if (publication.source === Track.Source.ScreenShareAudio) {
@@ -403,9 +395,17 @@ export function RoomShell({
         refreshParticipants(room);
       })
       .on(RoomEvent.TrackUnsubscribed, (track, publication) => {
-        track.detach().forEach((element) => element.remove());
-        attachedAudioRef.current.get(track)?.remove();
+        const detached = track.detach();
+        detached.forEach((element) => element.remove());
+        const attached = attachedAudioRef.current.get(track);
+        attached?.remove();
         attachedAudioRef.current.delete(track);
+        [...detached, attached].forEach((element) => {
+          if (element) {
+            outputsRef.current.get(element)?.dispose();
+            outputsRef.current.delete(element);
+          }
+        });
         if (publication.source === Track.Source.ScreenShareAudio) {
           setStreamHasAudio(false);
         }
@@ -443,6 +443,10 @@ export function RoomShell({
         streamMutedRef.current = false;
         setStreamMuted(false);
         setStreamHasAudio(false);
+        outputsRef.current.forEach((output) => output.dispose());
+        outputsRef.current.clear();
+        volumesRef.current = {};
+        setVolumes({});
       });
   }
 
@@ -484,7 +488,22 @@ export function RoomShell({
 
   function applyMute(element: HTMLMediaElement) {
     const isStream = element.dataset.source === Track.Source.ScreenShareAudio;
-    element.muted = deafenedRef.current || (isStream && streamMutedRef.current);
+    const silenced = deafenedRef.current || (isStream && streamMutedRef.current);
+    const output = outputsRef.current.get(element);
+    if (!output) {
+      // The shared screen's sound plays straight from its element.
+      element.muted = silenced;
+      return;
+    }
+    const percent = volumesRef.current[element.dataset.participant ?? ""] ?? 100;
+    output.setGain(silenced ? 0 : percent / 100);
+  }
+
+  // Adjusts one person's voice for this listener only.
+  function setVolume(identity: string, percent: number) {
+    volumesRef.current = { ...volumesRef.current, [identity]: percent };
+    setVolumes(volumesRef.current);
+    applyMuteToAll();
   }
 
   function applyMuteToAll() {
@@ -626,6 +645,37 @@ export function RoomShell({
     }
     return "Join private room";
   }, [connected, connectionState]);
+
+  // Pick the key up from the URL fragment (never sent to the server), then
+  // remove it from the address bar so it doesn't linger in screenshots/history.
+  // With no fragment, a refresh of a tab that was in this room rejoins it.
+  useEffect(() => {
+    const fromHash = new URLSearchParams(window.location.hash.slice(1)).get("key");
+    if (fromHash) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setRoomKey(fromHash);
+      window.history.replaceState(
+        null,
+        "",
+        window.location.pathname + window.location.search,
+      );
+      return;
+    }
+    const saved = loadSession(roomId);
+    if (saved && !autoJoinedRef.current) {
+      // Once only: React runs effects twice in development.
+      autoJoinedRef.current = true;
+      setRoomKey(saved.roomKey);
+      setDisplayName(saved.displayName);
+      void (saved.listenOnly ? startJoin(false, saved) : beginJoin(saved));
+    }
+    // Runs once on load. beginJoin only uses the credentials passed to it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    enableMicrophoneRef.current = enableMicrophone;
+  });
 
   // Remote audio is attached from RoomEvent.TrackSubscribed, which LiveKit fires for
   // already-published tracks while room.connect() is still pending (before we are
@@ -769,6 +819,22 @@ export function RoomShell({
                 </div>
                 {participant.isSpeaking ? <Mic size={14} /> : null}
                 {participant.isSharing ? <MonitorUp size={14} /> : null}
+                {participant.isLocal ? null : (
+                  <input
+                    aria-label={`Volume for ${participant.name}`}
+                    aria-valuetext={`${volumes[participant.identity] ?? 100}%`}
+                    className="volume"
+                    max={200}
+                    min={0}
+                    onChange={(event) =>
+                      setVolume(participant.identity, Number(event.target.value))
+                    }
+                    step={5}
+                    title={`${volumes[participant.identity] ?? 100}% (only you hear this change)`}
+                    type="range"
+                    value={volumes[participant.identity] ?? 100}
+                  />
+                )}
               </div>
             ))}
           </div>
@@ -788,11 +854,12 @@ export function RoomShell({
             </div>
           )}
 
-          {audioBlocked ? (
+          {audioBlocked || speakerBlocked ? (
             <button
               className="button audio-unlock"
               onClick={() => {
                 void roomRef.current?.startAudio();
+                resumeSpeakerAudio();
               }}
               type="button"
             >

@@ -42,9 +42,9 @@
     "semantic_hash": ""
   },
   "components/room-shell.tsx": {
-    "mtime": 1795926355.0630856,
-    "seen": 1795926950.1518428,
-    "ast_hash": "154a34f1c37aaabb9417321f5358eed0",
+    "mtime": 1795927094.6835363,
+    "seen": 1795927296.8633475,
+    "ast_hash": "015c43615c4201a60c676c3fd49d23e3",
     "semantic_hash": ""
   },
   "components/ui.test.tsx": {
@@ -186,9 +186,9 @@
     "semantic_hash": ""
   },
   "components/room-shell.audio.test.tsx": {
-    "mtime": 1795926355.0704794,
-    "seen": 1795926950.1518397,
-    "ast_hash": "6c45304ed5b3810454b5670687d45317",
+    "mtime": 1795927157.7070878,
+    "seen": 1795927296.8633442,
+    "ast_hash": "2d69192f46583de7d3183ae2c13fcbae",
     "semantic_hash": ""
   },
   "deploy/deploy.sh": {
@@ -204,9 +204,9 @@
     "semantic_hash": ""
   },
   "docs/SPEC.md": {
-    "mtime": 1795926355.0635686,
-    "seen": 1795926950.1519334,
-    "ast_hash": "9161438f4ae5b038b045e95648d07bb3",
+    "mtime": 1795927267.1633828,
+    "seen": 1795927296.8634315,
+    "ast_hash": "301d984917995b78503ac5b96a229fd0",
     "semantic_hash": ""
   },
   "lib/zoom.test.ts": {
@@ -261,6 +261,12 @@
     "mtime": 1795926355.0384789,
     "seen": 1795926950.1518595,
     "ast_hash": "05f597c417cb268ded625929fd0e4d4c",
+    "semantic_hash": ""
+  },
+  "lib/speaker-audio.ts": {
+    "mtime": 1795927003.6923676,
+    "seen": 1795927296.8633783,
+    "ast_hash": "b380c228a9bcac7ce4081d9f2571150f",
     "semantic_hash": ""
   }
 }

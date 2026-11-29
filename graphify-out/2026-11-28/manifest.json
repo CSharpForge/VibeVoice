@@ -42,15 +42,15 @@
     "semantic_hash": ""
   },
   "components/room-shell.tsx": {
-    "mtime": 1795926051.468383,
-    "seen": 1795926196.1755311,
-    "ast_hash": "a67765825c7a95ee154e3752b5cdd0cd",
+    "mtime": 1795926355.0630856,
+    "seen": 1795926950.1518428,
+    "ast_hash": "154a34f1c37aaabb9417321f5358eed0",
     "semantic_hash": ""
   },
   "components/ui.test.tsx": {
-    "mtime": 1795761960.0984113,
-    "seen": 1795908367.3744597,
-    "ast_hash": "3ac4d13f5cf7b82c6c81230a1c44c6bc",
+    "mtime": 1795926388.895825,
+    "seen": 1795926950.151845,
+    "ast_hash": "fffeaf79f0c6a9f98ce5d9199f24e47d",
     "semantic_hash": ""
   },
   "eslint.config.mjs": {
@@ -90,8 +90,8 @@
     "semantic_hash": ""
   },
   "next-env.d.ts": {
-    "mtime": 1795926167.1376143,
-    "seen": 1795926196.1755617,
+    "mtime": 1795926922.0141227,
+    "seen": 1795926950.1518779,
     "ast_hash": "2a74d3909800ca5467fa83b0ab4a4890",
     "semantic_hash": ""
   },
@@ -186,9 +186,9 @@
     "semantic_hash": ""
   },
   "components/room-shell.audio.test.tsx": {
-    "mtime": 1795926051.4687502,
-    "seen": 1795926196.1755283,
-    "ast_hash": "e43f03c7487c31d37c9d91695c978e9a",
+    "mtime": 1795926355.0704794,
+    "seen": 1795926950.1518397,
+    "ast_hash": "6c45304ed5b3810454b5670687d45317",
     "semantic_hash": ""
   },
   "deploy/deploy.sh": {
@@ -204,9 +204,9 @@
     "semantic_hash": ""
   },
   "docs/SPEC.md": {
-    "mtime": 1795926167.163877,
-    "seen": 1795926196.1756423,
-    "ast_hash": "598dbc282792288126d5fc79b0d27fbb",
+    "mtime": 1795926355.0635686,
+    "seen": 1795926950.1519334,
+    "ast_hash": "9161438f4ae5b038b045e95648d07bb3",
     "semantic_hash": ""
   },
   "lib/zoom.test.ts": {
@@ -255,6 +255,12 @@
     "mtime": 1795925678.8660305,
     "seen": 1795925820.9791117,
     "ast_hash": "e0c72896db86b3d46388b5fa564af9ed",
+    "semantic_hash": ""
+  },
+  "lib/names.ts": {
+    "mtime": 1795926355.0384789,
+    "seen": 1795926950.1518595,
+    "ast_hash": "05f597c417cb268ded625929fd0e4d4c",
     "semantic_hash": ""
   }
 }
