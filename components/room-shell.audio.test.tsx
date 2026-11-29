@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -10,6 +10,11 @@ type Handler = (...args: unknown[]) => void;
 const setMicrophoneEnabled = vi.hoisted(() => vi.fn());
 // When set, someone is already screen sharing at the moment we connect.
 const sharing = vi.hoisted(() => ({ active: false }));
+// The live fake room and the stream's audio track, so a test can fire events.
+const live = vi.hoisted(() => ({
+  room: null as null | { handlers: Map<string, (...args: unknown[]) => void> },
+  streamTrack: null as unknown,
+}));
 
 // Regression test for the "late joiner cannot hear people already in the room" bug:
 // LiveKit fires TrackSubscribed for tracks that are already published *while*
@@ -37,6 +42,7 @@ vi.mock("livekit-client", async () => {
     }
 
     async connect() {
+      live.room = this;
       const remoteAudio = {
         kind: actual.Track.Kind.Audio,
         attach: () => document.createElement("audio"),
@@ -50,12 +56,13 @@ vi.mock("livekit-client", async () => {
         { identity: "alice" },
       );
       if (sharing.active) {
+        live.streamTrack = {
+          kind: actual.Track.Kind.Audio,
+          attach: () => document.createElement("audio"),
+          detach: () => [],
+        };
         this.handlers.get(actual.RoomEvent.TrackSubscribed)?.(
-          {
-            kind: actual.Track.Kind.Audio,
-            attach: () => document.createElement("audio"),
-            detach: () => [],
-          },
+          live.streamTrack,
           { source: actual.Track.Source.ScreenShareAudio },
           { identity: "alice" },
         );
@@ -248,6 +255,27 @@ describe("remote audio", () => {
 
     await userEvent.click(screen.getByRole("button", { name: /^unmute stream sound/i }));
     expect(stream.muted).toBe(false);
+  });
+
+  it("removes a stream's audio element and button when the share ends", async () => {
+    await joinWhileSomeoneShares();
+    await screen.findByText(/ephemeral room active/i);
+    const stream = document.querySelector('audio[data-source="screen_share_audio"]');
+    expect(stream).not.toBeNull();
+
+    // LiveKit has already detached its elements by now, so detach() is empty.
+    act(() => {
+      live.room!.handlers.get("trackUnsubscribed")?.(
+        live.streamTrack,
+        { source: "screen_share_audio" },
+        { identity: "alice" },
+      );
+    });
+
+    expect(document.querySelector('audio[data-source="screen_share_audio"]')).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: /stream sound/i }),
+    ).not.toBeInTheDocument();
   });
 
   it("copies an invite link with the key from inside the room", async () => {

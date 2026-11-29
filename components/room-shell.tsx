@@ -83,6 +83,9 @@ export function RoomShell({
 }) {
   const roomRef = useRef<Room | null>(null);
   const audioSinkRef = useRef<HTMLDivElement | null>(null);
+  // LiveKit detaches a track's elements itself before TrackUnsubscribed fires,
+  // so track.detach() returns nothing by then: remember ours to remove them.
+  const attachedAudioRef = useRef(new Map<RemoteTrack, HTMLMediaElement>());
   const [roomKey, setRoomKey] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [connectionState, setConnectionState] = useState<ConnectionState>("idle");
@@ -290,11 +293,14 @@ export function RoomShell({
             setStreamHasAudio(true);
           }
           audioSinkRef.current.appendChild(element);
+          attachedAudioRef.current.set(track, element);
         }
         refreshParticipants(room);
       })
       .on(RoomEvent.TrackUnsubscribed, (track, publication) => {
         track.detach().forEach((element) => element.remove());
+        attachedAudioRef.current.get(track)?.remove();
+        attachedAudioRef.current.delete(track);
         if (publication.source === Track.Source.ScreenShareAudio) {
           setStreamHasAudio(false);
         }
