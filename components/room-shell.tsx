@@ -17,6 +17,8 @@ import {
   ShieldCheck,
   Sparkles,
   Users,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import {
   type AudioCaptureOptions,
@@ -92,6 +94,11 @@ export function RoomShell({
   // Deafened = we stop hearing others (local only). Independent of the mic.
   const [deafened, setDeafened] = useState(false);
   const deafenedRef = useRef(false);
+  // Viewer-side mute for someone's shared-screen sound only; voices keep playing.
+  // Local to this browser: the sharer keeps sending it for everyone else.
+  const [streamMuted, setStreamMuted] = useState(false);
+  const streamMutedRef = useRef(false);
+  const [streamHasAudio, setStreamHasAudio] = useState(false);
   // True once we are fully in the room, so join/leave tones only play for
   // people arriving or leaving after us, never for the initial roster or
   // while we ourselves are leaving.
@@ -276,14 +283,21 @@ export function RoomShell({
         if (track.kind === Track.Kind.Audio && audioSinkRef.current) {
           const element = track.attach();
           element.dataset.participant = participant.identity;
-          // LiveKit resets muted on attach; honour the current deafen state.
-          element.muted = deafenedRef.current;
+          element.dataset.source = publication.source;
+          // LiveKit resets muted on attach; honour the current mute state.
+          applyMute(element);
+          if (publication.source === Track.Source.ScreenShareAudio) {
+            setStreamHasAudio(true);
+          }
           audioSinkRef.current.appendChild(element);
         }
         refreshParticipants(room);
       })
       .on(RoomEvent.TrackUnsubscribed, (track, publication) => {
         track.detach().forEach((element) => element.remove());
+        if (publication.source === Track.Source.ScreenShareAudio) {
+          setStreamHasAudio(false);
+        }
         if (publication.source === Track.Source.ScreenShare) {
           setScreenTrack(null);
         }
@@ -315,6 +329,9 @@ export function RoomShell({
         setParticipants([]);
         deafenedRef.current = false;
         setDeafened(false);
+        streamMutedRef.current = false;
+        setStreamMuted(false);
+        setStreamHasAudio(false);
       });
   }
 
@@ -342,11 +359,27 @@ export function RoomShell({
     const next = !deafened;
     deafenedRef.current = next;
     setDeafened(next);
+    applyMuteToAll();
+  }
+
+  // Silences only the shared-screen sound, so deafen and stream mute stay
+  // independent: undeafening never revives a muted stream.
+  function toggleStreamMute() {
+    const next = !streamMuted;
+    streamMutedRef.current = next;
+    setStreamMuted(next);
+    applyMuteToAll();
+  }
+
+  function applyMute(element: HTMLMediaElement) {
+    const isStream = element.dataset.source === Track.Source.ScreenShareAudio;
+    element.muted = deafenedRef.current || (isStream && streamMutedRef.current);
+  }
+
+  function applyMuteToAll() {
     audioSinkRef.current
       ?.querySelectorAll("audio")
-      .forEach((element) => {
-        element.muted = next;
-      });
+      .forEach((element) => applyMute(element));
   }
 
   async function toggleMute() {
@@ -654,6 +687,18 @@ export function RoomShell({
             >
               {deafened ? <HeadphoneOff /> : <Headphones />}
             </button>
+            {streamHasAudio ? (
+              <button
+                aria-label={streamMuted ? "Unmute stream sound" : "Mute stream sound"}
+                aria-pressed={streamMuted}
+                className={streamMuted ? "icon-button danger" : "icon-button active"}
+                onClick={toggleStreamMute}
+                title={streamMuted ? "Unmute stream sound" : "Mute stream sound"}
+                type="button"
+              >
+                {streamMuted ? <VolumeX /> : <Volume2 />}
+              </button>
+            ) : null}
             <button
               aria-label={
                 noiseCancellation

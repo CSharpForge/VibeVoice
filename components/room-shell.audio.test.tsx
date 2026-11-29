@@ -52,6 +52,15 @@ vi.mock("livekit-client", async () => {
       if (sharing.active) {
         this.handlers.get(actual.RoomEvent.TrackSubscribed)?.(
           {
+            kind: actual.Track.Kind.Audio,
+            attach: () => document.createElement("audio"),
+            detach: () => [],
+          },
+          { source: actual.Track.Source.ScreenShareAudio },
+          { identity: "alice" },
+        );
+        this.handlers.get(actual.RoomEvent.TrackSubscribed)?.(
+          {
             kind: actual.Track.Kind.Video,
             attach: () => document.createElement("video"),
             detach: () => [],
@@ -219,6 +228,26 @@ describe("remote audio", () => {
 
     await userEvent.click(screen.getByRole("button", { name: /^undeafen/i }));
     expect(audio.muted).toBe(false);
+  });
+
+  it("lets a viewer mute a stream's sound without silencing voices", async () => {
+    await joinWhileSomeoneShares();
+    await screen.findByText(/ephemeral room active/i);
+    const container = document.body;
+    const voice = container.querySelector('audio[data-source="microphone"]') as HTMLAudioElement;
+    const stream = container.querySelector('audio[data-source="screen_share_audio"]') as HTMLAudioElement;
+
+    await userEvent.click(screen.getByRole("button", { name: /^mute stream sound/i }));
+    expect(stream.muted).toBe(true);
+    expect(voice.muted).toBe(false);
+
+    // Deafen then undeafen must not revive a stream the viewer muted.
+    await userEvent.click(screen.getByRole("button", { name: /^deafen/i }));
+    await userEvent.click(screen.getByRole("button", { name: /^undeafen/i }));
+    expect(stream.muted).toBe(true);
+
+    await userEvent.click(screen.getByRole("button", { name: /^unmute stream sound/i }));
+    expect(stream.muted).toBe(false);
   });
 
   it("copies an invite link with the key from inside the room", async () => {
