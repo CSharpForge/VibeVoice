@@ -3,6 +3,8 @@
 import {
   AudioLines,
   Check,
+  Headphones,
+  HeadphoneOff,
   KeyRound,
   Link2,
   Maximize,
@@ -86,6 +88,9 @@ export function RoomShell({
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [muted, setMuted] = useState(false);
+  // Deafened = we stop hearing others (local only). Independent of the mic.
+  const [deafened, setDeafened] = useState(false);
+  const deafenedRef = useRef(false);
   const [sharing, setSharing] = useState(false);
   const [micIntro, setMicIntro] = useState(false);
   const [micNotice, setMicNotice] = useState("");
@@ -253,6 +258,8 @@ export function RoomShell({
         if (track.kind === Track.Kind.Audio && audioSinkRef.current) {
           const element = track.attach();
           element.dataset.participant = participant.identity;
+          // LiveKit resets muted on attach; honour the current deafen state.
+          element.muted = deafenedRef.current;
           audioSinkRef.current.appendChild(element);
         }
         refreshParticipants(room);
@@ -287,6 +294,8 @@ export function RoomShell({
         setScreenTrack(null);
         setSharing(false);
         setParticipants([]);
+        deafenedRef.current = false;
+        setDeafened(false);
       });
   }
 
@@ -306,6 +315,19 @@ export function RoomShell({
         isSharing: participant.isScreenShareEnabled,
       })),
     );
+  }
+
+  // Silences every remote audio element, including ones attached later (see
+  // TrackSubscribed). Only affects this listener; the mic is untouched.
+  function toggleDeafen() {
+    const next = !deafened;
+    deafenedRef.current = next;
+    setDeafened(next);
+    audioSinkRef.current
+      ?.querySelectorAll("audio")
+      .forEach((element) => {
+        element.muted = next;
+      });
   }
 
   async function toggleMute() {
@@ -375,6 +397,8 @@ export function RoomShell({
     setScreenTrack(null);
     setSharing(false);
     setParticipants([]);
+    deafenedRef.current = false;
+    setDeafened(false);
   }
 
   async function sendMessage(event: FormEvent<HTMLFormElement>) {
@@ -599,6 +623,16 @@ export function RoomShell({
               type="button"
             >
               {muted ? <MicOff /> : <Mic />}
+            </button>
+            <button
+              aria-label={deafened ? "Undeafen (hear others)" : "Deafen (stop hearing others)"}
+              aria-pressed={deafened}
+              className={deafened ? "icon-button danger" : "icon-button active"}
+              onClick={toggleDeafen}
+              title={deafened ? "Undeafen (hear others)" : "Deafen (stop hearing others)"}
+              type="button"
+            >
+              {deafened ? <HeadphoneOff /> : <Headphones />}
             </button>
             <button
               aria-label={

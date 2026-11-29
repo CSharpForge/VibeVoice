@@ -193,6 +193,34 @@ describe("remote audio", () => {
     expect(container.querySelector("audio")?.dataset.participant).toBe("alice");
   });
 
+  it("deafen silences remote audio independently of the mic", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ token: "t", url: "ws://livekit.test" }),
+      }),
+    );
+
+    const { container } = render(<RoomShell roomId="room_123456" />);
+    await userEvent.type(screen.getByLabelText(/display name/i), "Bob");
+    await userEvent.type(screen.getByLabelText(/room key/i), "key_123456789012345");
+    await userEvent.click(screen.getByRole("button", { name: /join room/i }));
+    await screen.findByText(/ephemeral room active/i);
+    const audio = container.querySelector("audio")!;
+    expect(audio.muted).toBe(false);
+
+    await userEvent.click(screen.getByRole("button", { name: /^deafen/i }));
+    expect(audio.muted).toBe(true);
+    // The mic stays live: deafening does not mute it.
+    expect(
+      screen.getByRole("button", { name: /mute microphone/i }),
+    ).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: /^undeafen/i }));
+    expect(audio.muted).toBe(false);
+  });
+
   it("copies an invite link with the key from inside the room", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.assign(navigator, { clipboard: { writeText } });
