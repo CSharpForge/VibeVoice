@@ -8,6 +8,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 type Handler = (...args: unknown[]) => void;
 
 const setMicrophoneEnabled = vi.hoisted(() => vi.fn());
+// When set, someone is already screen sharing at the moment we connect.
+const sharing = vi.hoisted(() => ({ active: false }));
 
 // Regression test for the "late joiner cannot hear people already in the room" bug:
 // LiveKit fires TrackSubscribed for tracks that are already published *while*
@@ -47,6 +49,17 @@ vi.mock("livekit-client", async () => {
         { source: actual.Track.Source.Microphone },
         { identity: "alice" },
       );
+      if (sharing.active) {
+        this.handlers.get(actual.RoomEvent.TrackSubscribed)?.(
+          {
+            kind: actual.Track.Kind.Video,
+            attach: () => document.createElement("video"),
+            detach: () => [],
+          },
+          { source: actual.Track.Source.ScreenShare },
+          { identity: "alice" },
+        );
+      }
     }
 
     startAudio = vi.fn().mockResolvedValue(undefined);
@@ -64,7 +77,65 @@ describe("remote audio", () => {
   });
 
   afterEach(() => {
+    sharing.active = false;
     vi.restoreAllMocks();
+    delete (HTMLElement.prototype as Partial<HTMLElement>).requestFullscreen;
+  });
+
+  async function joinWhileSomeoneShares() {
+    sharing.active = true;
+    // jsdom has no pointer capture; the viewer uses it to pan.
+    const setPointerCapture = vi.fn();
+    Object.assign(Element.prototype, { setPointerCapture });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ token: "t", url: "ws://livekit.test" }),
+      }),
+    );
+    render(<RoomShell roomId="room_123456" />);
+    await userEvent.type(screen.getByLabelText(/display name/i), "Bob");
+    await userEvent.type(screen.getByLabelText(/room key/i), "key_123456789012345");
+    await userEvent.click(screen.getByRole("button", { name: /join room/i }));
+    return setPointerCapture;
+  }
+
+  it("maximizes a shared screen without capturing the pointer away from the button", async () => {
+    const setPointerCapture = await joinWhileSomeoneShares();
+    const maximize = await screen.findByRole("button", {
+      name: /maximize screen share/i,
+    });
+
+    await userEvent.click(maximize);
+
+    // Capturing here would redirect the click to the viewer and the button
+    // would never fire.
+    expect(setPointerCapture).not.toHaveBeenCalled();
+    expect(
+      await screen.findByRole("button", { name: /exit full screen/i }),
+    ).toBeInTheDocument();
+  });
+
+  it("falls back to a maximized view when the browser refuses fullscreen", async () => {
+    Object.assign(HTMLElement.prototype, {
+      requestFullscreen: vi.fn().mockRejectedValue(new TypeError("not granted")),
+    });
+    await joinWhileSomeoneShares();
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: /maximize screen share/i }),
+    );
+
+    expect(
+      await screen.findByRole("button", { name: /exit full screen/i }),
+    ).toBeInTheDocument();
+    expect(document.querySelector(".zoom-viewport")).toHaveClass("maximized");
+
+    await userEvent.click(screen.getByRole("button", { name: /exit full screen/i }));
+    expect(
+      await screen.findByRole("button", { name: /maximize screen share/i }),
+    ).toBeInTheDocument();
   });
 
   it("captures the mic with noise cancellation on, and honours turning it off", async () => {

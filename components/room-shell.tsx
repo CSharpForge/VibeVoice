@@ -750,6 +750,11 @@ function ScreenTrack({ track }: { track: LocalTrack | RemoteTrack }) {
 
   // Mouse drag and touch (one finger pans when zoomed, two fingers pinch).
   function onPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
+    // Presses on the viewer's own buttons must not start a pan: capturing the
+    // pointer here would redirect the click away from the button.
+    if ((event.target as Element).closest(".stage-controls")) {
+      return;
+    }
     pointersRef.current.set(event.pointerId, {
       x: event.clientX,
       y: event.clientY,
@@ -821,18 +826,28 @@ function ScreenTrack({ track }: { track: LocalTrack | RemoteTrack }) {
     if (!viewport) {
       return;
     }
-    // iPhone Safari only allows fullscreen on <video>, so fall back to a
-    // CSS-maximized view that fills the screen.
-    if (typeof viewport.requestFullscreen !== "function") {
-      setMaximized((current) => !current);
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+      return;
+    }
+    if (maximized) {
+      setMaximized(false);
       setZoom(INITIAL_ZOOM);
       return;
     }
-    if (document.fullscreenElement) {
-      await document.exitFullscreen();
-    } else {
-      await viewport.requestFullscreen();
+    // iPhone Safari only allows fullscreen on <video>, and any browser may
+    // refuse the request, so fall back to a CSS-maximized view that fills the
+    // window instead of doing nothing.
+    if (typeof viewport.requestFullscreen === "function") {
+      try {
+        await viewport.requestFullscreen();
+        return;
+      } catch {
+        // Refused: use the maximized view below.
+      }
     }
+    setMaximized(true);
+    setZoom(INITIAL_ZOOM);
   }
 
   const zoomed = zoom.scale > MIN_ZOOM;
