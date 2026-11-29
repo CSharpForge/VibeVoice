@@ -1,16 +1,16 @@
 # Graph Report - VibeVoice  (2026-11-28)
 
 ## Corpus Check
-- 37 files · ~18,176 words
+- 37 files · ~18,757 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 267 nodes · 304 edges · 29 communities (20 shown, 9 thin omitted)
+- 270 nodes · 307 edges · 30 communities (21 shown, 9 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 2 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `0b2d35da`
+- Built from commit: `fdb75022`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -42,10 +42,11 @@
 - graphify reference: transcribe video and audio
 - extraction-spec.md
 - privacy/page.tsx
+- include
 
 ## God Nodes (most connected - your core abstractions)
-1. `compilerOptions` - 16 edges
-2. `RoomShell()` - 15 edges
+1. `RoomShell()` - 16 edges
+2. `compilerOptions` - 16 edges
 3. `VibeVoice — Feature Specification` - 12 edges
 4. `What You Must Do When Invoked` - 11 edges
 5. `POST()` - 10 edges
@@ -70,22 +71,22 @@
 ## Import Cycles
 - None detected.
 
-## Communities (29 total, 9 thin omitted)
+## Communities (30 total, 9 thin omitted)
 
 ### Community 0 - "livekit-token/route.ts"
 Cohesion: 0.16
 Nodes (20): badRequest(), isTokenBody(), POST(), getRequestOrigin(), POST(), AppConfig, getAppConfig(), parsePositiveInt() (+12 more)
 
 ### Community 1 - "compilerOptions"
-Cohesion: 0.07
-Nodes (27): dom, dom.iterable, esnext, .next/dev/types/**/*.ts, next-env.d.ts, .next/types/**/*.ts, node_modules, **/*.ts (+19 more)
+Cohesion: 0.11
+Nodes (19): dom, dom.iterable, esnext, compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules (+11 more)
 
 ### Community 2 - "dependencies"
 Cohesion: 0.13
 Nodes (15): clsx, livekit-server-sdk, lucide-react, next, dependencies, clsx, livekit-client, livekit-server-sdk (+7 more)
 
 ### Community 3 - "RoomShell"
-Cohesion: 0.17
+Cohesion: 0.16
 Nodes (11): PageProps, decodeMessage(), micOptions(), RoomShell(), bindRoomEvents(), enableMicrophone(), joinRoom(), refreshParticipants() (+3 more)
 
 ### Community 4 - "VibeVoice — Feature Specification"
@@ -117,8 +118,8 @@ Cohesion: 0.22
 Nodes (8): graphify reference: extra exports and benchmark, Step 6b - Wiki (only if --wiki flag), Step 7 - Neo4j export (only if --neo4j or --neo4j-push flag), Step 7a - FalkorDB export (only if --falkordb or --falkordb-push flag), Step 7b - SVG export (only if --svg flag), Step 7c - GraphML export (only if --graphml flag), Step 7d - MCP server (only if --mcp flag), Step 8 - Token reduction benchmark (only if total_words > 5000)
 
 ### Community 13 - "room-shell.audio.test.tsx"
-Cohesion: 0.33
-Nodes (3): FakeRoom, Handler, setMicrophoneEnabled
+Cohesion: 0.25
+Nodes (4): FakeRoom, Handler, setMicrophoneEnabled, sharing
 
 ### Community 14 - "deploy.sh"
 Cohesion: 0.70
@@ -144,8 +145,12 @@ Nodes (3): For /graphify explain, For /graphify path, graphify reference: query,
 Cohesion: 0.50
 Nodes (3): For --cluster-only, For --update (incremental re-extraction), graphify reference: incremental update and cluster-only
 
+### Community 29 - "include"
+Cohesion: 0.22
+Nodes (8): .next/dev/types/**/*.ts, next-env.d.ts, .next/types/**/*.ts, node_modules, **/*.ts, **/*.tsx, exclude, include
+
 ## Knowledge Gaps
-- **129 isolated node(s):** `metadata`, `viewport`, `metadata`, `dynamic`, `PageProps` (+124 more)
+- **130 isolated node(s):** `metadata`, `viewport`, `metadata`, `dynamic`, `PageProps` (+125 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **9 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -153,15 +158,15 @@ Nodes (3): For --cluster-only, For --update (incremental re-extraction), graphif
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `devDependencies` connect `devDependencies` to `package.json`?**
-  _High betweenness centrality (0.024) - this node is a cross-community bridge._
-- **Why does `dependencies` connect `dependencies` to `package.json`?**
-  _High betweenness centrality (0.017) - this node is a cross-community bridge._
+  _High betweenness centrality (0.023) - this node is a cross-community bridge._
 - **Why does `RoomShell()` connect `RoomShell` to `HomeShell`, `room-shell.audio.test.tsx`, `room-shell.tsx`?**
-  _High betweenness centrality (0.015) - this node is a cross-community bridge._
+  _High betweenness centrality (0.017) - this node is a cross-community bridge._
+- **Why does `dependencies` connect `dependencies` to `package.json`?**
+  _High betweenness centrality (0.016) - this node is a cross-community bridge._
 - **What connects `metadata`, `viewport`, `metadata` to the rest of the system?**
-  _129 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _130 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `compilerOptions` be split into smaller, more focused modules?**
-  _Cohesion score 0.07142857142857142 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.10526315789473684 - nodes in this community are weakly interconnected._
 - **Should `dependencies` be split into smaller, more focused modules?**
   _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
 - **Should `VibeVoice — Feature Specification` be split into smaller, more focused modules?**

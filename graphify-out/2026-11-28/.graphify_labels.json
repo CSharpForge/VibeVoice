@@ -12,7 +12,7 @@
   "10": "layout.tsx",
   "11": "HomeShell",
   "12": "graphify reference: extra exports and benchmark",
-  "13": "include",
+  "13": "room-shell.audio.test.tsx",
   "14": "deploy.sh",
   "15": "graphify reference: add a URL and watch a folder",
   "16": "graphify reference: commit hook and native CLAUDE.md integration",
