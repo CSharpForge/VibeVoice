@@ -98,6 +98,7 @@ Out of scope: accounts, persistence, recording, moderation, hosting LiveKit itse
 | ID | Requirement | Verification |
 |----|-------------|--------------|
 | LIVE-1 | After connect, the microphone is enabled by default and audio playback is started. | M |
+| LIVE-1a | The microphone stays off, and its button looks unavailable, until the browser has granted microphone permission. Pressing it while blocked repeats the "Microphone is blocked" reminder. When the permission becomes granted (watched through the Permissions API), the mic turns on by itself and the reminder clears. Browsers that cannot report the permission keep the click-to-enable behaviour. | B/U |
 | LIVE-2 | Participant list shows every participant with name, "(you)" marker for self, a speaking indicator, and a screen-share indicator. | M |
 | LIVE-3 | Mute toggle enables/disables the microphone and reflects state in label and style. | M |
 | LIVE-4 | Screen-share toggle starts/stops sharing (with audio); the shared track is shown on the stage for all participants; otherwise an empty-state message is shown. | M |

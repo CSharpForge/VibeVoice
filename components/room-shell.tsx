@@ -94,6 +94,12 @@ export function RoomShell({
   const roomRef = useRef<Room | null>(null);
   const audioSinkRef = useRef<HTMLDivElement | null>(null);
   const autoJoinedRef = useRef(false);
+  // The browser's microphone permission for this site ("unknown" where the
+  // Permissions API cannot report it). The mic stays off until it is granted.
+  const [micPermission, setMicPermission] = useState<PermissionState | "unknown">(
+    "unknown",
+  );
+  const enableMicrophoneRef = useRef<(room: Room) => Promise<void>>(async () => {});
   // LiveKit detaches a track's elements itself before TrackUnsubscribed fires,
   // so track.detach() returns nothing by then: remember ours to remove them.
   const attachedAudioRef = useRef(new Map<RemoteTrack, HTMLMediaElement>());
@@ -134,6 +140,9 @@ export function RoomShell({
   );
 
   const connected = connectionState === "connected";
+  // Only a known "denied" or "prompt" makes the mic look unavailable; where the
+  // browser cannot tell us, it behaves as before.
+  const micAllowed = micPermission === "granted" || micPermission === "unknown";
 
   useEffect(() => {
     // Browser-only capability, known only after hydration.
@@ -167,6 +176,45 @@ export function RoomShell({
     // Runs once on load. beginJoin only uses the credentials passed to it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Follow the browser's microphone permission. When it becomes granted while
+  // we are in a room without a live mic (the person just allowed it in the
+  // address bar or site settings), turn the mic on without another click.
+  useEffect(() => {
+    let status: PermissionStatus | undefined;
+    let cancelled = false;
+    const onChange = () => {
+      if (!status) {
+        return;
+      }
+      setMicPermission(status.state);
+      const room = roomRef.current;
+      if (status.state === "granted" && room && !room.localParticipant.isMicrophoneEnabled) {
+        void enableMicrophoneRef.current(room);
+      }
+    };
+    navigator.permissions
+      ?.query({ name: "microphone" as PermissionName })
+      .then((result) => {
+        if (cancelled) {
+          return;
+        }
+        setMicPermission(result.state);
+        result.addEventListener("change", onChange);
+        status = result;
+      })
+      .catch(() => {
+        // Not every browser can report the microphone permission.
+      });
+    return () => {
+      cancelled = true;
+      status?.removeEventListener("change", onChange);
+    };
+  }, []);
+
+  useEffect(() => {
+    enableMicrophoneRef.current = enableMicrophone;
+  });
 
   useEffect(() => {
     return () => {
@@ -753,10 +801,17 @@ export function RoomShell({
 
           <div className="controls" aria-label="Call controls">
             <button
+              aria-disabled={micAllowed ? undefined : true}
               aria-label={muted ? "Unmute microphone" : "Mute microphone"}
               className={muted ? "icon-button danger" : "icon-button active"}
               onClick={toggleMute}
-              title={muted ? "Unmute microphone" : "Mute microphone"}
+              title={
+                micAllowed
+                  ? muted
+                    ? "Unmute microphone"
+                    : "Mute microphone"
+                  : "Microphone is off until you allow it in your browser"
+              }
               type="button"
             >
               {muted ? <MicOff /> : <Mic />}

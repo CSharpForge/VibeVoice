@@ -567,6 +567,10 @@ h1 {
   background: linear-gradient(135deg, var(--cyan), var(--green));
 }
 
+.icon-button[aria-disabled="true"] {
+  opacity: 0.55;
+}
+
 .icon-button.danger {
   background: rgba(255, 107, 107, 0.18);
 }

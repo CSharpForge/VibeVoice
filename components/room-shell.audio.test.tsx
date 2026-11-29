@@ -371,7 +371,13 @@ describe("remote audio", () => {
     );
     // Not granted yet, so a normal join would show the microphone explainer.
     Object.assign(navigator, {
-      permissions: { query: vi.fn().mockResolvedValue({ state: "prompt" }) },
+      permissions: {
+        query: vi.fn().mockResolvedValue({
+          state: "prompt",
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+        }),
+      },
     });
     const first = render(<RoomShell roomId="room_123456" />);
     await userEvent.type(screen.getByLabelText(/display name/i), "Bob");
@@ -386,6 +392,53 @@ describe("remote audio", () => {
     expect(await screen.findByText(/ephemeral room active/i)).toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(setMicrophoneEnabled).not.toHaveBeenCalled();
+  });
+
+  it("keeps the mic off until the browser allows it, then turns it on by itself", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ token: "t", url: "ws://livekit.test" }),
+      }),
+    );
+    const listeners: Array<() => void> = [];
+    const status = {
+      state: "denied" as PermissionState,
+      addEventListener: (_: string, listener: () => void) => listeners.push(listener),
+      removeEventListener: vi.fn(),
+    };
+    Object.assign(navigator, {
+      permissions: { query: vi.fn().mockResolvedValue(status) },
+    });
+    setMicrophoneEnabled.mockRejectedValue(new DOMException("blocked", "NotAllowedError"));
+
+    render(<RoomShell roomId="room_123456" />);
+    await userEvent.type(screen.getByLabelText(/display name/i), "Bob");
+    await userEvent.type(screen.getByLabelText(/room key/i), "key_123456789012345");
+    await userEvent.click(screen.getByRole("button", { name: /join room/i }));
+
+    // In the room, but the mic is off and looks unavailable.
+    const mic = await screen.findByRole("button", { name: /unmute microphone/i });
+    expect(mic).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByText(/microphone is blocked/i)).toBeInTheDocument();
+
+    // Trying to turn it on while still blocked repeats the reminder.
+    await userEvent.click(mic);
+    expect(screen.getByText(/microphone is blocked/i)).toBeInTheDocument();
+
+    // The person allows it in the browser: no click needed.
+    setMicrophoneEnabled.mockReset().mockResolvedValue(undefined);
+    status.state = "granted";
+    act(() => listeners.forEach((listener) => listener()));
+
+    await vi.waitFor(() =>
+      expect(setMicrophoneEnabled).toHaveBeenCalledWith(true, expect.anything()),
+    );
+    expect(
+      await screen.findByRole("button", { name: /^mute microphone/i }),
+    ).not.toHaveAttribute("aria-disabled");
+    expect(screen.queryByText(/microphone is blocked/i)).not.toBeInTheDocument();
   });
 
   it("does not rejoin a room for which nothing was remembered", async () => {

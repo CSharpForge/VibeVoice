@@ -29,5 +29,6 @@
   "27": "livekit-client",
   "28": "privacy/page.tsx",
   "29": "rnnoise.ts",
-  "30": "copy-rnnoise.mjs"
+  "30": "copy-rnnoise.mjs",
+  "31": "tones.ts"
 }
