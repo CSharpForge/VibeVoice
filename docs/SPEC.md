@@ -78,7 +78,7 @@ Out of scope: accounts, persistence, recording, moderation, hosting LiveKit itse
 | HOME-2 | "Create private room" calls `/api/rooms` and displays the room link and the room key as separate, individually copyable values. | B/U |
 | HOME-3 | An "Open room" action navigates to `/room/<roomId>` carrying the key to the room page. | B/U (see GAP-1) |
 | HOME-2a | A "Copy link with key" button copies `<joinUrl>#key=<key>`; the key sits in the fragment, so the room page pre-fills it (JOIN-2). The plain room link stays keyless (ROOM-3). | B/U |
-| HOME-4 | Join tab: user pastes a room link and key; empty key → notice "Paste the room key before joining."; invalid URL → "Paste a valid room link."; otherwise navigates to the room page with the key. | B |
+| HOME-4 | Join tab: user pastes a room link and key; the key field MAY be left empty when the link carries `#key=`; no key anywhere → notice "Paste the room key before joining."; invalid URL → "Paste a valid room link."; otherwise navigates to the room page with the key. | B/U |
 | HOME-5 | Creation failure shows an error notice and re-enables the button. | B |
 
 ## 8. Room page (`/room/[roomId]`)
@@ -135,13 +135,13 @@ These are requirements above that the implementation does not (fully) meet; they
 |----|-----|---------|
 | GAP-1 | ~~Room key in the query string~~ — fixed: the key now lives in the URL fragment (`#key=`). | PRV-7, HOME-3 |
 | GAP-2 | No rate limiting on `/api/livekit-token` or `/api/rooms`. | TOK-10 |
-| GAP-3 | 500 responses return raw `error.message` (e.g. "Missing required environment variable: APP_SECRET"). | CFG-4, TOK-9 |
+| GAP-3 | ~~500 responses return raw `error.message`~~ — fixed: generic "Unable to create room token."; details go to the server log only. | CFG-4, TOK-9 |
 | GAP-4 | `joinUrl` origin trusts `x-forwarded-host` / `x-forwarded-proto` from the request. | ROOM-6 |
-| GAP-5 | Dockerfile copies `/app/public`, which does not exist in the repo (build likely fails). | DEP-2 |
-| GAP-6 | No end-to-end media encryption; LiveKit server can see media. README should say so explicitly. | PRV |
+| GAP-5 | ~~Dockerfile copies a missing `/app/public`~~ — fixed: `npm run build` (prebuild) creates `public/rnnoise/`, so the folder exists in the image build. | DEP-2 |
+| GAP-6 | No end-to-end media encryption; LiveKit server can see media. Now stated in the README, the privacy notice and the home page. | PRV |
 | GAP-7 | No moderation: every holder of link+key has full publish rights and cannot be removed. | TOK-6 |
-| GAP-8 | 500 responses from `/api/livekit-token` lack `Cache-Control: no-store`. | TOK-9 |
-| GAP-9 | No security headers (CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy). A `Referrer-Policy` matters while GAP-1 stands. | PRV-7 |
+| GAP-8 | ~~500 responses lack `Cache-Control: no-store`~~ — fixed. | TOK-9 |
+| GAP-9 | ~~No security headers~~ — fixed in `next.config.ts` (CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy `no-referrer`, Permissions-Policy). | PRV-7 |
 | GAP-10 | `npm start` runs `next start`, which Next.js warns is unsupported with `output: "standalone"` (use `node .next/standalone/server.js`). | DEP-1 |
 
 ## 11. Test report (2026-11-26)

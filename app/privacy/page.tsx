@@ -34,17 +34,20 @@ export default function PrivacyPage() {
             room and disappears when they leave or reload.
           </li>
           <li>
-            No analytics, advertising, tracking cookies or third-party scripts,
-            fonts or CDNs.
+            No cookies, analytics, advertising or third-party scripts, fonts or
+            CDNs. The only thing stored in your browser is the session storage
+            entry described below.
           </li>
         </ul>
 
         <h2>What is processed while you are in a room</h2>
         <ul>
           <li>
-            The display name you type, your microphone audio, and any screen
-            share or chat you send. These are relayed live to the other people
-            in the room by our own LiveKit server and are not written to disk.
+            Your display name (the one you type, or a random one if you leave
+            it empty), your microphone audio, and any screen share or chat you
+            send. These are relayed live to the other people in the room by our
+            own LiveKit server and are not written to disk. Everyone in the room
+            can see the names of the others and who is currently speaking.
           </li>
           <li>
             So that reloading the page puts you back in the room, your browser
@@ -53,14 +56,22 @@ export default function PrivacyPage() {
             or close the tab, and is only ever sent to us in the request to join.
           </li>
           <li>
+            Noise filtering of your microphone runs on your own device, before
+            the audio is sent.
+          </li>
+          <li>
             Calls are encrypted in transit, but they are not end-to-end
             encrypted: the server that relays them can technically access the
             media while it passes through.
           </li>
           <li>
-            Your room key is kept in the part of the link after the{" "}
-            <code>#</code>, which your browser never sends to the server. It is
-            used once to request a short-lived access token.
+            Your room key travels in the part of the link after the{" "}
+            <code>#</code>, which your browser never sends to the server, so it
+            does not appear in the address the server sees or in its logs.
+            Joining sends the key to us once in the request for a short-lived
+            access token (and again each time you reload and rejoin). We use it
+            only to work out which room you are entering, and we do not store
+            or log it.
           </li>
         </ul>
 
@@ -68,7 +79,8 @@ export default function PrivacyPage() {
         <p>
           Like any web service, the web server, reverse proxy and media server
           can write technical logs containing your IP address, the time of the
-          request and basic connection errors. We use them only for security and
+          request, the address requested (which includes the room id, but not
+          the room key) and basic connection errors. We use them only for security and
           troubleshooting. Web server access logs are rotated automatically and
           kept for roughly five weeks, and error logs for roughly ten weeks;
           media server logs are limited to warnings and errors and are

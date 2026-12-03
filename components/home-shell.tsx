@@ -50,14 +50,20 @@ export function HomeShell() {
   function joinExistingRoom() {
     setNotice("");
     try {
-      const url = new URL(joinUrl);
-      if (!roomKey.trim()) {
+      const url = new URL(joinUrl.trim());
+      // A link copied with "Copy link with key" already carries the key in its
+      // fragment, so the separate key field may stay empty.
+      const key =
+        roomKey.trim() ||
+        new URLSearchParams(url.hash.slice(1)).get("key")?.trim() ||
+        "";
+      if (!key) {
         setNotice("Paste the room key before joining.");
         return;
       }
       // Full navigation on purpose: the key must only ever live in the fragment.
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-      window.location.href = `${url.pathname}#key=${encodeURIComponent(roomKey.trim())}`;
+      window.location.href = `${url.pathname}#key=${encodeURIComponent(key)}`;
     } catch {
       setNotice("Paste a valid room link.");
     }
@@ -99,20 +105,27 @@ export function HomeShell() {
               leave no room history behind. No accounts. No database. No
               recordings.
             </p>
+            <p className="note">
+              Calls are encrypted in transit but not end-to-end, and servers
+              keep short-lived technical logs. See the{" "}
+              <a href="/privacy">privacy notice</a> for details.
+            </p>
           </div>
 
           <div className="proof-row" aria-label="Privacy defaults">
             <div className="proof">
               <strong>No accounts</strong>
-              <span>Names exist only while joining the current room.</span>
+              <span>
+                Names are optional and only shown to people in the room.
+              </span>
             </div>
             <div className="proof">
               <strong>No storage</strong>
               <span>Text uses LiveKit data packets and is not persisted.</span>
             </div>
             <div className="proof">
-              <strong>Your media plane</strong>
-              <span>LiveKit runs on your own infrastructure.</span>
+              <strong>Self-hosted media</strong>
+              <span>Voice and screen share run on a LiveKit server the site owner operates.</span>
             </div>
           </div>
         </div>

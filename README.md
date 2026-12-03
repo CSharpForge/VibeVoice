@@ -10,6 +10,9 @@ Private, ephemeral voice rooms for a self-hosted LiveKit OSS deployment.
 - No stored text messages.
 - No audio, screen-share, or call recording in the app.
 - Text chat is sent through LiveKit data packets and only lives in connected browser memory.
+- No cookies. The only browser storage is a `sessionStorage` entry (display name, room key, listen-only flag) that lets a reload rejoin the room; it is erased on leaving and discarded when the tab closes.
+- Calls are encrypted in transit but not end-to-end encrypted: the LiveKit server can technically access media while relaying it.
+- The room key is sent to the app only in the token request body (never in the URL the server sees); it is used to derive the private room name and is not stored or logged.
 
 A public notice lives at `/privacy`. Set `PRIVACY_CONTACT` (an email address) in `/opt/vibevoice/.env` on the server to show a contact line on it. Nginx Proxy Manager's default logrotate keeps access logs about 5 weeks and error logs about 10 weeks, which is what the notice states (change the notice if you change that); LiveKit logs at `warn` and container logs are size-capped in `deploy/docker-compose.yml`.
 

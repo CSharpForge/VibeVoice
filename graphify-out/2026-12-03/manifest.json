@@ -1,0 +1,272 @@
+{
+  ".codex/hooks.json": {
+    "mtime": 1795738846.758011,
+    "seen": 1795744389.7442741,
+    "ast_hash": "6858d058aa3852c07012ee8446fa2150",
+    "semantic_hash": ""
+  },
+  "app/api/livekit-token/route.ts": {
+    "mtime": 1795744733.5729043,
+    "seen": 1795744976.227897,
+    "ast_hash": "fb88ccf2e2e68a70f1e100858d7eb22a",
+    "semantic_hash": ""
+  },
+  "app/api/rooms/route.ts": {
+    "mtime": 1795738846.7620208,
+    "seen": 1795744389.7442865,
+    "ast_hash": "4564c9986d593f7db7ccd78aad0ef737",
+    "semantic_hash": ""
+  },
+  "app/layout.tsx": {
+    "mtime": 1795744823.4067585,
+    "seen": 1795744976.227905,
+    "ast_hash": "8816c25a80fd54d791f939159e93db4b",
+    "semantic_hash": ""
+  },
+  "app/page.tsx": {
+    "mtime": 1795738846.7620208,
+    "seen": 1795744389.7442915,
+    "ast_hash": "0399566622bacbb9a96521140df49975",
+    "semantic_hash": ""
+  },
+  "app/room/[roomId]/page.tsx": {
+    "mtime": 1795744733.5722396,
+    "seen": 1795744976.22791,
+    "ast_hash": "caf603901ab66568bd09c6420c089049",
+    "semantic_hash": ""
+  },
+  "components/home-shell.tsx": {
+    "mtime": 1795761960.0981147,
+    "seen": 1795908367.3744519,
+    "ast_hash": "865ad358fa25382114cd071ab0b7fbfa",
+    "semantic_hash": ""
+  },
+  "components/room-shell.tsx": {
+    "mtime": 1795927824.110953,
+    "seen": 1795927882.5944867,
+    "ast_hash": "6dca89226f453ca7516f231d99f1c367",
+    "semantic_hash": ""
+  },
+  "components/ui.test.tsx": {
+    "mtime": 1795926388.895825,
+    "seen": 1795926950.151845,
+    "ast_hash": "fffeaf79f0c6a9f98ce5d9199f24e47d",
+    "semantic_hash": ""
+  },
+  "eslint.config.mjs": {
+    "mtime": 1795924830.8041961,
+    "seen": 1795925820.9790945,
+    "ast_hash": "33310d6307d8c21ec1cd7ca97a1926eb",
+    "semantic_hash": ""
+  },
+  "lib/config.ts": {
+    "mtime": 1795738846.768021,
+    "seen": 1795744389.7443092,
+    "ast_hash": "8965cab898e563bf54517d7e2b56345b",
+    "semantic_hash": ""
+  },
+  "lib/livekit.test.ts": {
+    "mtime": 1795738846.7687335,
+    "seen": 1795744389.7443113,
+    "ast_hash": "264b6cd0ffac32bf3b934eb48bf39d96",
+    "semantic_hash": ""
+  },
+  "lib/livekit.ts": {
+    "mtime": 1795738846.7687335,
+    "seen": 1795744389.7443128,
+    "ast_hash": "ccb3414c06b133cf394a568130b5427d",
+    "semantic_hash": ""
+  },
+  "lib/rooms.test.ts": {
+    "mtime": 1795738846.7687335,
+    "seen": 1795744389.7443147,
+    "ast_hash": "c212abff5bcb26305739fb2958979246",
+    "semantic_hash": ""
+  },
+  "lib/rooms.ts": {
+    "mtime": 1795738846.7687335,
+    "seen": 1795744389.744316,
+    "ast_hash": "352c315f55be2c318f31a523e5b0dd10",
+    "semantic_hash": ""
+  },
+  "next-env.d.ts": {
+    "mtime": 1795927880.7077334,
+    "seen": 1795927882.5945268,
+    "ast_hash": "2a74d3909800ca5467fa83b0ab4a4890",
+    "semantic_hash": ""
+  },
+  "next.config.ts": {
+    "mtime": 1795924389.269475,
+    "seen": 1795924816.7475893,
+    "ast_hash": "e2870ed3241189156016d4c5fe91dddf",
+    "semantic_hash": ""
+  },
+  "package.json": {
+    "mtime": 1795924379.1761408,
+    "seen": 1795924816.7475917,
+    "ast_hash": "2604a4106c37c494f8e1eb6f5a50a32d",
+    "semantic_hash": ""
+  },
+  "tsconfig.json": {
+    "mtime": 1795738846.770021,
+    "seen": 1795744389.7443497,
+    "ast_hash": "4702c57e203bf19749275e3c04f94ac1",
+    "semantic_hash": ""
+  },
+  "vitest.config.ts": {
+    "mtime": 1795738846.770021,
+    "seen": 1795744389.744356,
+    "ast_hash": "6e816c65ddf2f7f9d1c4c1db1252e651",
+    "semantic_hash": ""
+  },
+  ".codex/skills/graphify/SKILL.md": {
+    "mtime": 1795738846.7587707,
+    "seen": 1795744389.7443597,
+    "ast_hash": "5c72924d8902cf334936c5827ff65349",
+    "semantic_hash": ""
+  },
+  ".codex/skills/graphify/references/add-watch.md": {
+    "mtime": 1795738846.7590208,
+    "seen": 1795744389.744364,
+    "ast_hash": "0df0589623217ca38a12bdcabfb42f4c",
+    "semantic_hash": ""
+  },
+  ".codex/skills/graphify/references/exports.md": {
+    "mtime": 1795738846.759547,
+    "seen": 1795744389.7443666,
+    "ast_hash": "c04ddf8f1f5ef5e262ebec491a523c74",
+    "semantic_hash": ""
+  },
+  ".codex/skills/graphify/references/extraction-spec.md": {
+    "mtime": 1795738846.759547,
+    "seen": 1795744389.7443686,
+    "ast_hash": "a86a7321597b23cc2b22e011b3dc6e1d",
+    "semantic_hash": ""
+  },
+  ".codex/skills/graphify/references/github-and-merge.md": {
+    "mtime": 1795738846.759547,
+    "seen": 1795744389.744371,
+    "ast_hash": "cde13df085e4c492aeb7ba298a996d0d",
+    "semantic_hash": ""
+  },
+  ".codex/skills/graphify/references/hooks.md": {
+    "mtime": 1795738846.759547,
+    "seen": 1795744389.7443728,
+    "ast_hash": "3f545db6ce646650bb9de588f5512a27",
+    "semantic_hash": ""
+  },
+  ".codex/skills/graphify/references/query.md": {
+    "mtime": 1795738846.759547,
+    "seen": 1795744389.7443748,
+    "ast_hash": "c2a8e798674a81b02aa9975f43023819",
+    "semantic_hash": ""
+  },
+  ".codex/skills/graphify/references/transcribe.md": {
+    "mtime": 1795738846.760021,
+    "seen": 1795744389.744377,
+    "ast_hash": "70f6aa30d6211f3a2c7e9fc45479f50c",
+    "semantic_hash": ""
+  },
+  ".codex/skills/graphify/references/update.md": {
+    "mtime": 1795738846.760021,
+    "seen": 1795744389.744379,
+    "ast_hash": "0dad167a95bdb389f02fecffb60b1bc8",
+    "semantic_hash": ""
+  },
+  "AGENTS.md": {
+    "mtime": 1795761996.7671542,
+    "seen": 1795908367.3745172,
+    "ast_hash": "552653f5f607bd78d7f7f754b35537cf",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1795761407.2428086,
+    "seen": 1795908367.374519,
+    "ast_hash": "4f33507410f2f6f5bea71409db97f1ba",
+    "semantic_hash": ""
+  },
+  "components/room-shell.audio.test.tsx": {
+    "mtime": 1795927824.111429,
+    "seen": 1795927882.5944831,
+    "ast_hash": "a8e3e838e8dd33a5fdb810024103f7b9",
+    "semantic_hash": ""
+  },
+  "deploy/deploy.sh": {
+    "mtime": 1795743207.1423593,
+    "seen": 1795744389.744305,
+    "ast_hash": "1d8032c7241815604034e6e2fbb8c384",
+    "semantic_hash": ""
+  },
+  "deploy/docker-compose.yml": {
+    "mtime": 1795760551.6021996,
+    "seen": 1795908367.3745208,
+    "ast_hash": "809d5f7322e8d0cfed9b3a9304b92de0",
+    "semantic_hash": ""
+  },
+  "docs/SPEC.md": {
+    "mtime": 1795927301.7934396,
+    "seen": 1795927882.5945704,
+    "ast_hash": "75830a5991a5b5f82a45d04e38be6947",
+    "semantic_hash": ""
+  },
+  "lib/zoom.test.ts": {
+    "mtime": 1795744410.5906475,
+    "seen": 1795744596.7330334,
+    "ast_hash": "57da35471e619f573e90db59a8027f36",
+    "semantic_hash": ""
+  },
+  "lib/zoom.ts": {
+    "mtime": 1795744410.4656456,
+    "seen": 1795744596.733036,
+    "ast_hash": "2c781ec3c4a7ed7d0126451eb826f7a2",
+    "semantic_hash": ""
+  },
+  "app/icon.svg": {
+    "mtime": 1795744610.0116735,
+    "seen": 1795744976.2280257,
+    "ast_hash": "3f4ffb2824aa44e404bbee04a46419da",
+    "semantic_hash": ""
+  },
+  "app/privacy/page.tsx": {
+    "mtime": 1795925792.2674296,
+    "seen": 1795925820.979075,
+    "ast_hash": "93669fbaf11ebf5b1df00b195bae89ff",
+    "semantic_hash": ""
+  },
+  "lib/tones.ts": {
+    "mtime": 1795918553.5846462,
+    "seen": 1795920435.123463,
+    "ast_hash": "789f226b0a8f4dfeca1cb1c24a49bc81",
+    "semantic_hash": ""
+  },
+  "lib/rnnoise.ts": {
+    "mtime": 1795924575.4503176,
+    "seen": 1795924816.747573,
+    "ast_hash": "ff1b29df02a794cf8ffca97dcf8cefc8",
+    "semantic_hash": ""
+  },
+  "scripts/copy-rnnoise.mjs": {
+    "mtime": 1795924379.0703647,
+    "seen": 1795924816.7475948,
+    "ast_hash": "19fd89fa2ee7c5a1b633850c1f648181",
+    "semantic_hash": ""
+  },
+  "lib/session.ts": {
+    "mtime": 1795925678.8660305,
+    "seen": 1795925820.9791117,
+    "ast_hash": "e0c72896db86b3d46388b5fa564af9ed",
+    "semantic_hash": ""
+  },
+  "lib/names.ts": {
+    "mtime": 1795926355.0384789,
+    "seen": 1795926950.1518595,
+    "ast_hash": "05f597c417cb268ded625929fd0e4d4c",
+    "semantic_hash": ""
+  },
+  "lib/speaker-audio.ts": {
+    "mtime": 1795927824.1100564,
+    "seen": 1795927882.594517,
+    "ast_hash": "2d94ca49ac7176719121e5fbfcb1061d",
+    "semantic_hash": ""
+  }
+}

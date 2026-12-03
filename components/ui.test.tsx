@@ -68,6 +68,40 @@ describe("room UI", () => {
     );
   });
 
+  it("joins from a pasted link that already carries the key", async () => {
+    const assign = vi.fn();
+    const original = window.location;
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: { ...original, set href(value: string) { assign(value); } },
+    });
+    try {
+      render(<HomeShell />);
+      await userEvent.click(screen.getByRole("button", { name: /^join$/i }));
+      await userEvent.type(
+        screen.getByLabelText(/room link/i),
+        "https://voice.example/room/room_123456#key=key_123456789012345",
+      );
+      await userEvent.click(screen.getByRole("button", { name: /join room/i }));
+
+      expect(assign).toHaveBeenCalledWith("/room/room_123456#key=key_123456789012345");
+    } finally {
+      Object.defineProperty(window, "location", { configurable: true, value: original });
+    }
+  });
+
+  it("asks for the key when the pasted link has none", async () => {
+    render(<HomeShell />);
+    await userEvent.click(screen.getByRole("button", { name: /^join$/i }));
+    await userEvent.type(
+      screen.getByLabelText(/room link/i),
+      "https://voice.example/room/room_123456",
+    );
+    await userEvent.click(screen.getByRole("button", { name: /join room/i }));
+
+    expect(screen.getByText("Paste the room key before joining.")).toBeInTheDocument();
+  });
+
   it("pre-fills the room key from the URL fragment", async () => {
     window.history.replaceState(null, "", "/room/room_123456#key=key_123456789012345");
     render(<RoomShell roomId="room_123456" />);
