@@ -36,9 +36,9 @@
     "semantic_hash": ""
   },
   "components/home-shell.tsx": {
-    "mtime": 1795761960.0981147,
-    "seen": 1795908367.3744519,
-    "ast_hash": "865ad358fa25382114cd071ab0b7fbfa",
+    "mtime": 1796302918.9599893,
+    "seen": 1796302997.8840575,
+    "ast_hash": "6fa6edd1025ea0a74b815e7c09a72eba",
     "semantic_hash": ""
   },
   "components/room-shell.tsx": {
@@ -48,9 +48,9 @@
     "semantic_hash": ""
   },
   "components/ui.test.tsx": {
-    "mtime": 1795926388.895825,
-    "seen": 1795926950.151845,
-    "ast_hash": "fffeaf79f0c6a9f98ce5d9199f24e47d",
+    "mtime": 1796302935.9214242,
+    "seen": 1796302997.8840644,
+    "ast_hash": "977db35172eff772b67e55300711965c",
     "semantic_hash": ""
   },
   "eslint.config.mjs": {
@@ -90,8 +90,8 @@
     "semantic_hash": ""
   },
   "next-env.d.ts": {
-    "mtime": 1795927880.7077334,
-    "seen": 1795927882.5945268,
+    "mtime": 1795927993.7874565,
+    "seen": 1796302997.884098,
     "ast_hash": "2a74d3909800ca5467fa83b0ab4a4890",
     "semantic_hash": ""
   },
@@ -180,9 +180,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1795761407.2428086,
-    "seen": 1795908367.374519,
-    "ast_hash": "4f33507410f2f6f5bea71409db97f1ba",
+    "mtime": 1796302935.9217663,
+    "seen": 1796302997.884132,
+    "ast_hash": "0578bbd701a980e98d87ab0551086078",
     "semantic_hash": ""
   },
   "components/room-shell.audio.test.tsx": {
@@ -204,9 +204,9 @@
     "semantic_hash": ""
   },
   "docs/SPEC.md": {
-    "mtime": 1795927301.7934396,
-    "seen": 1795927882.5945704,
-    "ast_hash": "75830a5991a5b5f82a45d04e38be6947",
+    "mtime": 1796302939.4756293,
+    "seen": 1796302997.8841362,
+    "ast_hash": "49ef55cc287488c32b9588c0ce369069",
     "semantic_hash": ""
   },
   "lib/zoom.test.ts": {
@@ -228,9 +228,9 @@
     "semantic_hash": ""
   },
   "app/privacy/page.tsx": {
-    "mtime": 1795925792.2674296,
-    "seen": 1795925820.979075,
-    "ast_hash": "93669fbaf11ebf5b1df00b195bae89ff",
+    "mtime": 1796302924.7981281,
+    "seen": 1796302997.8840523,
+    "ast_hash": "a12a9a83876a8183f144af285798efc0",
     "semantic_hash": ""
   },
   "lib/tones.ts": {

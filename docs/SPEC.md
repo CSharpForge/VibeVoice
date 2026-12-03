@@ -1,4 +1,4 @@
-# VibeVoice — Feature Specification
+# Natter — Feature Specification
 
 Status: derived from the current implementation and README (the project had no written specs).
 Keywords **MUST**, **SHOULD**, **MAY** follow RFC 2119. Each requirement has an ID so tests and
@@ -7,7 +7,7 @@ the running app, B = browser/UI test, M = manual/needs a LiveKit server).
 
 ## 1. Purpose and scope
 
-VibeVoice provides private, ephemeral voice rooms with text chat and screen sharing. Media and
+Natter provides private, ephemeral voice rooms with text chat and screen sharing. Media and
 signalling run on the operator's own self-hosted LiveKit OSS server. The web app only creates room
 credentials and issues short-lived LiveKit access tokens.
 
@@ -33,7 +33,7 @@ Out of scope: accounts, persistence, recording, moderation, hosting LiveKit itse
 |----|-------------|--------------|
 | CFG-1 | The app MUST read `APP_SECRET`, `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` from the environment and fail the token request if any is missing. | A |
 | CFG-2 | `ROOM_TOKEN_TTL_SECONDS` MAY be set; it MUST default to 3600 and fall back to 3600 when not a positive integer. | U/A |
-| CFG-3 | `NEXT_PUBLIC_APP_NAME` MAY override the displayed brand name (default "VibeVoice"). | B |
+| CFG-3 | `NEXT_PUBLIC_APP_NAME` MAY override the displayed brand name (default "Natter"). | B |
 | CFG-4 | A missing-config failure MUST NOT disclose internal variable names to the client. | A (see GAP-3) |
 
 ## 4. Room creation — `POST /api/rooms`

@@ -8,7 +8,7 @@ export type SavedSession = {
   listenOnly?: boolean;
 };
 
-const keyFor = (roomId: string) => `vibevoice:session:${roomId}`;
+const keyFor = (roomId: string) => `natter:session:${roomId}`;
 
 export function saveSession(roomId: string, session: SavedSession) {
   try {

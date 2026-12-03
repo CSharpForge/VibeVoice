@@ -2781,7 +2781,7 @@
       "label": "SPEC.md",
       "_origin": "ast",
       "community": 4,
-      "community_name": "VibeVoice \u2014 Feature Specification",
+      "community_name": "Natter \u2014 Feature Specification",
       "file_type": "document",
       "node_kind": "page",
       "norm_label": "spec.md",
@@ -2793,7 +2793,7 @@
       "label": "10. Known gaps (spec vs. current implementation)",
       "_origin": "ast",
       "community": 4,
-      "community_name": "VibeVoice \u2014 Feature Specification",
+      "community_name": "Natter \u2014 Feature Specification",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "10. known gaps (spec vs. current implementation)",
@@ -2805,7 +2805,7 @@
       "label": "11. Test report (2026-11-26)",
       "_origin": "ast",
       "community": 4,
-      "community_name": "VibeVoice \u2014 Feature Specification",
+      "community_name": "Natter \u2014 Feature Specification",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "11. test report (2026-11-26)",
@@ -2817,7 +2817,7 @@
       "label": "1. Purpose and scope",
       "_origin": "ast",
       "community": 4,
-      "community_name": "VibeVoice \u2014 Feature Specification",
+      "community_name": "Natter \u2014 Feature Specification",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "1. purpose and scope",
@@ -2829,7 +2829,7 @@
       "label": "2. Privacy model (non-functional, applies to every feature)",
       "_origin": "ast",
       "community": 4,
-      "community_name": "VibeVoice \u2014 Feature Specification",
+      "community_name": "Natter \u2014 Feature Specification",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "2. privacy model (non-functional, applies to every feature)",
@@ -2841,7 +2841,7 @@
       "label": "3. Configuration",
       "_origin": "ast",
       "community": 4,
-      "community_name": "VibeVoice \u2014 Feature Specification",
+      "community_name": "Natter \u2014 Feature Specification",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "3. configuration",
@@ -2853,7 +2853,7 @@
       "label": "4. Room creation \u2014 `POST /api/rooms`",
       "_origin": "ast",
       "community": 4,
-      "community_name": "VibeVoice \u2014 Feature Specification",
+      "community_name": "Natter \u2014 Feature Specification",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "4. room creation \u2014 `post /api/rooms`",
@@ -2865,7 +2865,7 @@
       "label": "5. Private room naming",
       "_origin": "ast",
       "community": 4,
-      "community_name": "VibeVoice \u2014 Feature Specification",
+      "community_name": "Natter \u2014 Feature Specification",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "5. private room naming",
@@ -2877,7 +2877,7 @@
       "label": "6. Join token \u2014 `POST /api/livekit-token`",
       "_origin": "ast",
       "community": 4,
-      "community_name": "VibeVoice \u2014 Feature Specification",
+      "community_name": "Natter \u2014 Feature Specification",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "6. join token \u2014 `post /api/livekit-token`",
@@ -2889,7 +2889,7 @@
       "label": "7. Home page (`/`)",
       "_origin": "ast",
       "community": 4,
-      "community_name": "VibeVoice \u2014 Feature Specification",
+      "community_name": "Natter \u2014 Feature Specification",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "7. home page (`/`)",
@@ -2901,7 +2901,7 @@
       "label": "8.1 Pre-join",
       "_origin": "ast",
       "community": 4,
-      "community_name": "VibeVoice \u2014 Feature Specification",
+      "community_name": "Natter \u2014 Feature Specification",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "8.1 pre-join",
@@ -2913,7 +2913,7 @@
       "label": "8.2 In room (requires LiveKit)",
       "_origin": "ast",
       "community": 4,
-      "community_name": "VibeVoice \u2014 Feature Specification",
+      "community_name": "Natter \u2014 Feature Specification",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "8.2 in room (requires livekit)",
@@ -2925,7 +2925,7 @@
       "label": "8.3 Chat",
       "_origin": "ast",
       "community": 4,
-      "community_name": "VibeVoice \u2014 Feature Specification",
+      "community_name": "Natter \u2014 Feature Specification",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "8.3 chat",
@@ -2937,7 +2937,7 @@
       "label": "8. Room page (`/room/[roomId]`)",
       "_origin": "ast",
       "community": 4,
-      "community_name": "VibeVoice \u2014 Feature Specification",
+      "community_name": "Natter \u2014 Feature Specification",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "8. room page (`/room/[roomid]`)",
@@ -2949,7 +2949,7 @@
       "label": "9. Deployment",
       "_origin": "ast",
       "community": 4,
-      "community_name": "VibeVoice \u2014 Feature Specification",
+      "community_name": "Natter \u2014 Feature Specification",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "9. deployment",
@@ -2961,7 +2961,7 @@
       "label": "Follow-up run: in-room features (local LiveKit v1.13.11, two Chrome tabs)",
       "_origin": "ast",
       "community": 4,
-      "community_name": "VibeVoice \u2014 Feature Specification",
+      "community_name": "Natter \u2014 Feature Specification",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "follow-up run: in-room features (local livekit v1.13.11, two chrome tabs)",
@@ -2969,14 +2969,14 @@
       "source_location": "L174"
     },
     {
-      "id": "docs_spec_vibevoice_feature_specification",
-      "label": "VibeVoice \u2014 Feature Specification",
+      "id": "docs_spec_natter_feature_specification",
+      "label": "Natter \u2014 Feature Specification",
       "_origin": "ast",
       "community": 4,
-      "community_name": "VibeVoice \u2014 Feature Specification",
+      "community_name": "Natter \u2014 Feature Specification",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "vibevoice \u2014 feature specification",
+      "norm_label": "natter \u2014 feature specification",
       "source_file": "docs/SPEC.md",
       "source_location": "L1"
     },
@@ -3585,7 +3585,7 @@
       "label": "README.md",
       "_origin": "ast",
       "community": 8,
-      "community_name": "VibeVoice",
+      "community_name": "Natter",
       "file_type": "document",
       "node_kind": "page",
       "norm_label": "readme.md",
@@ -3597,7 +3597,7 @@
       "label": "ARM64 Docker Build",
       "_origin": "ast",
       "community": 8,
-      "community_name": "VibeVoice",
+      "community_name": "Natter",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "arm64 docker build",
@@ -3609,7 +3609,7 @@
       "label": "Development",
       "_origin": "ast",
       "community": 8,
-      "community_name": "VibeVoice",
+      "community_name": "Natter",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "development",
@@ -3621,7 +3621,7 @@
       "label": "Environment",
       "_origin": "ast",
       "community": 8,
-      "community_name": "VibeVoice",
+      "community_name": "Natter",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "environment",
@@ -3629,11 +3629,23 @@
       "source_location": "L29"
     },
     {
+      "id": "readme_natter",
+      "label": "Natter",
+      "_origin": "ast",
+      "community": 8,
+      "community_name": "Natter",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "natter",
+      "source_file": "README.md",
+      "source_location": "L1"
+    },
+    {
       "id": "readme_privacy_model",
       "label": "Privacy Model",
       "_origin": "ast",
       "community": 8,
-      "community_name": "VibeVoice",
+      "community_name": "Natter",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "privacy model",
@@ -3645,7 +3657,7 @@
       "label": "Required Services",
       "_origin": "ast",
       "community": 8,
-      "community_name": "VibeVoice",
+      "community_name": "Natter",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "required services",
@@ -3657,24 +3669,12 @@
       "label": "Server setup that `deploy/deploy.sh` does not do",
       "_origin": "ast",
       "community": 8,
-      "community_name": "VibeVoice",
+      "community_name": "Natter",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "server setup that `deploy/deploy.sh` does not do",
       "source_file": "README.md",
       "source_location": "L38"
-    },
-    {
-      "id": "readme_vibevoice",
-      "label": "VibeVoice",
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "VibeVoice",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "vibevoice",
-      "source_file": "README.md",
-      "source_location": "L1"
     },
     {
       "id": "package",
@@ -6921,7 +6921,7 @@
     },
     {
       "source": "docs_spec",
-      "target": "docs_spec_vibevoice_feature_specification",
+      "target": "docs_spec_natter_feature_specification",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -6975,7 +6975,7 @@
       "weight": 1.0
     },
     {
-      "source": "docs_spec_vibevoice_feature_specification",
+      "source": "docs_spec_natter_feature_specification",
       "target": "docs_spec_9_deployment",
       "relation": "contains",
       "_origin": "ast",
@@ -6986,7 +6986,7 @@
       "weight": 1.0
     },
     {
-      "source": "docs_spec_vibevoice_feature_specification",
+      "source": "docs_spec_natter_feature_specification",
       "target": "docs_spec_10_known_gaps_spec_vs_current_implementation",
       "relation": "contains",
       "_origin": "ast",
@@ -6997,7 +6997,7 @@
       "weight": 1.0
     },
     {
-      "source": "docs_spec_vibevoice_feature_specification",
+      "source": "docs_spec_natter_feature_specification",
       "target": "docs_spec_11_test_report_2026_11_26",
       "relation": "contains",
       "_origin": "ast",
@@ -7008,7 +7008,7 @@
       "weight": 1.0
     },
     {
-      "source": "docs_spec_vibevoice_feature_specification",
+      "source": "docs_spec_natter_feature_specification",
       "target": "docs_spec_2_privacy_model_non_functional_applies_to_every_feature",
       "relation": "contains",
       "_origin": "ast",
@@ -7019,7 +7019,7 @@
       "weight": 1.0
     },
     {
-      "source": "docs_spec_vibevoice_feature_specification",
+      "source": "docs_spec_natter_feature_specification",
       "target": "docs_spec_3_configuration",
       "relation": "contains",
       "_origin": "ast",
@@ -7030,7 +7030,7 @@
       "weight": 1.0
     },
     {
-      "source": "docs_spec_vibevoice_feature_specification",
+      "source": "docs_spec_natter_feature_specification",
       "target": "docs_spec_4_room_creation_post_api_rooms",
       "relation": "contains",
       "_origin": "ast",
@@ -7041,7 +7041,7 @@
       "weight": 1.0
     },
     {
-      "source": "docs_spec_vibevoice_feature_specification",
+      "source": "docs_spec_natter_feature_specification",
       "target": "docs_spec_5_private_room_naming",
       "relation": "contains",
       "_origin": "ast",
@@ -7052,7 +7052,7 @@
       "weight": 1.0
     },
     {
-      "source": "docs_spec_vibevoice_feature_specification",
+      "source": "docs_spec_natter_feature_specification",
       "target": "docs_spec_6_join_token_post_api_livekit_token",
       "relation": "contains",
       "_origin": "ast",
@@ -7063,7 +7063,7 @@
       "weight": 1.0
     },
     {
-      "source": "docs_spec_vibevoice_feature_specification",
+      "source": "docs_spec_natter_feature_specification",
       "target": "docs_spec_7_home_page",
       "relation": "contains",
       "_origin": "ast",
@@ -7074,7 +7074,7 @@
       "weight": 1.0
     },
     {
-      "source": "docs_spec_vibevoice_feature_specification",
+      "source": "docs_spec_natter_feature_specification",
       "target": "docs_spec_1_purpose_and_scope",
       "relation": "contains",
       "_origin": "ast",
@@ -7085,7 +7085,7 @@
       "weight": 1.0
     },
     {
-      "source": "docs_spec_vibevoice_feature_specification",
+      "source": "docs_spec_natter_feature_specification",
       "target": "docs_spec_8_room_page_room_roomid",
       "relation": "contains",
       "_origin": "ast",
@@ -8054,7 +8054,7 @@
     },
     {
       "source": "readme",
-      "target": "readme_vibevoice",
+      "target": "readme_natter",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -8064,7 +8064,7 @@
       "weight": 1.0
     },
     {
-      "source": "readme_vibevoice",
+      "source": "readme_natter",
       "target": "readme_required_services",
       "relation": "contains",
       "_origin": "ast",
@@ -8075,7 +8075,7 @@
       "weight": 1.0
     },
     {
-      "source": "readme_vibevoice",
+      "source": "readme_natter",
       "target": "readme_environment",
       "relation": "contains",
       "_origin": "ast",
@@ -8086,7 +8086,7 @@
       "weight": 1.0
     },
     {
-      "source": "readme_vibevoice",
+      "source": "readme_natter",
       "target": "readme_server_setup_that_deploy_deploy_sh_does_not_do",
       "relation": "contains",
       "_origin": "ast",
@@ -8097,7 +8097,7 @@
       "weight": 1.0
     },
     {
-      "source": "readme_vibevoice",
+      "source": "readme_natter",
       "target": "readme_privacy_model",
       "relation": "contains",
       "_origin": "ast",
@@ -8108,7 +8108,7 @@
       "weight": 1.0
     },
     {
-      "source": "readme_vibevoice",
+      "source": "readme_natter",
       "target": "readme_development",
       "relation": "contains",
       "_origin": "ast",
@@ -8119,7 +8119,7 @@
       "weight": 1.0
     },
     {
-      "source": "readme_vibevoice",
+      "source": "readme_natter",
       "target": "readme_arm64_docker_build",
       "relation": "contains",
       "_origin": "ast",
@@ -8541,5 +8541,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "54e1f493ecd571020ebdc0b1d62636dca3391c73"
+  "built_at_commit": "5566ddb5d4baea38f718f61e60179424d2863974"
 }

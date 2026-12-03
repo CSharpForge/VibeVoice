@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deploy VibeVoice (+ LiveKit) to the Docker host. Safe to re-run for every update.
+# Deploy Natter (+ LiveKit) to the Docker host. Safe to re-run for every update.
 #
 #   deploy/deploy.sh                 # test, build amd64 image, ship it, restart, verify
 #   deploy/deploy.sh --skip-tests    # same without lint/typecheck/unit tests

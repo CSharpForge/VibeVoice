@@ -1,4 +1,4 @@
-# VibeVoice
+# Natter
 
 Private, ephemeral voice rooms for a self-hosted LiveKit OSS deployment.
 

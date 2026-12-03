@@ -3,7 +3,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "VibeVoice",
+  title: "Natter",
   description: "Private ephemeral voice rooms.",
 };
 

@@ -2,11 +2,11 @@
   "0": "livekit-token/route.ts",
   "1": "compilerOptions",
   "2": "dependencies",
-  "3": "RoomShell",
+  "3": "room-shell.tsx",
   "4": "VibeVoice — Feature Specification",
   "5": "devDependencies",
   "6": "What You Must Do When Invoked",
-  "7": "room-shell.tsx",
+  "7": "ScreenTrack",
   "8": "VibeVoice",
   "9": "scripts",
   "10": "layout.tsx",
@@ -30,5 +30,6 @@
   "28": "privacy/page.tsx",
   "29": "rnnoise.ts",
   "30": "copy-rnnoise.mjs",
-  "31": "names.ts"
+  "31": "names.ts",
+  "32": "tones.ts"
 }

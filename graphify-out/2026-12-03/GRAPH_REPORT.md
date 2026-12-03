@@ -1,16 +1,16 @@
-# Graph Report - VibeVoice  (2026-11-28)
+# Graph Report - VibeVoice  (2026-12-03)
 
 ## Corpus Check
-- 43 files · ~22,778 words
+- 43 files · ~23,211 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 327 nodes · 411 edges · 32 communities (23 shown, 9 thin omitted)
+- 328 nodes · 412 edges · 33 communities (24 shown, 9 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 5 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b0067b7c`
+- Built from commit: `54e1f493`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -18,11 +18,11 @@
 - livekit-token/route.ts
 - compilerOptions
 - dependencies
-- RoomShell
+- room-shell.tsx
 - VibeVoice — Feature Specification
 - devDependencies
 - What You Must Do When Invoked
-- room-shell.tsx
+- ScreenTrack
 - VibeVoice
 - scripts
 - layout.tsx
@@ -45,6 +45,7 @@
 - rnnoise.ts
 - copy-rnnoise.mjs
 - names.ts
+- tones.ts
 
 ## God Nodes (most connected - your core abstractions)
 1. `RoomShell()` - 25 edges
@@ -59,21 +60,21 @@
 10. `startJoin()` - 8 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `RoomShell()` --calls--> `loadSession()`  [EXTRACTED]
-  components/room-shell.tsx → lib/session.ts
 - `beginJoin()` --calls--> `randomName()`  [EXTRACTED]
   components/room-shell.tsx → lib/names.ts
-- `startJoin()` --calls--> `clearSession()`  [EXTRACTED]
-  components/room-shell.tsx → lib/session.ts
-- `startJoin()` --calls--> `saveSession()`  [EXTRACTED]
-  components/room-shell.tsx → lib/session.ts
 - `bindRoomEvents()` --calls--> `playJoinTone()`  [EXTRACTED]
   components/room-shell.tsx → lib/tones.ts
+- `bindRoomEvents()` --calls--> `playLeaveTone()`  [EXTRACTED]
+  components/room-shell.tsx → lib/tones.ts
+- `applyNoiseCancellation()` --calls--> `createRnnoiseProcessor()`  [EXTRACTED]
+  components/room-shell.tsx → lib/rnnoise.ts
+- `leaveRoom()` --calls--> `clearSession()`  [EXTRACTED]
+  components/room-shell.tsx → lib/session.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (32 total, 9 thin omitted)
+## Communities (33 total, 9 thin omitted)
 
 ### Community 0 - "livekit-token/route.ts"
 Cohesion: 0.16
@@ -87,9 +88,9 @@ Nodes (27): dom, dom.iterable, esnext, .next/dev/types/**/*.ts, next-env.d.ts, .
 Cohesion: 0.12
 Nodes (17): clsx, livekit-server-sdk, lucide-react, next, dependencies, clsx, livekit-client, livekit-server-sdk (+9 more)
 
-### Community 3 - "RoomShell"
-Cohesion: 0.11
-Nodes (26): PageProps, decodeMessage(), micOptions(), RoomShell(), applyMute(), applyMuteToAll(), applyNoiseCancellation(), beginJoin() (+18 more)
+### Community 3 - "room-shell.tsx"
+Cohesion: 0.09
+Nodes (36): PageProps, ChatMessage, ConnectionState, decodeMessage(), micOptions(), ParticipantView, RoomShell(), applyMute() (+28 more)
 
 ### Community 4 - "VibeVoice — Feature Specification"
 Cohesion: 0.12
@@ -103,9 +104,9 @@ Nodes (23): eslint, eslint-config-next, jsdom, devDependencies, eslint, eslint-c
 Cohesion: 0.08
 Nodes (23): For /graphify add and --watch, For /graphify query, For the commit hook and native CLAUDE.md integration, For --update and --cluster-only, /graphify, Honesty Rules, Interpreter guard for subcommands, Part A - Structural extraction for code files (+15 more)
 
-### Community 7 - "room-shell.tsx"
-Cohesion: 0.10
-Nodes (26): ChatMessage, ConnectionState, ParticipantView, leaveRoom(), ScreenTrack(), onPointerMove(), onWheel(), TokenResponse (+18 more)
+### Community 7 - "ScreenTrack"
+Cohesion: 0.22
+Nodes (9): ScreenTrack(), onPointerMove(), onWheel(), clampZoom(), INITIAL_ZOOM, MAX_ZOOM, MIN_ZOOM, zoomAt() (+1 more)
 
 ### Community 8 - "VibeVoice"
 Cohesion: 0.25
@@ -159,6 +160,10 @@ Nodes (3): from, root, to
 Cohesion: 0.50
 Nodes (4): ADJECTIVES, ANIMALS, pick(), randomName()
 
+### Community 32 - "tones.ts"
+Cohesion: 0.36
+Nodes (7): getContext(), JOIN_NOTES, LEAVE_NOTES, Note, play(), playJoinTone(), playLeaveTone()
+
 ## Knowledge Gaps
 - **145 isolated node(s):** `metadata`, `viewport`, `metadata`, `dynamic`, `PageProps` (+140 more)
   These have ≤1 connection - possible missing edges or undocumented components.
@@ -167,7 +172,7 @@ Nodes (4): ADJECTIVES, ANIMALS, pick(), randomName()
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `RoomShell()` connect `RoomShell` to `HomeShell`, `room-shell.audio.test.tsx`, `room-shell.tsx`?**
+- **Why does `RoomShell()` connect `room-shell.tsx` to `HomeShell`, `room-shell.audio.test.tsx`?**
   _High betweenness centrality (0.030) - this node is a cross-community bridge._
 - **Why does `devDependencies` connect `devDependencies` to `scripts`?**
   _High betweenness centrality (0.017) - this node is a cross-community bridge._
@@ -179,5 +184,5 @@ _Questions this graph is uniquely positioned to answer:_
   _Cohesion score 0.07142857142857142 - nodes in this community are weakly interconnected._
 - **Should `dependencies` be split into smaller, more focused modules?**
   _Cohesion score 0.11764705882352941 - nodes in this community are weakly interconnected._
-- **Should `RoomShell` be split into smaller, more focused modules?**
-  _Cohesion score 0.11088709677419355 - nodes in this community are weakly interconnected._
+- **Should `room-shell.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.0919661733615222 - nodes in this community are weakly interconnected._

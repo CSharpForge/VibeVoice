@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Privacy notice · VibeVoice",
-  description: "What VibeVoice processes, what it keeps, and what it does not.",
+  title: "Privacy notice · Natter",
+  description: "What Natter processes, what it keeps, and what it does not.",
 };
 
 // Read at request time so the operator can set it without rebuilding.
@@ -16,11 +16,11 @@ export default function PrivacyPage() {
     <main className="app-shell">
       <article className="legal">
         <Link className="legal-back" href="/">
-          ← Back to VibeVoice
+          ← Back to Natter
         </Link>
         <h1>Privacy notice</h1>
         <p className="note">
-          VibeVoice is built to keep as little as possible. This page says
+          Natter is built to keep as little as possible. This page says
           plainly what that means, including the parts that are not zero.
         </p>
 

@@ -10,7 +10,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `54e1f493`
+- Built from commit: `5566ddb5`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -19,11 +19,11 @@
 - compilerOptions
 - dependencies
 - room-shell.tsx
-- VibeVoice — Feature Specification
+- Natter — Feature Specification
 - devDependencies
 - What You Must Do When Invoked
 - ScreenTrack
-- VibeVoice
+- Natter
 - scripts
 - layout.tsx
 - HomeShell
@@ -50,7 +50,7 @@
 ## God Nodes (most connected - your core abstractions)
 1. `RoomShell()` - 25 edges
 2. `compilerOptions` - 16 edges
-3. `VibeVoice — Feature Specification` - 12 edges
+3. `Natter — Feature Specification` - 12 edges
 4. `What You Must Do When Invoked` - 11 edges
 5. `POST()` - 10 edges
 6. `/graphify` - 10 edges
@@ -92,7 +92,7 @@ Nodes (17): clsx, livekit-server-sdk, lucide-react, next, dependencies, clsx, li
 Cohesion: 0.09
 Nodes (36): PageProps, ChatMessage, ConnectionState, decodeMessage(), micOptions(), ParticipantView, RoomShell(), applyMute() (+28 more)
 
-### Community 4 - "VibeVoice — Feature Specification"
+### Community 4 - "Natter — Feature Specification"
 Cohesion: 0.12
 Nodes (16): 10. Known gaps (spec vs. current implementation), 11. Test report (2026-11-26), 1. Purpose and scope, 2. Privacy model (non-functional, applies to every feature), 3. Configuration, 4. Room creation — `POST /api/rooms`, 5. Private room naming, 6. Join token — `POST /api/livekit-token` (+8 more)
 
@@ -108,9 +108,9 @@ Nodes (23): For /graphify add and --watch, For /graphify query, For the commit h
 Cohesion: 0.22
 Nodes (9): ScreenTrack(), onPointerMove(), onWheel(), clampZoom(), INITIAL_ZOOM, MAX_ZOOM, MIN_ZOOM, zoomAt() (+1 more)
 
-### Community 8 - "VibeVoice"
+### Community 8 - "Natter"
 Cohesion: 0.25
-Nodes (7): ARM64 Docker Build, Development, Environment, Privacy Model, Required Services, Server setup that `deploy/deploy.sh` does not do, VibeVoice
+Nodes (7): ARM64 Docker Build, Development, Environment, Natter, Privacy Model, Required Services, Server setup that `deploy/deploy.sh` does not do
 
 ### Community 9 - "scripts"
 Cohesion: 0.13
