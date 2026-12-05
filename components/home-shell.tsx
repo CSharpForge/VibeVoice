@@ -25,7 +25,7 @@ export function HomeShell() {
   const [roomKey, setRoomKey] = useState("");
   const [isCreating, setIsCreating] = useState(false);
   const [notice, setNotice] = useState("");
-  const appName = process.env.NEXT_PUBLIC_APP_NAME ?? "Natter";
+  const appName = process.env.NEXT_PUBLIC_APP_NAME ?? "Natuvella";
 
   async function createPrivateRoom() {
     setIsCreating(true);

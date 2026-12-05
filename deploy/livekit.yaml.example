@@ -25,7 +25,7 @@ rtc:
 # To enable, in this order:
 #   1. On the server, in /opt/vibevoice/.env set NPM_LETSENCRYPT_DIR to NPM's letsencrypt
 #      folder (the one NPM mounts at /etc/letsencrypt) and NPM_CERT_ID to the
-#      lk.agiledeck.org folder under live/ (e.g. npm-8). Only that cert is mounted.
+#      lk.natuvella.com folder under live/ (e.g. npm-8). Only that cert is mounted.
 #   2. Open and forward 3478/udp and 5349/tcp to this server.
 #   3. Uncomment the block below, set npm-N to NPM_CERT_ID, then run deploy/deploy.sh.
 # LiveKit reads the certificate only at startup: after NPM renews it (about every
@@ -33,7 +33,7 @@ rtc:
 #
 # turn:
 #   enabled: true
-#   domain: lk.agiledeck.org
+#   domain: lk.natuvella.com
 #   cert_file: /certs/live/npm-N/fullchain.pem
 #   key_file: /certs/live/npm-N/privkey.pem
 #   udp_port: 3478

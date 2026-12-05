@@ -694,7 +694,7 @@ export function RoomShell({
             <span className="brand-mark">
               <Sparkles size={18} />
             </span>
-            <span>Natter</span>
+            <span>Natuvella</span>
           </Link>
           <div className="privacy-chip">
             <ShieldCheck size={16} />
@@ -761,7 +761,7 @@ export function RoomShell({
             <Mic size={28} />
             <h2 id="mic-intro-title">Allow your microphone</h2>
             <p>
-              Natter needs your microphone so the room can hear you. Your
+              Natuvella needs your microphone so the room can hear you. Your
               browser will ask for permission next: choose <strong>Allow</strong>.
               Audio goes only to people in this room and is never recorded.
             </p>
@@ -797,7 +797,7 @@ export function RoomShell({
           <span className="brand-mark">
             <Sparkles size={18} />
           </span>
-          <span>Natter</span>
+          <span>Natuvella</span>
         </Link>
         <div className="privacy-chip">
           <ShieldCheck size={16} />

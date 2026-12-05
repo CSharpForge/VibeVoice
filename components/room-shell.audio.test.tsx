@@ -459,7 +459,7 @@ describe("remote audio", () => {
     const sent = JSON.parse(fetchMock.mock.calls[0][1].body as string);
     expect(sent.displayName).toMatch(/^[A-Z][a-z]+ [A-Z][a-z]+$/);
     // The same name is remembered, so a reload keeps it.
-    expect(JSON.parse(window.sessionStorage.getItem("natter:session:room_123456")!)
+    expect(JSON.parse(window.sessionStorage.getItem("natuvella:session:room_123456")!)
       .displayName).toBe(sent.displayName);
   });
 

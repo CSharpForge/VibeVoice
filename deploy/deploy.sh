@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deploy Natter (+ LiveKit) to the Docker host. Safe to re-run for every update.
+# Deploy Natuvella (+ LiveKit) to the Docker host. Safe to re-run for every update.
 #
 #   deploy/deploy.sh                 # test, build amd64 image, ship it, restart, verify
 #   deploy/deploy.sh --skip-tests    # same without lint/typecheck/unit tests
@@ -14,8 +14,8 @@
 #   6. `docker compose up -d --no-build`, waits for the app to be healthy, checks it runs the new image
 #   7. removes the previous vibevoice image, only if nothing uses it
 #
-# It does NOT touch Nginx Proxy Manager. The hosts vc.agiledeck.org (-> vibevoice:3000) and
-# lk.agiledeck.org (-> 192.168.0.200:7880, websockets on) are configured once in the NPM UI.
+# It does NOT touch Nginx Proxy Manager. The hosts natuvella.com (-> vibevoice:3000) and
+# lk.natuvella.com (-> 192.168.0.200:7880, websockets on) are configured once in the NPM UI.
 #
 # Overrides (environment variables):
 #   DEPLOY_HOST    SSH target                (default 192.168.0.200)
@@ -134,4 +134,4 @@ fi
 step "Done"
 remote "cd '$DEPLOY_DIR' && docker compose ps --format 'table {{.Name}}\t{{.Status}}'"
 echo
-echo "App: https://vc.agiledeck.org   (needs the two NPM proxy hosts; see header of this script)"
+echo "App: https://natuvella.com   (needs the two NPM proxy hosts; see header of this script)"

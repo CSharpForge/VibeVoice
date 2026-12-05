@@ -1,4 +1,4 @@
-# Natter + LiveKit OSS, for a server that already runs Nginx Proxy Manager
+# Natuvella + LiveKit OSS, for a server that already runs Nginx Proxy Manager
 # in the compose project "nginx-proxy" (network: nginx-proxy_default).
 #
 # Container logs are capped (json-file, 2 x 5 MB) so they rotate quickly.
@@ -17,7 +17,7 @@ services:
         max-file: "2"
     environment:
       APP_SECRET: ${APP_SECRET}
-      LIVEKIT_URL: wss://lk.agiledeck.org
+      LIVEKIT_URL: wss://lk.natuvella.com
       LIVEKIT_API_KEY: ${LK_API_KEY}
       LIVEKIT_API_SECRET: ${LK_API_SECRET}
       ROOM_TOKEN_TTL_SECONDS: "3600"

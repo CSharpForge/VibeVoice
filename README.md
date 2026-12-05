@@ -1,4 +1,4 @@
-# Natter
+# Natuvella
 
 Private, ephemeral voice rooms for a self-hosted LiveKit OSS deployment.
 
@@ -50,7 +50,7 @@ sysctl --system
 
 ```
 NPM_LETSENCRYPT_DIR=<folder NPM mounts at /etc/letsencrypt>
-NPM_CERT_ID=<lk.agiledeck.org folder under live/, e.g. npm-8>
+NPM_CERT_ID=<lk.natuvella.com folder under live/, e.g. npm-8>
 ```
 
 Find the folder with `openssl x509 -in <dir>/live/npm-N/fullchain.pem -noout -ext subjectAltName`, and use the same `npm-N` in the `turn:` paths of `deploy/livekit.yaml`. Without these two lines the compose file mounts an empty placeholder and TURN/TLS has no certificate.
