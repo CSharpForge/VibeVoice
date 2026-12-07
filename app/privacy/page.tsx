@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Privacy notice · Natuvella",
+  title: "Privacy notice",
   description: "What Natuvella processes, what it keeps, and what it does not.",
+  alternates: { canonical: "/privacy" },
+  openGraph: { url: "/privacy", title: "Privacy notice · Natuvella" },
 };
 
 // Read at request time so the operator can set it without rebuilding.
