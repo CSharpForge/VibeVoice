@@ -147,15 +147,15 @@ describe("room UI", () => {
 });
 
 describe("home footer", () => {
-  it("links the MIT license and the public source code", () => {
+  it("links the MIT license and the public source code in the header and footer", () => {
     render(<HomeShell />);
     expect(screen.getByRole("link", { name: "MIT License" })).toHaveAttribute(
       "href",
       "https://github.com/CSharpForge/VibeVoice/blob/main/LICENSE",
     );
-    expect(screen.getByRole("link", { name: "Source code on GitHub" })).toHaveAttribute(
-      "href",
-      "https://github.com/CSharpForge/VibeVoice",
-    );
+    for (const link of screen.getAllByRole("link", { name: "Source code on GitHub" })) {
+      expect(link).toHaveAttribute("href", "https://github.com/CSharpForge/VibeVoice");
+    }
+    expect(screen.getAllByRole("link", { name: "Source code on GitHub" })).toHaveLength(2);
   });
 });
