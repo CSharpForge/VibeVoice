@@ -145,3 +145,17 @@ describe("room UI", () => {
     ));
   });
 });
+
+describe("home footer", () => {
+  it("links the MIT license and the public source code", () => {
+    render(<HomeShell />);
+    expect(screen.getByRole("link", { name: "MIT License" })).toHaveAttribute(
+      "href",
+      "https://github.com/CSharpForge/VibeVoice/blob/main/LICENSE",
+    );
+    expect(screen.getByRole("link", { name: "Source code on GitHub" })).toHaveAttribute(
+      "href",
+      "https://github.com/CSharpForge/VibeVoice",
+    );
+  });
+});

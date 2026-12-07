@@ -77,3 +77,7 @@ docker buildx build --platform linux/arm64 -t vibevoice:arm64 .
 ```
 
 Run the image with the required environment variables and expose port `3000`.
+
+## License
+
+[MIT](LICENSE). Free and open source.

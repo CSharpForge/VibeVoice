@@ -877,8 +877,18 @@ h1 {
 .site-footer {
   max-width: 1180px;
   margin: 24px auto 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 18px;
   color: var(--quiet);
   font-size: 0.85rem;
+}
+
+.site-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 
 .site-footer a {

@@ -2,6 +2,7 @@
   "name": "natuvella",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "predev": "node scripts/copy-rnnoise.mjs",
     "dev": "next dev",

@@ -18,6 +18,8 @@ type CreatedRoom = {
   joinUrl: string;
 };
 
+const REPO_URL = "https://github.com/CSharpForge/VibeVoice";
+
 export function HomeShell() {
   const [mode, setMode] = useState<"create" | "join">("create");
   const [room, setRoom] = useState<CreatedRoom | null>(null);
@@ -252,6 +254,11 @@ export function HomeShell() {
 
       <footer className="site-footer">
         <a href="/privacy">Privacy notice</a>
+        <span>Free and open source.</span>
+        <a href={`${REPO_URL}/blob/main/LICENSE`} rel="license">
+          MIT License
+        </a>
+        <a href={REPO_URL}>Source code on GitHub</a>
       </footer>
     </main>
   );
