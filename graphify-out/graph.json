@@ -131,7 +131,7 @@
       "file_type": "code",
       "norm_label": "pageprops",
       "source_file": "app/room/[roomId]/page.tsx",
-      "source_location": "L3"
+      "source_location": "L12"
     },
     {
       "id": "components_room_shell_chatmessage",
@@ -451,7 +451,7 @@
       "file_type": "code",
       "norm_label": "rootlayout()",
       "source_file": "app/layout.tsx",
-      "source_location": "L18"
+      "source_location": "L42"
     },
     {
       "id": "app_page_home",
@@ -463,7 +463,7 @@
       "file_type": "code",
       "norm_label": "home()",
       "source_file": "app/page.tsx",
-      "source_location": "L3"
+      "source_location": "L16"
     },
     {
       "id": "components_home_shell_homeshell",
@@ -643,7 +643,7 @@
       "file_type": "code",
       "norm_label": "privacypage()",
       "source_file": "app/privacy/page.tsx",
-      "source_location": "L12"
+      "source_location": "L14"
     },
     {
       "id": "lib_rnnoise_creaternnoiseprocessor",
@@ -703,7 +703,7 @@
       "file_type": "code",
       "norm_label": "roompage()",
       "source_file": "app/room/[roomId]/page.tsx",
-      "source_location": "L9"
+      "source_location": "L18"
     },
     {
       "id": "components_room_shell_decodemessage",
@@ -958,6 +958,30 @@
       "source_location": "L484"
     },
     {
+      "id": "lib_names_pick",
+      "label": "pick()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "room-shell.tsx",
+      "file_type": "code",
+      "norm_label": "pick()",
+      "source_file": "lib/names.ts",
+      "source_location": "L13"
+    },
+    {
+      "id": "lib_names_randomname",
+      "label": "randomName()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "room-shell.tsx",
+      "file_type": "code",
+      "norm_label": "randomname()",
+      "source_file": "lib/names.ts",
+      "source_location": "L20"
+    },
+    {
       "id": "lib_session_clearsession",
       "label": "clearSession()",
       "_callable": true,
@@ -1078,28 +1102,16 @@
       "source_location": "L37"
     },
     {
-      "id": "lib_names_pick",
-      "label": "pick()",
+      "id": "app_robots_robots",
+      "label": "robots()",
       "_callable": true,
       "_origin": "ast",
       "community": 31,
-      "community_name": "names.ts",
+      "community_name": "robots.ts",
       "file_type": "code",
-      "norm_label": "pick()",
-      "source_file": "lib/names.ts",
-      "source_location": "L13"
-    },
-    {
-      "id": "lib_names_randomname",
-      "label": "randomName()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 31,
-      "community_name": "names.ts",
-      "file_type": "code",
-      "norm_label": "randomname()",
-      "source_file": "lib/names.ts",
-      "source_location": "L20"
+      "norm_label": "robots()",
+      "source_file": "app/robots.ts",
+      "source_location": "L3"
     },
     {
       "id": "lib_tones_getcontext",
@@ -1148,6 +1160,18 @@
       "norm_label": "playleavetone()",
       "source_file": "lib/tones.ts",
       "source_location": "L61"
+    },
+    {
+      "id": "app_sitemap_sitemap",
+      "label": "sitemap()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 33,
+      "community_name": "sitemap.ts",
+      "file_type": "code",
+      "norm_label": "sitemap()",
+      "source_file": "app/sitemap.ts",
+      "source_location": "L3"
     },
     {
       "id": "components_room_shell_screentrack",
@@ -1662,7 +1686,7 @@
       "file_type": "code",
       "norm_label": "metadata",
       "source_file": "app/layout.tsx",
-      "source_location": "L5"
+      "source_location": "L10"
     },
     {
       "id": "app_layout_viewport",
@@ -1673,7 +1697,7 @@
       "file_type": "code",
       "norm_label": "viewport",
       "source_file": "app/layout.tsx",
-      "source_location": "L10"
+      "source_location": "L34"
     },
     {
       "id": "app_page",
@@ -1685,6 +1709,17 @@
       "norm_label": "app/page.tsx",
       "source_file": "app/page.tsx",
       "source_location": "L1"
+    },
+    {
+      "id": "app_page_jsonld",
+      "label": "jsonLd",
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "HomeShell",
+      "file_type": "code",
+      "norm_label": "jsonld",
+      "source_file": "app/page.tsx",
+      "source_location": "L4"
     },
     {
       "id": "components_home_shell",
@@ -2380,7 +2415,7 @@
       "source_location": "L1"
     },
     {
-      "id": "next_env_d_rationale_5",
+      "id": "next_env_d_rationale_6",
       "label": "NOTE: This file should not be edited",
       "_origin": "ast",
       "community": 21,
@@ -2388,7 +2423,7 @@
       "file_type": "rationale",
       "norm_label": "note: this file should not be edited",
       "source_file": "next-env.d.ts",
-      "source_location": "L5"
+      "source_location": "L6"
     },
     {
       "id": "vitest_config",
@@ -2576,7 +2611,7 @@
       "file_type": "code",
       "norm_label": "dynamic",
       "source_file": "app/privacy/page.tsx",
-      "source_location": "L10"
+      "source_location": "L12"
     },
     {
       "id": "app_privacy_page_metadata",
@@ -2623,6 +2658,17 @@
       "source_location": "L1"
     },
     {
+      "id": "app_room_roomid_page_metadata",
+      "label": "metadata",
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "room-shell.tsx",
+      "file_type": "code",
+      "norm_label": "metadata",
+      "source_file": "app/room/[roomId]/page.tsx",
+      "source_location": "L6"
+    },
+    {
       "id": "components_room_shell",
       "label": "room-shell.tsx",
       "_origin": "ast",
@@ -2632,6 +2678,39 @@
       "norm_label": "room-shell.tsx",
       "source_file": "components/room-shell.tsx",
       "source_location": "L1"
+    },
+    {
+      "id": "lib_names",
+      "label": "names.ts",
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "room-shell.tsx",
+      "file_type": "code",
+      "norm_label": "names.ts",
+      "source_file": "lib/names.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "lib_names_adjectives",
+      "label": "ADJECTIVES",
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "room-shell.tsx",
+      "file_type": "code",
+      "norm_label": "adjectives",
+      "source_file": "lib/names.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "lib_names_animals",
+      "label": "ANIMALS",
+      "_origin": "ast",
+      "community": 3,
+      "community_name": "room-shell.tsx",
+      "file_type": "code",
+      "norm_label": "animals",
+      "source_file": "lib/names.ts",
+      "source_location": "L7"
     },
     {
       "id": "lib_session",
@@ -2711,37 +2790,15 @@
       "source_location": "L10"
     },
     {
-      "id": "lib_names",
-      "label": "names.ts",
+      "id": "app_robots",
+      "label": "robots.ts",
       "_origin": "ast",
       "community": 31,
-      "community_name": "names.ts",
+      "community_name": "robots.ts",
       "file_type": "code",
-      "norm_label": "names.ts",
-      "source_file": "lib/names.ts",
+      "norm_label": "robots.ts",
+      "source_file": "app/robots.ts",
       "source_location": "L1"
-    },
-    {
-      "id": "lib_names_adjectives",
-      "label": "ADJECTIVES",
-      "_origin": "ast",
-      "community": 31,
-      "community_name": "names.ts",
-      "file_type": "code",
-      "norm_label": "adjectives",
-      "source_file": "lib/names.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "lib_names_animals",
-      "label": "ANIMALS",
-      "_origin": "ast",
-      "community": 31,
-      "community_name": "names.ts",
-      "file_type": "code",
-      "norm_label": "animals",
-      "source_file": "lib/names.ts",
-      "source_location": "L7"
     },
     {
       "id": "lib_tones",
@@ -2777,11 +2834,22 @@
       "source_location": "L11"
     },
     {
+      "id": "app_sitemap",
+      "label": "sitemap.ts",
+      "_origin": "ast",
+      "community": 33,
+      "community_name": "sitemap.ts",
+      "file_type": "code",
+      "norm_label": "sitemap.ts",
+      "source_file": "app/sitemap.ts",
+      "source_location": "L1"
+    },
+    {
       "id": "docs_spec",
       "label": "SPEC.md",
       "_origin": "ast",
       "community": 4,
-      "community_name": "Natter \u2014 Feature Specification",
+      "community_name": "Natuvella \u2014 Feature Specification",
       "file_type": "document",
       "node_kind": "page",
       "norm_label": "spec.md",
@@ -2793,7 +2861,7 @@
       "label": "10. Known gaps (spec vs. current implementation)",
       "_origin": "ast",
       "community": 4,
-      "community_name": "Natter \u2014 Feature Specification",
+      "community_name": "Natuvella \u2014 Feature Specification",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "10. known gaps (spec vs. current implementation)",
@@ -2805,7 +2873,7 @@
       "label": "11. Test report (2026-11-26)",
       "_origin": "ast",
       "community": 4,
-      "community_name": "Natter \u2014 Feature Specification",
+      "community_name": "Natuvella \u2014 Feature Specification",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "11. test report (2026-11-26)",
@@ -2817,7 +2885,7 @@
       "label": "1. Purpose and scope",
       "_origin": "ast",
       "community": 4,
-      "community_name": "Natter \u2014 Feature Specification",
+      "community_name": "Natuvella \u2014 Feature Specification",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "1. purpose and scope",
@@ -2829,7 +2897,7 @@
       "label": "2. Privacy model (non-functional, applies to every feature)",
       "_origin": "ast",
       "community": 4,
-      "community_name": "Natter \u2014 Feature Specification",
+      "community_name": "Natuvella \u2014 Feature Specification",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "2. privacy model (non-functional, applies to every feature)",
@@ -2841,7 +2909,7 @@
       "label": "3. Configuration",
       "_origin": "ast",
       "community": 4,
-      "community_name": "Natter \u2014 Feature Specification",
+      "community_name": "Natuvella \u2014 Feature Specification",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "3. configuration",
@@ -2853,7 +2921,7 @@
       "label": "4. Room creation \u2014 `POST /api/rooms`",
       "_origin": "ast",
       "community": 4,
-      "community_name": "Natter \u2014 Feature Specification",
+      "community_name": "Natuvella \u2014 Feature Specification",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "4. room creation \u2014 `post /api/rooms`",
@@ -2865,7 +2933,7 @@
       "label": "5. Private room naming",
       "_origin": "ast",
       "community": 4,
-      "community_name": "Natter \u2014 Feature Specification",
+      "community_name": "Natuvella \u2014 Feature Specification",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "5. private room naming",
@@ -2877,7 +2945,7 @@
       "label": "6. Join token \u2014 `POST /api/livekit-token`",
       "_origin": "ast",
       "community": 4,
-      "community_name": "Natter \u2014 Feature Specification",
+      "community_name": "Natuvella \u2014 Feature Specification",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "6. join token \u2014 `post /api/livekit-token`",
@@ -2889,7 +2957,7 @@
       "label": "7. Home page (`/`)",
       "_origin": "ast",
       "community": 4,
-      "community_name": "Natter \u2014 Feature Specification",
+      "community_name": "Natuvella \u2014 Feature Specification",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "7. home page (`/`)",
@@ -2901,7 +2969,7 @@
       "label": "8.1 Pre-join",
       "_origin": "ast",
       "community": 4,
-      "community_name": "Natter \u2014 Feature Specification",
+      "community_name": "Natuvella \u2014 Feature Specification",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "8.1 pre-join",
@@ -2913,7 +2981,7 @@
       "label": "8.2 In room (requires LiveKit)",
       "_origin": "ast",
       "community": 4,
-      "community_name": "Natter \u2014 Feature Specification",
+      "community_name": "Natuvella \u2014 Feature Specification",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "8.2 in room (requires livekit)",
@@ -2925,7 +2993,7 @@
       "label": "8.3 Chat",
       "_origin": "ast",
       "community": 4,
-      "community_name": "Natter \u2014 Feature Specification",
+      "community_name": "Natuvella \u2014 Feature Specification",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "8.3 chat",
@@ -2937,7 +3005,7 @@
       "label": "8. Room page (`/room/[roomId]`)",
       "_origin": "ast",
       "community": 4,
-      "community_name": "Natter \u2014 Feature Specification",
+      "community_name": "Natuvella \u2014 Feature Specification",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "8. room page (`/room/[roomid]`)",
@@ -2949,7 +3017,7 @@
       "label": "9. Deployment",
       "_origin": "ast",
       "community": 4,
-      "community_name": "Natter \u2014 Feature Specification",
+      "community_name": "Natuvella \u2014 Feature Specification",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "9. deployment",
@@ -2961,7 +3029,7 @@
       "label": "Follow-up run: in-room features (local LiveKit v1.13.11, two Chrome tabs)",
       "_origin": "ast",
       "community": 4,
-      "community_name": "Natter \u2014 Feature Specification",
+      "community_name": "Natuvella \u2014 Feature Specification",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "follow-up run: in-room features (local livekit v1.13.11, two chrome tabs)",
@@ -2969,14 +3037,14 @@
       "source_location": "L174"
     },
     {
-      "id": "docs_spec_natter_feature_specification",
-      "label": "Natter \u2014 Feature Specification",
+      "id": "docs_spec_natuvella_feature_specification",
+      "label": "Natuvella \u2014 Feature Specification",
       "_origin": "ast",
       "community": 4,
-      "community_name": "Natter \u2014 Feature Specification",
+      "community_name": "Natuvella \u2014 Feature Specification",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "natter \u2014 feature specification",
+      "norm_label": "natuvella \u2014 feature specification",
       "source_file": "docs/SPEC.md",
       "source_location": "L1"
     },
@@ -3585,7 +3653,7 @@
       "label": "README.md",
       "_origin": "ast",
       "community": 8,
-      "community_name": "Natter",
+      "community_name": "Natuvella",
       "file_type": "document",
       "node_kind": "page",
       "norm_label": "readme.md",
@@ -3597,7 +3665,7 @@
       "label": "ARM64 Docker Build",
       "_origin": "ast",
       "community": 8,
-      "community_name": "Natter",
+      "community_name": "Natuvella",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "arm64 docker build",
@@ -3609,7 +3677,7 @@
       "label": "Development",
       "_origin": "ast",
       "community": 8,
-      "community_name": "Natter",
+      "community_name": "Natuvella",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "development",
@@ -3621,7 +3689,7 @@
       "label": "Environment",
       "_origin": "ast",
       "community": 8,
-      "community_name": "Natter",
+      "community_name": "Natuvella",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "environment",
@@ -3629,14 +3697,14 @@
       "source_location": "L29"
     },
     {
-      "id": "readme_natter",
-      "label": "Natter",
+      "id": "readme_natuvella",
+      "label": "Natuvella",
       "_origin": "ast",
       "community": 8,
-      "community_name": "Natter",
+      "community_name": "Natuvella",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "natter",
+      "norm_label": "natuvella",
       "source_file": "README.md",
       "source_location": "L1"
     },
@@ -3645,7 +3713,7 @@
       "label": "Privacy Model",
       "_origin": "ast",
       "community": 8,
-      "community_name": "Natter",
+      "community_name": "Natuvella",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "privacy model",
@@ -3657,7 +3725,7 @@
       "label": "Required Services",
       "_origin": "ast",
       "community": 8,
-      "community_name": "Natter",
+      "community_name": "Natuvella",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "required services",
@@ -3669,7 +3737,7 @@
       "label": "Server setup that `deploy/deploy.sh` does not do",
       "_origin": "ast",
       "community": 8,
-      "community_name": "Natter",
+      "community_name": "Natuvella",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "server setup that `deploy/deploy.sh` does not do",
@@ -4956,7 +5024,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "app/room/[roomId]/page.tsx",
-      "source_location": "L1",
+      "source_location": "L3",
       "weight": 1.0
     },
     {
@@ -5628,7 +5696,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "app/room/[roomId]/page.tsx",
-      "source_location": "L1",
+      "source_location": "L3",
       "weight": 1.0
     },
     {
@@ -5854,13 +5922,24 @@
     },
     {
       "source": "app_layout",
-      "target": "app_layout_viewport",
+      "target": "app_layout_metadata",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/layout.tsx",
       "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "app_layout",
+      "target": "app_layout_viewport",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "app/layout.tsx",
+      "source_location": "L34",
       "weight": 1.0
     },
     {
@@ -5871,18 +5950,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/layout.tsx",
-      "source_location": "L18",
-      "weight": 1.0
-    },
-    {
-      "source": "app_layout",
-      "target": "app_layout_metadata",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "app/layout.tsx",
-      "source_location": "L5",
+      "source_location": "L42",
       "weight": 1.0
     },
     {
@@ -5893,7 +5961,18 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/page.tsx",
-      "source_location": "L3",
+      "source_location": "L16",
+      "weight": 1.0
+    },
+    {
+      "source": "app_page",
+      "target": "app_page_jsonld",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "app/page.tsx",
+      "source_location": "L4",
       "weight": 1.0
     },
     {
@@ -5904,7 +5983,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/privacy/page.tsx",
-      "source_location": "L10",
+      "source_location": "L12",
       "weight": 1.0
     },
     {
@@ -5915,7 +5994,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/privacy/page.tsx",
-      "source_location": "L12",
+      "source_location": "L14",
       "weight": 1.0
     },
     {
@@ -5930,6 +6009,17 @@
       "weight": 1.0
     },
     {
+      "source": "app_robots",
+      "target": "app_robots_robots",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "app/robots.ts",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
       "source": "app_room_roomid_page",
       "target": "app_room_roomid_page_pageprops",
       "relation": "contains",
@@ -5937,7 +6027,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/room/[roomId]/page.tsx",
-      "source_location": "L3",
+      "source_location": "L12",
       "weight": 1.0
     },
     {
@@ -5948,7 +6038,29 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/room/[roomId]/page.tsx",
-      "source_location": "L9",
+      "source_location": "L18",
+      "weight": 1.0
+    },
+    {
+      "source": "app_room_roomid_page",
+      "target": "app_room_roomid_page_metadata",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "app/room/[roomId]/page.tsx",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "app_sitemap",
+      "target": "app_sitemap_sitemap",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "app/sitemap.ts",
+      "source_location": "L3",
       "weight": 1.0
     },
     {
@@ -6921,7 +7033,7 @@
     },
     {
       "source": "docs_spec",
-      "target": "docs_spec_natter_feature_specification",
+      "target": "docs_spec_natuvella_feature_specification",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -6975,7 +7087,7 @@
       "weight": 1.0
     },
     {
-      "source": "docs_spec_natter_feature_specification",
+      "source": "docs_spec_natuvella_feature_specification",
       "target": "docs_spec_9_deployment",
       "relation": "contains",
       "_origin": "ast",
@@ -6986,7 +7098,7 @@
       "weight": 1.0
     },
     {
-      "source": "docs_spec_natter_feature_specification",
+      "source": "docs_spec_natuvella_feature_specification",
       "target": "docs_spec_10_known_gaps_spec_vs_current_implementation",
       "relation": "contains",
       "_origin": "ast",
@@ -6997,7 +7109,7 @@
       "weight": 1.0
     },
     {
-      "source": "docs_spec_natter_feature_specification",
+      "source": "docs_spec_natuvella_feature_specification",
       "target": "docs_spec_11_test_report_2026_11_26",
       "relation": "contains",
       "_origin": "ast",
@@ -7008,7 +7120,7 @@
       "weight": 1.0
     },
     {
-      "source": "docs_spec_natter_feature_specification",
+      "source": "docs_spec_natuvella_feature_specification",
       "target": "docs_spec_2_privacy_model_non_functional_applies_to_every_feature",
       "relation": "contains",
       "_origin": "ast",
@@ -7019,7 +7131,7 @@
       "weight": 1.0
     },
     {
-      "source": "docs_spec_natter_feature_specification",
+      "source": "docs_spec_natuvella_feature_specification",
       "target": "docs_spec_3_configuration",
       "relation": "contains",
       "_origin": "ast",
@@ -7030,7 +7142,7 @@
       "weight": 1.0
     },
     {
-      "source": "docs_spec_natter_feature_specification",
+      "source": "docs_spec_natuvella_feature_specification",
       "target": "docs_spec_4_room_creation_post_api_rooms",
       "relation": "contains",
       "_origin": "ast",
@@ -7041,7 +7153,7 @@
       "weight": 1.0
     },
     {
-      "source": "docs_spec_natter_feature_specification",
+      "source": "docs_spec_natuvella_feature_specification",
       "target": "docs_spec_5_private_room_naming",
       "relation": "contains",
       "_origin": "ast",
@@ -7052,7 +7164,7 @@
       "weight": 1.0
     },
     {
-      "source": "docs_spec_natter_feature_specification",
+      "source": "docs_spec_natuvella_feature_specification",
       "target": "docs_spec_6_join_token_post_api_livekit_token",
       "relation": "contains",
       "_origin": "ast",
@@ -7063,7 +7175,7 @@
       "weight": 1.0
     },
     {
-      "source": "docs_spec_natter_feature_specification",
+      "source": "docs_spec_natuvella_feature_specification",
       "target": "docs_spec_7_home_page",
       "relation": "contains",
       "_origin": "ast",
@@ -7074,7 +7186,7 @@
       "weight": 1.0
     },
     {
-      "source": "docs_spec_natter_feature_specification",
+      "source": "docs_spec_natuvella_feature_specification",
       "target": "docs_spec_1_purpose_and_scope",
       "relation": "contains",
       "_origin": "ast",
@@ -7085,7 +7197,7 @@
       "weight": 1.0
     },
     {
-      "source": "docs_spec_natter_feature_specification",
+      "source": "docs_spec_natuvella_feature_specification",
       "target": "docs_spec_8_room_page_room_roomid",
       "relation": "contains",
       "_origin": "ast",
@@ -8054,7 +8166,7 @@
     },
     {
       "source": "readme",
-      "target": "readme_natter",
+      "target": "readme_natuvella",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -8064,7 +8176,7 @@
       "weight": 1.0
     },
     {
-      "source": "readme_natter",
+      "source": "readme_natuvella",
       "target": "readme_required_services",
       "relation": "contains",
       "_origin": "ast",
@@ -8075,7 +8187,7 @@
       "weight": 1.0
     },
     {
-      "source": "readme_natter",
+      "source": "readme_natuvella",
       "target": "readme_environment",
       "relation": "contains",
       "_origin": "ast",
@@ -8086,7 +8198,7 @@
       "weight": 1.0
     },
     {
-      "source": "readme_natter",
+      "source": "readme_natuvella",
       "target": "readme_server_setup_that_deploy_deploy_sh_does_not_do",
       "relation": "contains",
       "_origin": "ast",
@@ -8097,7 +8209,7 @@
       "weight": 1.0
     },
     {
-      "source": "readme_natter",
+      "source": "readme_natuvella",
       "target": "readme_privacy_model",
       "relation": "contains",
       "_origin": "ast",
@@ -8108,7 +8220,7 @@
       "weight": 1.0
     },
     {
-      "source": "readme_natter",
+      "source": "readme_natuvella",
       "target": "readme_development",
       "relation": "contains",
       "_origin": "ast",
@@ -8119,7 +8231,7 @@
       "weight": 1.0
     },
     {
-      "source": "readme_natter",
+      "source": "readme_natuvella",
       "target": "readme_arm64_docker_build",
       "relation": "contains",
       "_origin": "ast",
@@ -8469,14 +8581,14 @@
       "weight": 1.0
     },
     {
-      "source": "next_env_d_rationale_5",
+      "source": "next_env_d_rationale_6",
       "target": "next_env_d",
       "relation": "rationale_for",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "next-env.d.ts",
-      "source_location": "L5",
+      "source_location": "L6",
       "weight": 1.0
     },
     {
@@ -8541,5 +8653,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "5566ddb5d4baea38f718f61e60179424d2863974"
+  "built_at_commit": "86148cd5ba8326809e7123a2134dede74d6b6f9d"
 }
