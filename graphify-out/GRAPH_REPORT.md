@@ -1,16 +1,16 @@
-# Graph Report - VibeVoice  (2026-12-07)
+# Graph Report - VibeVoice  (2026-12-09)
 
 ## Corpus Check
-- 45 files · ~30,968 words
+- 45 files · ~31,174 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 334 nodes · 416 edges · 34 communities (26 shown, 8 thin omitted)
+- 337 nodes · 419 edges · 34 communities (26 shown, 8 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 5 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `86148cd5`
+- Built from commit: `066f4dd8`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -108,15 +108,15 @@ Cohesion: 0.22
 Nodes (9): ScreenTrack(), onPointerMove(), onWheel(), clampZoom(), INITIAL_ZOOM, MAX_ZOOM, MIN_ZOOM, zoomAt() (+1 more)
 
 ### Community 8 - "Natuvella"
-Cohesion: 0.25
-Nodes (7): ARM64 Docker Build, Development, Environment, Natuvella, Privacy Model, Required Services, Server setup that `deploy/deploy.sh` does not do
+Cohesion: 0.22
+Nodes (8): ARM64 Docker Build, Development, Environment, License, Natuvella, Privacy Model, Required Services, Server setup that `deploy/deploy.sh` does not do
 
 ### Community 9 - "scripts"
-Cohesion: 0.13
-Nodes (14): name, overrides, postcss, private, scripts, build, dev, lint (+6 more)
+Cohesion: 0.12
+Nodes (15): license, name, overrides, postcss, private, scripts, build, dev (+7 more)
 
 ### Community 11 - "HomeShell"
-Cohesion: 0.20
+Cohesion: 0.18
 Nodes (3): jsonLd, CreatedRoom, HomeShell()
 
 ### Community 12 - "graphify reference: extra exports and benchmark"
@@ -164,7 +164,7 @@ Cohesion: 0.36
 Nodes (7): getContext(), JOIN_NOTES, LEAVE_NOTES, Note, play(), playJoinTone(), playLeaveTone()
 
 ## Knowledge Gaps
-- **147 isolated node(s):** `metadata`, `viewport`, `jsonLd`, `metadata`, `dynamic` (+142 more)
+- **149 isolated node(s):** `metadata`, `viewport`, `jsonLd`, `metadata`, `dynamic` (+144 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **8 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -178,7 +178,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Why does `dependencies` connect `dependencies` to `scripts`?**
   _High betweenness centrality (0.013) - this node is a cross-community bridge._
 - **What connects `metadata`, `viewport`, `jsonLd` to the rest of the system?**
-  _147 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _149 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `compilerOptions` be split into smaller, more focused modules?**
   _Cohesion score 0.07142857142857142 - nodes in this community are weakly interconnected._
 - **Should `dependencies` be split into smaller, more focused modules?**
