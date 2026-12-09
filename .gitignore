@@ -19,3 +19,6 @@ dev-server*.log
 
 # Copied from node_modules by scripts/copy-rnnoise.mjs
 /public/rnnoise/
+
+# Next.js-generated TypeScript declarations (Next docs: keep out of version control)
+next-env.d.ts
