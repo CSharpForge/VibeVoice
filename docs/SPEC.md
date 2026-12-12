@@ -107,7 +107,8 @@ Out of scope: accounts, persistence, recording, moderation, hosting LiveKit itse
 | LIVE-8 | A "Copy invite link (includes key)" control in the call controls copies `<origin>/room/<roomId>#key=<key>` and briefly shows "Link copied". | B/U |
 | LIVE-9 | A noise-cancellation toggle (on by default) in the call controls runs the microphone through RNNoise (`@sapphi-red/web-noise-suppressor`, an AudioWorklet loaded from this app's own origin) before it is sent, which handles clicks and keystrokes far better than the browser's built-in suppression. The mic is captured with echo cancellation and auto-gain but without the browser's noise suppression, which is used only as a fallback when RNNoise cannot run. Toggling applies to the live mic track, or on next unmute if there is none. Processing happens on the user's device. | B/U |
 | LIVE-6 | Leave disconnects and returns to the pre-join form. Unmounting the page disconnects. | M |
-| LIVE-7 | A server-initiated disconnect returns the UI to idle and clears participants and screen. | M |
+| LIVE-7 | A deliberate server-initiated disconnect (participant removed, room deleted, same identity joined elsewhere) returns the UI to idle and clears participants and screen. | M |
+| LIVE-7a | A lost connection (the client's network or the server going away, including a server restart) does not leave the room: the room view, chat, volumes and deafen stay, a "Connection lost. Reconnecting…" banner counts down, and the mic, screen-share and send controls are disabled. Reconnects are retried for 10 minutes from the drop, first by LiveKit itself (`reconnectPolicy`, resuming the same session) and, if it gives up early, by joining again with a fresh token. After 10 minutes the join form shows "The connection to the room was lost for 10 minutes…" and the session is kept, so a refresh tries again. | B/U |
 
 ### 8.3 Chat
 

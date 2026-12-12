@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import {
   type AudioCaptureOptions,
+  type DisconnectReason,
   LocalAudioTrack,
   LocalTrack,
   Participant,
@@ -33,6 +34,13 @@ import {
 } from "livekit-client";
 import Link from "next/link";
 import { randomName } from "../lib/names";
+import {
+  isLostConnection,
+  outageStartedAt,
+  RECONNECT_WINDOW_MS,
+  ReconnectWindowPolicy,
+  retryDelaySince,
+} from "../lib/reconnect";
 import { createRnnoiseProcessor } from "../lib/rnnoise";
 import {
   closeSpeakerAudio,
@@ -154,6 +162,21 @@ export function RoomShell({
     null,
   );
 
+  // A dropped connection (ours or the server's) keeps us in the room view and
+  // retries for RECONNECT_WINDOW_MS. LiveKit retries first, with the same
+  // session; if it gives up (for example its token expired while offline),
+  // the page joins again with a fresh token, within the same window.
+  // outageStartRef is when the current drop began (null while connected).
+  const [reconnectDeadline, setReconnectDeadline] = useState<number | null>(null);
+  const outageStartRef = useRef<number | null>(null);
+  const retryTimerRef = useRef<number | undefined>(undefined);
+  const retryCountRef = useRef(0);
+  const rejoiningRef = useRef(false);
+  // What we joined with, for joining again; null once we left on purpose.
+  const credentialsRef = useRef<SavedSession | null>(null);
+  const rejoinRef = useRef<() => Promise<void>>(async () => {});
+  const reconnecting = reconnectDeadline !== null;
+
   const connected = connectionState === "connected";
   // Only a known "denied" or "prompt" makes the mic look unavailable; where the
   // browser cannot tell us, it behaves as before.
@@ -205,9 +228,24 @@ export function RoomShell({
 
   useEffect(() => {
     return () => {
+      credentialsRef.current = null;
+      window.clearTimeout(retryTimerRef.current);
       void roomRef.current?.disconnect(true);
       roomRef.current = null;
     };
+  }, []);
+
+  // While LiveKit retries it watches the network itself. Once the page has
+  // taken over (roomRef is cleared), try again as soon as the network is back.
+  useEffect(() => {
+    const onOnline = () => {
+      if (outageStartRef.current !== null && roomRef.current === null) {
+        retryCountRef.current = 0;
+        void rejoinRef.current();
+      }
+    };
+    window.addEventListener("online", onOnline);
+    return () => window.removeEventListener("online", onOnline);
   }, []);
 
   // Invite link for this room, key in the fragment (#key=) so it is never sent
@@ -262,42 +300,10 @@ export function RoomShell({
     setMicNotice("");
 
     try {
-      const response = await fetch("/api/livekit-token", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          roomId,
-          roomKey: credentials.roomKey,
-          displayName: credentials.displayName,
-        }),
-      });
-
-      if (!response.ok) {
-        const body = (await response.json().catch(() => null)) as
-          | { error?: string }
-          | null;
-        throw new Error(body?.error ?? "Unable to join this room.");
-      }
-
-      const { token, url } = (await response.json()) as TokenResponse;
-      const room = new Room({
-        adaptiveStream: { pixelDensity: "screen" },
-        dynacast: true,
-        stopLocalTrackOnUnpublish: true,
-      });
-
-      roomRef.current = room;
-      bindRoomEvents(room);
-      await room.connect(url, token);
-      await room.startAudio();
-      if (withMic) {
-        await enableMicrophone(room);
-      } else {
-        setMuted(true);
-      }
-      refreshParticipants(room);
+      await connectToRoom(credentials, withMic);
       tonesReadyRef.current = true;
-      saveSession(roomId, { ...credentials, listenOnly: !withMic });
+      credentialsRef.current = { ...credentials, listenOnly: !withMic };
+      saveSession(roomId, credentialsRef.current);
       setConnectionState("connected");
     } catch (caught) {
       // A remembered key that no longer works must not retry on every refresh.
@@ -305,6 +311,137 @@ export function RoomShell({
       setConnectionState("error");
       setError(caught instanceof Error ? caught.message : "Unable to join.");
     }
+  }
+
+  async function connectToRoom(credentials: SavedSession, withMic: boolean) {
+    const response = await fetch("/api/livekit-token", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        roomId,
+        roomKey: credentials.roomKey,
+        displayName: credentials.displayName,
+      }),
+    });
+
+    if (!response.ok) {
+      const body = (await response.json().catch(() => null)) as
+        | { error?: string }
+        | null;
+      throw new Error(body?.error ?? "Unable to join this room.");
+    }
+
+    const { token, url } = (await response.json()) as TokenResponse;
+    const room = new Room({
+      adaptiveStream: { pixelDensity: "screen" },
+      dynacast: true,
+      stopLocalTrackOnUnpublish: true,
+      reconnectPolicy: new ReconnectWindowPolicy(),
+    });
+
+    roomRef.current = room;
+    bindRoomEvents(room);
+    await room.connect(url, token);
+    await room.startAudio();
+    if (withMic) {
+      await enableMicrophone(room);
+    } else {
+      setMuted(true);
+    }
+    refreshParticipants(room);
+  }
+
+  function beginOutage() {
+    // People reappearing as we reconnect are not new arrivals: no tones.
+    tonesReadyRef.current = false;
+    if (outageStartRef.current === null) {
+      outageStartRef.current = outageStartedAt();
+      setReconnectDeadline(outageStartRef.current + RECONNECT_WINDOW_MS);
+    }
+  }
+
+  function endOutage(room: Room) {
+    window.clearTimeout(retryTimerRef.current);
+    outageStartRef.current = null;
+    retryCountRef.current = 0;
+    setReconnectDeadline(null);
+    tonesReadyRef.current = true;
+    refreshParticipants(room);
+  }
+
+  // LiveKit gave up on the old session: join again with a fresh token, as long
+  // as the window since the drop began is not used up.
+  function scheduleRejoin() {
+    const delay =
+      outageStartRef.current === null
+        ? 0
+        : retryDelaySince(retryCountRef.current, outageStartRef.current);
+    window.clearTimeout(retryTimerRef.current);
+    if (delay === null) {
+      giveUp();
+      return;
+    }
+    retryTimerRef.current = window.setTimeout(() => void rejoinRef.current(), delay);
+  }
+
+  async function attemptRejoin() {
+    const credentials = credentialsRef.current;
+    if (rejoiningRef.current || !credentials || outageStartRef.current === null) {
+      return;
+    }
+    rejoiningRef.current = true;
+    window.clearTimeout(retryTimerRef.current);
+    try {
+      await connectToRoom(credentials, !muted);
+      if (!credentialsRef.current) {
+        // Left (or the page closed) while this attempt was under way.
+        const room = roomRef.current;
+        roomRef.current = null;
+        await room?.disconnect(true);
+        return;
+      }
+      endOutage(roomRef.current!);
+    } catch {
+      // Drop the half-made room without it counting as a new disconnect.
+      const failed = roomRef.current;
+      roomRef.current = null;
+      void failed?.disconnect(true);
+      retryCountRef.current += 1;
+      if (credentialsRef.current) {
+        scheduleRejoin();
+      }
+    } finally {
+      rejoiningRef.current = false;
+    }
+  }
+
+  function giveUp() {
+    window.clearTimeout(retryTimerRef.current);
+    outageStartRef.current = null;
+    retryCountRef.current = 0;
+    credentialsRef.current = null;
+    setReconnectDeadline(null);
+    resetRoomView();
+    // The session is kept, so a refresh once the network is back joins again.
+    setConnectionState("error");
+    setError("The connection to the room was lost for 10 minutes. Join again when you're back online.");
+  }
+
+  function resetRoomView() {
+    tonesReadyRef.current = false;
+    setScreenTrack(null);
+    setSharing(false);
+    setParticipants([]);
+    deafenedRef.current = false;
+    setDeafened(false);
+    streamMutedRef.current = false;
+    setStreamMuted(false);
+    setStreamHasAudio(false);
+    outputsRef.current.forEach((output) => output.dispose());
+    outputsRef.current.clear();
+    closeSpeakerAudio();
+    volumesRef.current = {};
+    setVolumes({});
   }
 
   // A refused or missing microphone must not stop someone from joining and
@@ -433,22 +570,26 @@ export function RoomShell({
           },
         ]);
       })
-      .on(RoomEvent.Disconnected, () => {
-        tonesReadyRef.current = false;
+      .on(RoomEvent.SignalReconnecting, beginOutage)
+      .on(RoomEvent.Reconnecting, beginOutage)
+      .on(RoomEvent.Reconnected, () => endOutage(room))
+      .on(RoomEvent.Disconnected, (reason?: DisconnectReason) => {
+        // A failed rejoin attempt's room, or one already replaced, is not news.
+        if (room !== roomRef.current || rejoiningRef.current) {
+          return;
+        }
+        if (credentialsRef.current && isLostConnection(reason)) {
+          // Stay in the room view (chat, volumes, deafen) and keep trying.
+          roomRef.current = null;
+          beginOutage();
+          setScreenTrack(null);
+          setSharing(false);
+          setStreamHasAudio(false);
+          scheduleRejoin();
+          return;
+        }
+        resetRoomView();
         setConnectionState("idle");
-        setScreenTrack(null);
-        setSharing(false);
-        setParticipants([]);
-        deafenedRef.current = false;
-        setDeafened(false);
-        streamMutedRef.current = false;
-        setStreamMuted(false);
-        setStreamHasAudio(false);
-        outputsRef.current.forEach((output) => output.dispose());
-        outputsRef.current.clear();
-        closeSpeakerAudio();
-        volumesRef.current = {};
-        setVolumes({});
       });
   }
 
@@ -603,6 +744,11 @@ export function RoomShell({
   async function leaveRoom() {
     // Leaving on purpose: a refresh after this shows the join form again.
     clearSession(roomId);
+    credentialsRef.current = null;
+    window.clearTimeout(retryTimerRef.current);
+    outageStartRef.current = null;
+    retryCountRef.current = 0;
+    setReconnectDeadline(null);
     tonesReadyRef.current = false;
     await roomRef.current?.disconnect(true);
     roomRef.current = null;
@@ -618,7 +764,7 @@ export function RoomShell({
     event.preventDefault();
     const text = draft.trim();
     const room = roomRef.current;
-    if (!text || !room) {
+    if (!text || !room || reconnecting) {
       return;
     }
     const payload = new TextEncoder().encode(text);
@@ -677,6 +823,7 @@ export function RoomShell({
 
   useEffect(() => {
     enableMicrophoneRef.current = enableMicrophone;
+    rejoinRef.current = attemptRejoin;
   });
 
   // Remote audio is attached from RoomEvent.TrackSubscribed, which LiveKit fires for
@@ -856,7 +1003,10 @@ export function RoomShell({
             </div>
           )}
 
-          {audioBlocked || speakerBlocked ? (
+          {reconnectDeadline !== null ? (
+            <ReconnectBanner deadline={reconnectDeadline} />
+          ) : null}
+          {(audioBlocked || speakerBlocked) && !reconnecting ? (
             <button
               className="button audio-unlock"
               onClick={() => {
@@ -879,6 +1029,7 @@ export function RoomShell({
               aria-disabled={micAllowed ? undefined : true}
               aria-label={muted ? "Unmute microphone" : "Mute microphone"}
               className={muted ? "icon-button danger" : "icon-button active"}
+              disabled={reconnecting}
               onClick={toggleMute}
               title={
                 micAllowed
@@ -935,6 +1086,7 @@ export function RoomShell({
               <button
                 aria-label={sharing ? "Stop screen share" : "Start screen share"}
                 className={sharing ? "icon-button active" : "icon-button"}
+                disabled={reconnecting}
                 onClick={toggleScreenShare}
                 title={sharing ? "Stop screen share" : "Start screen share"}
                 type="button"
@@ -990,7 +1142,13 @@ export function RoomShell({
               placeholder="Send without history"
               value={draft}
             />
-            <button aria-label="Send message" className="button" type="submit">
+            <button
+              aria-label="Send message"
+              className="button"
+              disabled={reconnecting}
+              title={reconnecting ? "Reconnecting…" : undefined}
+              type="submit"
+            >
               <Send size={18} />
             </button>
           </form>
@@ -999,6 +1157,24 @@ export function RoomShell({
     </main>
     {audioSink}
     </>
+  );
+}
+
+// Counts down the time left before a lost connection means leaving the room.
+function ReconnectBanner({ deadline }: { deadline: number }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const secondsLeft = Math.max(0, Math.ceil((deadline - now) / 1000));
+  const minutes = Math.floor(secondsLeft / 60);
+  const seconds = String(secondsLeft % 60).padStart(2, "0");
+  return (
+    <p className="reconnect-banner" role="status">
+      <span className="reconnect-spinner" aria-hidden="true" />
+      Connection lost. Reconnecting… you stay in the room for {minutes}:{seconds}
+    </p>
   );
 }
 

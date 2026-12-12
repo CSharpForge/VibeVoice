@@ -782,6 +782,48 @@ h1 {
   transform: translateX(-50%);
 }
 
+.reconnect-banner {
+  position: absolute;
+  z-index: 2;
+  top: 16px;
+  right: 16px;
+  left: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 196, 87, 0.45);
+  border-radius: var(--radius);
+  background: rgba(40, 30, 8, 0.92);
+  color: #ffe3a8;
+  font-size: 0.88rem;
+  text-align: center;
+}
+
+.reconnect-spinner {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: reconnect-spin 0.9s linear infinite;
+}
+
+@keyframes reconnect-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reconnect-spinner {
+    animation: none;
+  }
+}
+
 .mic-notice {
   position: absolute;
   right: 16px;

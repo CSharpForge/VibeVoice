@@ -26,6 +26,10 @@ const live = vi.hoisted(() => ({
   // The local mic track the fake room reports, if a test wants one.
   micTrack: null as null | MicTrack,
   makeMicTrack: (() => null) as unknown as () => MicTrack,
+  // Options the last Room was made with, and how many connects should fail.
+  options: undefined as unknown,
+  failConnects: 0,
+  onFailedConnect: () => {},
 }));
 
 // Regression test for the "late joiner cannot hear people already in the room" bug:
@@ -37,6 +41,10 @@ vi.mock("livekit-client", async () => {
   );
 
   class FakeRoom {
+    constructor(options?: unknown) {
+      live.options = options;
+    }
+
     handlers = new Map<string, Handler>();
     activeSpeakers: unknown[] = [];
     remoteParticipants = new Map();
@@ -55,6 +63,11 @@ vi.mock("livekit-client", async () => {
     }
 
     async connect() {
+      if (live.failConnects > 0) {
+        live.failConnects -= 1;
+        live.onFailedConnect();
+        throw new Error("could not establish signal connection");
+      }
       live.room = this;
       const remoteAudio = {
         kind: actual.Track.Kind.Audio,
@@ -117,6 +130,8 @@ describe("remote audio", () => {
   afterEach(() => {
     sharing.active = false;
     live.micTrack = null;
+    live.failConnects = 0;
+    live.onFailedConnect = () => {};
     window.sessionStorage.clear();
     Object.assign(navigator, { permissions: undefined });
     vi.restoreAllMocks();
@@ -570,5 +585,94 @@ describe("remote audio", () => {
       `${window.location.origin}/room/room_123456#key=key_123456789012345`,
     );
     expect(await screen.findByRole("button", { name: /link copied/i })).toBeInTheDocument();
+  });
+
+  describe("lost connection", () => {
+    async function joinAndGetRoom() {
+      await joinRoom();
+      await screen.findByText(/ephemeral room active/i);
+      return live.room!;
+    }
+
+    const fire = (room: { handlers: Map<string, Handler> }, event: string, ...args: unknown[]) =>
+      act(() => room.handlers.get(event)?.(...args));
+
+    it("lets LiveKit retry for 10 minutes instead of its default half minute", async () => {
+      await joinAndGetRoom();
+      const { ReconnectWindowPolicy } = await import("../lib/reconnect");
+      expect(live.options).toMatchObject({ reconnectPolicy: expect.any(ReconnectWindowPolicy) });
+    });
+
+    it("keeps the room open with a countdown while LiveKit reconnects", async () => {
+      const room = await joinAndGetRoom();
+      const { RoomEvent } = await import("livekit-client");
+
+      await fire(room, RoomEvent.Reconnecting);
+
+      expect(screen.getByRole("status")).toHaveTextContent(
+        /connection lost\. reconnecting… you stay in the room for (10:00|9:5\d)/i,
+      );
+      expect(screen.getByText(/ephemeral room active/i)).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /send message/i })).toBeDisabled();
+      expect(screen.getByRole("button", { name: /mute microphone/i })).toBeDisabled();
+
+      await fire(room, RoomEvent.Reconnected);
+
+      expect(screen.queryByText(/connection lost/i)).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /send message/i })).toBeEnabled();
+    });
+
+    it("joins again with a fresh token when LiveKit gives up, until it works", async () => {
+      const room = await joinAndGetRoom();
+      const { RoomEvent, DisconnectReason } = await import("livekit-client");
+      const fetchMock = vi.mocked(fetch);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      // The server is still down for the first attempt.
+      live.failConnects = 1;
+
+      await fire(room, RoomEvent.Disconnected, DisconnectReason.SIGNAL_CLOSE);
+
+      expect(screen.getByText(/ephemeral room active/i)).toBeInTheDocument();
+      await vi.waitFor(() => expect(live.room).not.toBe(room));
+      expect(fetchMock).toHaveBeenCalledTimes(3);
+      await vi.waitFor(() =>
+        expect(screen.queryByText(/connection lost/i)).not.toBeInTheDocument(),
+      );
+      expect(screen.getByRole("button", { name: /send message/i })).toBeEnabled();
+      // The mic comes back on, as it was before the drop.
+      expect(setMicrophoneEnabled).toHaveBeenCalledTimes(2);
+    });
+
+    it("leaves the room after 10 minutes without a connection", async () => {
+      const room = await joinAndGetRoom();
+      const { RoomEvent } = await import("livekit-client");
+      const realNow = Date.now.bind(Date);
+      let offset = 0;
+      vi.spyOn(Date, "now").mockImplementation(() => realNow() + offset);
+      live.failConnects = 100;
+      // Ten minutes pass during the first attempt.
+      live.onFailedConnect = () => {
+        offset = 10 * 60 * 1000;
+      };
+
+      await fire(room, RoomEvent.Disconnected);
+
+      expect(
+        await screen.findByText(/connection to the room was lost for 10 minutes/i),
+      ).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /join room/i })).toBeInTheDocument();
+      // The person did not leave on purpose: a refresh tries again.
+      expect(window.sessionStorage.length).toBeGreaterThan(0);
+    });
+
+    it("does not come back after being removed from the room", async () => {
+      const room = await joinAndGetRoom();
+      const { RoomEvent, DisconnectReason } = await import("livekit-client");
+
+      await fire(room, RoomEvent.Disconnected, DisconnectReason.PARTICIPANT_REMOVED);
+
+      expect(screen.getByRole("button", { name: /join room/i })).toBeInTheDocument();
+      expect(vi.mocked(fetch)).toHaveBeenCalledTimes(1);
+    });
   });
 });

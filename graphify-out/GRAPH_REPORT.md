@@ -1,16 +1,16 @@
-# Graph Report - VibeVoice  (2026-12-09)
+# Graph Report - VibeVoice  (2026-12-11)
 
 ## Corpus Check
-- 45 files · ~31,174 words
+- 46 files · ~32,871 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 337 nodes · 419 edges · 34 communities (26 shown, 8 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 5 edges (avg confidence: 0.85)
+- 356 nodes · 467 edges · 35 communities (28 shown, 7 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 6 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `066f4dd8`
+- Built from commit: `7927ba1c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -36,7 +36,7 @@
 - eslint.config.mjs
 - next.config.ts
 - graphify reference: query, path, explain
-- next-env.d.ts
+- RoomShell
 - graphify reference: incremental update and cluster-only
 - graphify reference: GitHub clone and cross-repo merge
 - graphify reference: transcribe video and audio
@@ -45,35 +45,36 @@
 - rnnoise.ts
 - copy-rnnoise.mjs
 - tones.ts
+- reconnect.ts
 
 ## God Nodes (most connected - your core abstractions)
-1. `RoomShell()` - 25 edges
+1. `RoomShell()` - 32 edges
 2. `compilerOptions` - 16 edges
-3. `Natuvella — Feature Specification` - 12 edges
-4. `What You Must Do When Invoked` - 11 edges
-5. `POST()` - 10 edges
-6. `/graphify` - 10 edges
-7. `bindRoomEvents()` - 9 edges
+3. `bindRoomEvents()` - 13 edges
+4. `Natuvella — Feature Specification` - 12 edges
+5. `What You Must Do When Invoked` - 11 edges
+6. `POST()` - 10 edges
+7. `/graphify` - 10 edges
 8. `ScreenTrack()` - 9 edges
 9. `scripts` - 9 edges
-10. `startJoin()` - 8 edges
+10. `graphify reference: extra exports and benchmark` - 8 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `bindRoomEvents()` --calls--> `playJoinTone()`  [EXTRACTED]
-  components/room-shell.tsx → lib/tones.ts
-- `bindRoomEvents()` --calls--> `playLeaveTone()`  [EXTRACTED]
-  components/room-shell.tsx → lib/tones.ts
-- `applyNoiseCancellation()` --calls--> `createRnnoiseProcessor()`  [EXTRACTED]
-  components/room-shell.tsx → lib/rnnoise.ts
 - `leaveRoom()` --calls--> `clearSession()`  [EXTRACTED]
   components/room-shell.tsx → lib/session.ts
-- `onWheel()` --calls--> `zoomAt()`  [EXTRACTED]
-  components/room-shell.tsx → lib/zoom.ts
+- `RoomShell()` --calls--> `loadSession()`  [EXTRACTED]
+  components/room-shell.tsx → lib/session.ts
+- `RoomShell()` --calls--> `onSpeakerAudioState()`  [EXTRACTED]
+  components/room-shell.tsx → lib/speaker-audio.ts
+- `RoomShell()` --calls--> `resumeSpeakerAudio()`  [EXTRACTED]
+  components/room-shell.tsx → lib/speaker-audio.ts
+- `beginJoin()` --calls--> `randomName()`  [EXTRACTED]
+  components/room-shell.tsx → lib/names.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (34 total, 8 thin omitted)
+## Communities (35 total, 7 thin omitted)
 
 ### Community 0 - "livekit-token/route.ts"
 Cohesion: 0.16
@@ -88,8 +89,8 @@ Cohesion: 0.12
 Nodes (17): clsx, livekit-server-sdk, lucide-react, next, dependencies, clsx, livekit-client, livekit-server-sdk (+9 more)
 
 ### Community 3 - "room-shell.tsx"
-Cohesion: 0.08
-Nodes (41): metadata, PageProps, ChatMessage, ConnectionState, decodeMessage(), micOptions(), ParticipantView, RoomShell() (+33 more)
+Cohesion: 0.11
+Nodes (23): metadata, PageProps, ChatMessage, ConnectionState, ParticipantView, startJoin(), TokenResponse, ADJECTIVES (+15 more)
 
 ### Community 4 - "Natuvella — Feature Specification"
 Cohesion: 0.12
@@ -125,7 +126,7 @@ Nodes (8): graphify reference: extra exports and benchmark, Step 6b - Wiki (only
 
 ### Community 13 - "room-shell.audio.test.tsx"
 Cohesion: 0.12
-Nodes (7): FakeAudioContext, FakeRoom, Handler, live, MicTrack, setMicrophoneEnabled, sharing
+Nodes (9): FakeAudioContext, FakeRoom, Handler, joinAndGetRoom(), joinRoom(), live, MicTrack, setMicrophoneEnabled (+1 more)
 
 ### Community 14 - "deploy.sh"
 Cohesion: 0.70
@@ -147,6 +148,10 @@ Nodes (3): csp, nextConfig, securityHeaders
 Cohesion: 0.50
 Nodes (3): For /graphify explain, For /graphify path, graphify reference: query, path, explain
 
+### Community 21 - "RoomShell"
+Cohesion: 0.13
+Nodes (26): decodeMessage(), micOptions(), RoomShell(), applyMute(), applyMuteToAll(), applyNoiseCancellation(), attemptRejoin(), beginJoin() (+18 more)
+
 ### Community 23 - "graphify reference: incremental update and cluster-only"
 Cohesion: 0.50
 Nodes (3): For --cluster-only, For --update (incremental re-extraction), graphify reference: incremental update and cluster-only
@@ -163,25 +168,29 @@ Nodes (3): from, root, to
 Cohesion: 0.36
 Nodes (7): getContext(), JOIN_NOTES, LEAVE_NOTES, Note, play(), playJoinTone(), playLeaveTone()
 
+### Community 34 - "reconnect.ts"
+Cohesion: 0.36
+Nodes (6): FINAL_REASONS, isLostConnection(), nextRetryDelayMs(), RECONNECT_WINDOW_MS, ReconnectWindowPolicy, retryDelaySince()
+
 ## Knowledge Gaps
-- **149 isolated node(s):** `metadata`, `viewport`, `jsonLd`, `metadata`, `dynamic` (+144 more)
+- **150 isolated node(s):** `metadata`, `viewport`, `jsonLd`, `metadata`, `dynamic` (+145 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **8 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **7 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `RoomShell()` connect `room-shell.tsx` to `HomeShell`, `room-shell.audio.test.tsx`?**
-  _High betweenness centrality (0.031) - this node is a cross-community bridge._
+- **Why does `RoomShell()` connect `RoomShell` to `HomeShell`, `room-shell.tsx`, `room-shell.audio.test.tsx`?**
+  _High betweenness centrality (0.042) - this node is a cross-community bridge._
 - **Why does `devDependencies` connect `devDependencies` to `scripts`?**
-  _High betweenness centrality (0.017) - this node is a cross-community bridge._
+  _High betweenness centrality (0.015) - this node is a cross-community bridge._
 - **Why does `dependencies` connect `dependencies` to `scripts`?**
-  _High betweenness centrality (0.013) - this node is a cross-community bridge._
+  _High betweenness centrality (0.012) - this node is a cross-community bridge._
 - **What connects `metadata`, `viewport`, `jsonLd` to the rest of the system?**
-  _149 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _150 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `compilerOptions` be split into smaller, more focused modules?**
   _Cohesion score 0.07142857142857142 - nodes in this community are weakly interconnected._
 - **Should `dependencies` be split into smaller, more focused modules?**
   _Cohesion score 0.11764705882352941 - nodes in this community are weakly interconnected._
 - **Should `room-shell.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.0783673469387755 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.1103448275862069 - nodes in this community are weakly interconnected._
