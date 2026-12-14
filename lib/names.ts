@@ -10,8 +10,14 @@ const ANIMALS = [
   "Raven", "Seal", "Tiger", "Walrus", "Wombat", "Yak",
 ];
 
+// Rejection sampling: values in the last partial block of the 32-bit range are
+// redrawn, so every item is equally likely (a plain modulo would favor some).
 function pick<T>(items: T[]): T {
-  const [value] = crypto.getRandomValues(new Uint32Array(1));
+  const limit = 2 ** 32 - (2 ** 32 % items.length);
+  let value: number;
+  do {
+    [value] = crypto.getRandomValues(new Uint32Array(1));
+  } while (value >= limit);
   return items[value % items.length];
 }
 
