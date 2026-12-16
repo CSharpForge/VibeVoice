@@ -4,6 +4,19 @@
   "graph": {},
   "nodes": [
     {
+      "id": "app_api_moderate_route_action",
+      "label": "Action",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "livekit-token/route.ts",
+      "file_type": "code",
+      "norm_label": "action",
+      "source_file": "app/api/moderate/route.ts",
+      "source_location": "L23"
+    },
+    {
       "id": "lib_config_appconfig",
       "label": "AppConfig",
       "_callable": true,
@@ -27,7 +40,20 @@
       "file_type": "code",
       "norm_label": "tokeninput",
       "source_file": "lib/livekit.ts",
-      "source_location": "L4"
+      "source_location": "L6"
+    },
+    {
+      "id": "lib_room_state_roomstate",
+      "label": "RoomState",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "livekit-token/route.ts",
+      "file_type": "code",
+      "norm_label": "roomstate",
+      "source_file": "lib/room-state.ts",
+      "source_location": "L6"
     },
     {
       "id": "lib_rooms_createdroom",
@@ -53,7 +79,7 @@
       "file_type": "code",
       "norm_label": "createdroom",
       "source_file": "components/home-shell.tsx",
-      "source_location": "L15"
+      "source_location": "L16"
     },
     {
       "id": "components_room_shell_audio_test_fakeaudiocontext",
@@ -66,7 +92,7 @@
       "file_type": "code",
       "norm_label": "fakeaudiocontext",
       "source_file": "components/room-shell.audio.test.tsx",
-      "source_location": "L534"
+      "source_location": "L551"
     },
     {
       "id": "components_room_shell_audio_test_fakeroom",
@@ -79,7 +105,7 @@
       "file_type": "code",
       "norm_label": "fakeroom",
       "source_file": "components/room-shell.audio.test.tsx",
-      "source_location": "L48"
+      "source_location": "L51"
     },
     {
       "id": "components_room_shell_audio_test_handler",
@@ -121,19 +147,6 @@
       "source_location": "L12"
     },
     {
-      "id": "lib_session_savedsession",
-      "label": "SavedSession",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 21,
-      "community_name": "RoomShell",
-      "file_type": "code",
-      "norm_label": "savedsession",
-      "source_file": "lib/session.ts",
-      "source_location": "L4"
-    },
-    {
       "id": "lib_rnnoise_library",
       "label": "Library",
       "_callable": true,
@@ -160,19 +173,6 @@
       "source_location": "L4"
     },
     {
-      "id": "lib_tones_note",
-      "label": "Note",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 32,
-      "community_name": "tones.ts",
-      "file_type": "code",
-      "norm_label": "note",
-      "source_file": "lib/tones.ts",
-      "source_location": "L4"
-    },
-    {
       "id": "components_room_call_controls_callcontrolsprops",
       "label": "CallControlsProps",
       "_callable": true,
@@ -183,20 +183,7 @@
       "file_type": "code",
       "norm_label": "callcontrolsprops",
       "source_file": "components/room/call-controls.tsx",
-      "source_location": "L15"
-    },
-    {
-      "id": "components_room_chat_panel_chatmessage",
-      "label": "ChatMessage",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 34,
-      "community_name": "room-shell.tsx",
-      "file_type": "code",
-      "norm_label": "chatmessage",
-      "source_file": "components/room/chat-panel.tsx",
-      "source_location": "L6"
+      "source_location": "L21"
     },
     {
       "id": "components_room_participants_panel_participantview",
@@ -209,7 +196,7 @@
       "file_type": "code",
       "norm_label": "participantview",
       "source_file": "components/room/participants-panel.tsx",
-      "source_location": "L3"
+      "source_location": "L4"
     },
     {
       "id": "components_room_shell_connectionstate",
@@ -222,7 +209,7 @@
       "file_type": "code",
       "norm_label": "connectionstate",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L51"
+      "source_location": "L58"
     },
     {
       "id": "components_room_shell_tokenresponse",
@@ -235,7 +222,7 @@
       "file_type": "code",
       "norm_label": "tokenresponse",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L53"
+      "source_location": "L60"
     },
     {
       "id": "components_room_use_mic_permission_micpermission",
@@ -264,17 +251,82 @@
       "source_location": "L49"
     },
     {
+      "id": "lib_session_savedsession",
+      "label": "SavedSession",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 34,
+      "community_name": "room-shell.tsx",
+      "file_type": "code",
+      "norm_label": "savedsession",
+      "source_file": "lib/session.ts",
+      "source_location": "L4"
+    },
+    {
+      "id": "lib_tones_note",
+      "label": "Note",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 34,
+      "community_name": "room-shell.tsx",
+      "file_type": "code",
+      "norm_label": "note",
+      "source_file": "lib/tones.ts",
+      "source_location": "L4"
+    },
+    {
+      "id": "lib_speaker_audio_sinkablecontext",
+      "label": "SinkableContext",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 7,
+      "community_name": "speaker-audio.ts",
+      "file_type": "code",
+      "norm_label": "sinkablecontext",
+      "source_file": "lib/speaker-audio.ts",
+      "source_location": "L41"
+    },
+    {
       "id": "lib_speaker_audio_speakeroutput",
       "label": "SpeakerOutput",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
       "community": 7,
-      "community_name": "useRemoteAudio",
+      "community_name": "speaker-audio.ts",
       "file_type": "code",
       "norm_label": "speakeroutput",
       "source_file": "lib/speaker-audio.ts",
       "source_location": "L10"
+    },
+    {
+      "id": "components_room_chat_panel_chatmessage",
+      "label": "ChatMessage",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 9,
+      "community_name": "chat.ts",
+      "file_type": "code",
+      "norm_label": "chatmessage",
+      "source_file": "components/room/chat-panel.tsx",
+      "source_location": "L6"
+    },
+    {
+      "id": "lib_chat_chatratelimiter",
+      "label": "ChatRateLimiter",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 9,
+      "community_name": "chat.ts",
+      "file_type": "code",
+      "norm_label": "chatratelimiter",
+      "source_file": "lib/chat.ts",
+      "source_location": "L44"
     },
     {
       "id": "app_api_livekit_token_route_badrequest",
@@ -286,7 +338,7 @@
       "file_type": "code",
       "norm_label": "badrequest()",
       "source_file": "app/api/livekit-token/route.ts",
-      "source_location": "L72"
+      "source_location": "L117"
     },
     {
       "id": "app_api_livekit_token_route_istokenbody",
@@ -298,7 +350,7 @@
       "file_type": "code",
       "norm_label": "istokenbody()",
       "source_file": "app/api/livekit-token/route.ts",
-      "source_location": "L79"
+      "source_location": "L124"
     },
     {
       "id": "app_api_livekit_token_route_post",
@@ -310,7 +362,43 @@
       "file_type": "code",
       "norm_label": "post()",
       "source_file": "app/api/livekit-token/route.ts",
-      "source_location": "L12"
+      "source_location": "L19"
+    },
+    {
+      "id": "app_api_livekit_token_route_readroomstateorunlocked",
+      "label": "readRoomStateOrUnlocked()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "livekit-token/route.ts",
+      "file_type": "code",
+      "norm_label": "readroomstateorunlocked()",
+      "source_file": "app/api/livekit-token/route.ts",
+      "source_location": "L100"
+    },
+    {
+      "id": "app_api_moderate_route_post",
+      "label": "POST()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "livekit-token/route.ts",
+      "file_type": "code",
+      "norm_label": "post()",
+      "source_file": "app/api/moderate/route.ts",
+      "source_location": "L25"
+    },
+    {
+      "id": "app_api_moderate_route_reply",
+      "label": "reply()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "livekit-token/route.ts",
+      "file_type": "code",
+      "norm_label": "reply()",
+      "source_file": "app/api/moderate/route.ts",
+      "source_location": "L96"
     },
     {
       "id": "app_api_rooms_route_post",
@@ -322,7 +410,43 @@
       "file_type": "code",
       "norm_label": "post()",
       "source_file": "app/api/rooms/route.ts",
-      "source_location": "L5"
+      "source_location": "L6"
+    },
+    {
+      "id": "app_api_routes_test_claimsof",
+      "label": "claimsOf()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "livekit-token/route.ts",
+      "file_type": "code",
+      "norm_label": "claimsof()",
+      "source_file": "app/api/routes.test.ts",
+      "source_location": "L50"
+    },
+    {
+      "id": "app_api_routes_test_post",
+      "label": "post()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "livekit-token/route.ts",
+      "file_type": "code",
+      "norm_label": "post()",
+      "source_file": "app/api/routes.test.ts",
+      "source_location": "L42"
+    },
+    {
+      "id": "app_api_routes_test_previoustoken",
+      "label": "previousToken()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "livekit-token/route.ts",
+      "file_type": "code",
+      "norm_label": "previoustoken()",
+      "source_file": "app/api/routes.test.ts",
+      "source_location": "L55"
     },
     {
       "id": "lib_config_getappconfig",
@@ -334,7 +458,7 @@
       "file_type": "code",
       "norm_label": "getappconfig()",
       "source_file": "lib/config.ts",
-      "source_location": "L9"
+      "source_location": "L12"
     },
     {
       "id": "lib_config_parsepositiveint",
@@ -346,7 +470,7 @@
       "file_type": "code",
       "norm_label": "parsepositiveint()",
       "source_file": "lib/config.ts",
-      "source_location": "L35"
+      "source_location": "L40"
     },
     {
       "id": "lib_config_requireenv",
@@ -358,7 +482,7 @@
       "file_type": "code",
       "norm_label": "requireenv()",
       "source_file": "lib/config.ts",
-      "source_location": "L27"
+      "source_location": "L32"
     },
     {
       "id": "lib_livekit_createlivekittoken",
@@ -370,7 +494,7 @@
       "file_type": "code",
       "norm_label": "createlivekittoken()",
       "source_file": "lib/livekit.ts",
-      "source_location": "L13"
+      "source_location": "L18"
     },
     {
       "id": "lib_livekit_createparticipantidentity",
@@ -382,7 +506,7 @@
       "file_type": "code",
       "norm_label": "createparticipantidentity()",
       "source_file": "lib/livekit.ts",
-      "source_location": "L34"
+      "source_location": "L40"
     },
     {
       "id": "lib_livekit_cryptorandomid",
@@ -394,7 +518,79 @@
       "file_type": "code",
       "norm_label": "cryptorandomid()",
       "source_file": "lib/livekit.ts",
-      "source_location": "L38"
+      "source_location": "L44"
+    },
+    {
+      "id": "lib_moderation_createroomservice",
+      "label": "createRoomService()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "livekit-token/route.ts",
+      "file_type": "code",
+      "norm_label": "createroomservice()",
+      "source_file": "lib/moderation.ts",
+      "source_location": "L8"
+    },
+    {
+      "id": "lib_moderation_identityfromprevioustoken",
+      "label": "identityFromPreviousToken()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "livekit-token/route.ts",
+      "file_type": "code",
+      "norm_label": "identityfromprevioustoken()",
+      "source_file": "lib/moderation.ts",
+      "source_location": "L31"
+    },
+    {
+      "id": "lib_moderation_readroomstate",
+      "label": "readRoomState()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "livekit-token/route.ts",
+      "file_type": "code",
+      "norm_label": "readroomstate()",
+      "source_file": "lib/moderation.ts",
+      "source_location": "L17"
+    },
+    {
+      "id": "lib_moderation_test_token",
+      "label": "token()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "livekit-token/route.ts",
+      "file_type": "code",
+      "norm_label": "token()",
+      "source_file": "lib/moderation.test.ts",
+      "source_location": "L42"
+    },
+    {
+      "id": "lib_room_state_parseroomstate",
+      "label": "parseRoomState()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "livekit-token/route.ts",
+      "file_type": "code",
+      "norm_label": "parseroomstate()",
+      "source_file": "lib/room-state.ts",
+      "source_location": "L17"
+    },
+    {
+      "id": "lib_room_state_serializeroomstate",
+      "label": "serializeRoomState()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "livekit-token/route.ts",
+      "file_type": "code",
+      "norm_label": "serializeroomstate()",
+      "source_file": "lib/room-state.ts",
+      "source_location": "L31"
     },
     {
       "id": "lib_rooms_createroom",
@@ -406,7 +602,19 @@
       "file_type": "code",
       "norm_label": "createroom()",
       "source_file": "lib/rooms.ts",
-      "source_location": "L13"
+      "source_location": "L15"
+    },
+    {
+      "id": "lib_rooms_derivehostkey",
+      "label": "deriveHostKey()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "livekit-token/route.ts",
+      "file_type": "code",
+      "norm_label": "derivehostkey()",
+      "source_file": "lib/rooms.ts",
+      "source_location": "L24"
     },
     {
       "id": "lib_rooms_deriveprivateroomname",
@@ -418,7 +626,19 @@
       "file_type": "code",
       "norm_label": "deriveprivateroomname()",
       "source_file": "lib/rooms.ts",
-      "source_location": "L17"
+      "source_location": "L49"
+    },
+    {
+      "id": "lib_rooms_ishostkey",
+      "label": "isHostKey()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "livekit-token/route.ts",
+      "file_type": "code",
+      "norm_label": "ishostkey()",
+      "source_file": "lib/rooms.ts",
+      "source_location": "L36"
     },
     {
       "id": "lib_rooms_isvalidroomid",
@@ -430,7 +650,7 @@
       "file_type": "code",
       "norm_label": "isvalidroomid()",
       "source_file": "lib/rooms.ts",
-      "source_location": "L30"
+      "source_location": "L62"
     },
     {
       "id": "lib_rooms_isvalidroomkey",
@@ -442,7 +662,7 @@
       "file_type": "code",
       "norm_label": "isvalidroomkey()",
       "source_file": "lib/rooms.ts",
-      "source_location": "L34"
+      "source_location": "L66"
     },
     {
       "id": "lib_rooms_normalizedisplayname",
@@ -454,7 +674,7 @@
       "file_type": "code",
       "norm_label": "normalizedisplayname()",
       "source_file": "lib/rooms.ts",
-      "source_location": "L38"
+      "source_location": "L70"
     },
     {
       "id": "lib_rooms_totoken",
@@ -466,7 +686,7 @@
       "file_type": "code",
       "norm_label": "totoken()",
       "source_file": "lib/rooms.ts",
-      "source_location": "L49"
+      "source_location": "L81"
     },
     {
       "id": "app_layout_rootlayout",
@@ -502,7 +722,7 @@
       "file_type": "code",
       "norm_label": "githubmark()",
       "source_file": "components/home-shell.tsx",
-      "source_location": "L24"
+      "source_location": "L28"
     },
     {
       "id": "components_home_shell_homeshell",
@@ -514,7 +734,7 @@
       "file_type": "code",
       "norm_label": "homeshell()",
       "source_file": "components/home-shell.tsx",
-      "source_location": "L35"
+      "source_location": "L39"
     },
     {
       "id": "components_home_shell_homeshell_copy",
@@ -526,7 +746,7 @@
       "file_type": "code",
       "norm_label": "copy()",
       "source_file": "components/home-shell.tsx",
-      "source_location": "L96"
+      "source_location": "L106"
     },
     {
       "id": "components_home_shell_homeshell_createprivateroom",
@@ -538,7 +758,19 @@
       "file_type": "code",
       "norm_label": "createprivateroom()",
       "source_file": "components/home-shell.tsx",
-      "source_location": "L44"
+      "source_location": "L48"
+    },
+    {
+      "id": "components_home_shell_homeshell_hostlink",
+      "label": "hostLink()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "HomeShell",
+      "file_type": "code",
+      "norm_label": "hostlink()",
+      "source_file": "components/home-shell.tsx",
+      "source_location": "L102"
     },
     {
       "id": "components_home_shell_homeshell_joinexistingroom",
@@ -550,7 +782,7 @@
       "file_type": "code",
       "norm_label": "joinexistingroom()",
       "source_file": "components/home-shell.tsx",
-      "source_location": "L68"
+      "source_location": "L72"
     },
     {
       "id": "components_home_shell_homeshell_linkwithkey",
@@ -562,7 +794,7 @@
       "file_type": "code",
       "norm_label": "linkwithkey()",
       "source_file": "components/home-shell.tsx",
-      "source_location": "L92"
+      "source_location": "L98"
     },
     {
       "id": "components_ui_test_href",
@@ -574,7 +806,19 @@
       "file_type": "code",
       "norm_label": "href()",
       "source_file": "components/ui.test.tsx",
-      "source_location": "L74"
+      "source_location": "L107"
+    },
+    {
+      "id": "components_room_shell_audio_test_bodyof",
+      "label": "bodyOf()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "room-shell.audio.test.tsx",
+      "file_type": "code",
+      "norm_label": "bodyof()",
+      "source_file": "components/room-shell.audio.test.tsx",
+      "source_location": "L881"
     },
     {
       "id": "components_room_shell_audio_test_fakeaudiocontext_addeventlistener",
@@ -586,7 +830,7 @@
       "file_type": "code",
       "norm_label": ".addeventlistener()",
       "source_file": "components/room-shell.audio.test.tsx",
-      "source_location": "L537"
+      "source_location": "L554"
     },
     {
       "id": "components_room_shell_audio_test_fakeaudiocontext_creategain",
@@ -598,7 +842,7 @@
       "file_type": "code",
       "norm_label": ".creategain()",
       "source_file": "components/room-shell.audio.test.tsx",
-      "source_location": "L542"
+      "source_location": "L559"
     },
     {
       "id": "components_room_shell_audio_test_fakeaudiocontext_createmediastreamsource",
@@ -610,7 +854,7 @@
       "file_type": "code",
       "norm_label": ".createmediastreamsource()",
       "source_file": "components/room-shell.audio.test.tsx",
-      "source_location": "L541"
+      "source_location": "L558"
     },
     {
       "id": "components_room_shell_audio_test_fakeaudiocontext_removeeventlistener",
@@ -622,7 +866,7 @@
       "file_type": "code",
       "norm_label": ".removeeventlistener()",
       "source_file": "components/room-shell.audio.test.tsx",
-      "source_location": "L538"
+      "source_location": "L555"
     },
     {
       "id": "components_room_shell_audio_test_fakeroom_connect",
@@ -634,7 +878,7 @@
       "file_type": "code",
       "norm_label": ".connect()",
       "source_file": "components/room-shell.audio.test.tsx",
-      "source_location": "L72"
+      "source_location": "L84"
     },
     {
       "id": "components_room_shell_audio_test_fakeroom_constructor",
@@ -646,7 +890,7 @@
       "file_type": "code",
       "norm_label": ".constructor()",
       "source_file": "components/room-shell.audio.test.tsx",
-      "source_location": "L49"
+      "source_location": "L52"
     },
     {
       "id": "components_room_shell_audio_test_fakeroom_on",
@@ -658,7 +902,7 @@
       "file_type": "code",
       "norm_label": ".on()",
       "source_file": "components/room-shell.audio.test.tsx",
-      "source_location": "L67"
+      "source_location": "L79"
     },
     {
       "id": "components_room_shell_audio_test_joinandgetroom",
@@ -670,7 +914,19 @@
       "file_type": "code",
       "norm_label": "joinandgetroom()",
       "source_file": "components/room-shell.audio.test.tsx",
-      "source_location": "L600"
+      "source_location": "L617"
+    },
+    {
+      "id": "components_room_shell_audio_test_joinas",
+      "label": "joinAs()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "room-shell.audio.test.tsx",
+      "file_type": "code",
+      "norm_label": "joinas()",
+      "source_file": "components/room-shell.audio.test.tsx",
+      "source_location": "L865"
     },
     {
       "id": "components_room_shell_audio_test_joinroom",
@@ -682,7 +938,7 @@
       "file_type": "code",
       "norm_label": "joinroom()",
       "source_file": "components/room-shell.audio.test.tsx",
-      "source_location": "L206"
+      "source_location": "L220"
     },
     {
       "id": "components_room_shell_audio_test_joinwhilesomeoneshares",
@@ -694,7 +950,7 @@
       "file_type": "code",
       "norm_label": "joinwhilesomeoneshares()",
       "source_file": "components/room-shell.audio.test.tsx",
-      "source_location": "L150"
+      "source_location": "L164"
     },
     {
       "id": "components_room_shell_audio_test_joinwithscreensharing",
@@ -706,7 +962,19 @@
       "file_type": "code",
       "norm_label": "joinwithscreensharing()",
       "source_file": "components/room-shell.audio.test.tsx",
-      "source_location": "L688"
+      "source_location": "L705"
+    },
+    {
+      "id": "components_room_shell_audio_test_stubserver",
+      "label": "stubServer()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "room-shell.audio.test.tsx",
+      "file_type": "code",
+      "norm_label": "stubserver()",
+      "source_file": "components/room-shell.audio.test.tsx",
+      "source_location": "L855"
     },
     {
       "id": "app_room_roomid_page_roompage",
@@ -730,7 +998,7 @@
       "file_type": "code",
       "norm_label": "iscancelledpicker()",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L74"
+      "source_location": "L88"
     },
     {
       "id": "components_room_shell_micoptions",
@@ -742,7 +1010,7 @@
       "file_type": "code",
       "norm_label": "micoptions()",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L64"
+      "source_location": "L75"
     },
     {
       "id": "components_room_shell_roomshell",
@@ -754,7 +1022,7 @@
       "file_type": "code",
       "norm_label": "roomshell()",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L78"
+      "source_location": "L92"
     },
     {
       "id": "components_room_shell_roomshell_applynoisecancellation",
@@ -766,7 +1034,19 @@
       "file_type": "code",
       "norm_label": "applynoisecancellation()",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L540"
+      "source_location": "L614"
+    },
+    {
+      "id": "components_room_shell_roomshell_applyroomstate",
+      "label": "applyRoomState()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 21,
+      "community_name": "RoomShell",
+      "file_type": "code",
+      "norm_label": "applyroomstate()",
+      "source_file": "components/room-shell.tsx",
+      "source_location": "L658"
     },
     {
       "id": "components_room_shell_roomshell_attemptrejoin",
@@ -778,7 +1058,7 @@
       "file_type": "code",
       "norm_label": "attemptrejoin()",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L330"
+      "source_location": "L379"
     },
     {
       "id": "components_room_shell_roomshell_beginjoin",
@@ -790,7 +1070,7 @@
       "file_type": "code",
       "norm_label": "beginjoin()",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L194"
+      "source_location": "L230"
     },
     {
       "id": "components_room_shell_roomshell_beginoutage",
@@ -802,7 +1082,7 @@
       "file_type": "code",
       "norm_label": "beginoutage()",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L293"
+      "source_location": "L342"
     },
     {
       "id": "components_room_shell_roomshell_bindroomevents",
@@ -814,7 +1094,19 @@
       "file_type": "code",
       "norm_label": "bindroomevents()",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L411"
+      "source_location": "L463"
+    },
+    {
+      "id": "components_room_shell_roomshell_choosemic",
+      "label": "chooseMic()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 21,
+      "community_name": "RoomShell",
+      "file_type": "code",
+      "norm_label": "choosemic()",
+      "source_file": "components/room-shell.tsx",
+      "source_location": "L689"
     },
     {
       "id": "components_room_shell_roomshell_connecttoroom",
@@ -826,7 +1118,7 @@
       "file_type": "code",
       "norm_label": "connecttoroom()",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L241"
+      "source_location": "L281"
     },
     {
       "id": "components_room_shell_roomshell_copyinvitelink",
@@ -838,7 +1130,7 @@
       "file_type": "code",
       "norm_label": "copyinvitelink()",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L178"
+      "source_location": "L214"
     },
     {
       "id": "components_room_shell_roomshell_enablemicrophone",
@@ -850,7 +1142,7 @@
       "file_type": "code",
       "norm_label": "enablemicrophone()",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L385"
+      "source_location": "L437"
     },
     {
       "id": "components_room_shell_roomshell_endoutage",
@@ -862,7 +1154,7 @@
       "file_type": "code",
       "norm_label": "endoutage()",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L309"
+      "source_location": "L358"
     },
     {
       "id": "components_room_shell_roomshell_giveup",
@@ -874,7 +1166,7 @@
       "file_type": "code",
       "norm_label": "giveup()",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L361"
+      "source_location": "L410"
     },
     {
       "id": "components_room_shell_roomshell_joinroom",
@@ -886,7 +1178,7 @@
       "file_type": "code",
       "norm_label": "joinroom()",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L189"
+      "source_location": "L225"
     },
     {
       "id": "components_room_shell_roomshell_leaveroom",
@@ -898,7 +1190,19 @@
       "file_type": "code",
       "norm_label": "leaveroom()",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L624"
+      "source_location": "L761"
+    },
+    {
+      "id": "components_room_shell_roomshell_moderate",
+      "label": "moderate()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 21,
+      "community_name": "RoomShell",
+      "file_type": "code",
+      "norm_label": "moderate()",
+      "source_file": "components/room-shell.tsx",
+      "source_location": "L667"
     },
     {
       "id": "components_room_shell_roomshell_refreshparticipants",
@@ -910,7 +1214,7 @@
       "file_type": "code",
       "norm_label": "refreshparticipants()",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L503"
+      "source_location": "L575"
     },
     {
       "id": "components_room_shell_roomshell_resetroomview",
@@ -922,7 +1226,7 @@
       "file_type": "code",
       "norm_label": "resetroomview()",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L373"
+      "source_location": "L422"
     },
     {
       "id": "components_room_shell_roomshell_schedulerejoin",
@@ -934,7 +1238,7 @@
       "file_type": "code",
       "norm_label": "schedulerejoin()",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L317"
+      "source_location": "L366"
     },
     {
       "id": "components_room_shell_roomshell_startjoin",
@@ -946,7 +1250,7 @@
       "file_type": "code",
       "norm_label": "startjoin()",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L217"
+      "source_location": "L253"
     },
     {
       "id": "components_room_shell_roomshell_stopreconnecting",
@@ -958,7 +1262,7 @@
       "file_type": "code",
       "norm_label": "stopreconnecting()",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L302"
+      "source_location": "L351"
     },
     {
       "id": "components_room_shell_roomshell_togglemute",
@@ -970,7 +1274,7 @@
       "file_type": "code",
       "norm_label": "togglemute()",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L521"
+      "source_location": "L595"
     },
     {
       "id": "components_room_shell_roomshell_togglenoisecancellation",
@@ -982,7 +1286,7 @@
       "file_type": "code",
       "norm_label": "togglenoisecancellation()",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L567"
+      "source_location": "L641"
     },
     {
       "id": "components_room_shell_roomshell_togglescreenshare",
@@ -994,55 +1298,19 @@
       "file_type": "code",
       "norm_label": "togglescreenshare()",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L584"
+      "source_location": "L721"
     },
     {
-      "id": "lib_session_clearsession",
-      "label": "clearSession()",
+      "id": "lib_speaker_audio_resumespeakeraudio",
+      "label": "resumeSpeakerAudio()",
       "_callable": true,
       "_origin": "ast",
       "community": 21,
       "community_name": "RoomShell",
       "file_type": "code",
-      "norm_label": "clearsession()",
-      "source_file": "lib/session.ts",
-      "source_location": "L43"
-    },
-    {
-      "id": "lib_session_keyfor",
-      "label": "keyFor()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 21,
-      "community_name": "RoomShell",
-      "file_type": "code",
-      "norm_label": "keyfor()",
-      "source_file": "lib/session.ts",
-      "source_location": "L11"
-    },
-    {
-      "id": "lib_session_loadsession",
-      "label": "loadSession()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 21,
-      "community_name": "RoomShell",
-      "file_type": "code",
-      "norm_label": "loadsession()",
-      "source_file": "lib/session.ts",
-      "source_location": "L21"
-    },
-    {
-      "id": "lib_session_savesession",
-      "label": "saveSession()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 21,
-      "community_name": "RoomShell",
-      "file_type": "code",
-      "norm_label": "savesession()",
-      "source_file": "lib/session.ts",
-      "source_location": "L13"
+      "norm_label": "resumespeakeraudio()",
+      "source_file": "lib/speaker-audio.ts",
+      "source_location": "L72"
     },
     {
       "id": "app_privacy_page_privacypage",
@@ -1225,54 +1493,6 @@
       "source_location": "L3"
     },
     {
-      "id": "lib_tones_getcontext",
-      "label": "getContext()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 32,
-      "community_name": "tones.ts",
-      "file_type": "code",
-      "norm_label": "getcontext()",
-      "source_file": "lib/tones.ts",
-      "source_location": "L20"
-    },
-    {
-      "id": "lib_tones_play",
-      "label": "play()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 32,
-      "community_name": "tones.ts",
-      "file_type": "code",
-      "norm_label": "play()",
-      "source_file": "lib/tones.ts",
-      "source_location": "L28"
-    },
-    {
-      "id": "lib_tones_playjointone",
-      "label": "playJoinTone()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 32,
-      "community_name": "tones.ts",
-      "file_type": "code",
-      "norm_label": "playjointone()",
-      "source_file": "lib/tones.ts",
-      "source_location": "L57"
-    },
-    {
-      "id": "lib_tones_playleavetone",
-      "label": "playLeaveTone()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 32,
-      "community_name": "tones.ts",
-      "file_type": "code",
-      "norm_label": "playleavetone()",
-      "source_file": "lib/tones.ts",
-      "source_location": "L61"
-    },
-    {
       "id": "app_sitemap_sitemap",
       "label": "sitemap()",
       "_callable": true,
@@ -1294,31 +1514,43 @@
       "file_type": "code",
       "norm_label": "callcontrols()",
       "source_file": "components/room/call-controls.tsx",
-      "source_location": "L38"
+      "source_location": "L54"
     },
     {
-      "id": "components_room_chat_panel_chatpanel",
-      "label": "ChatPanel()",
+      "id": "components_room_device_menu_devicemenu",
+      "label": "DeviceMenu()",
       "_callable": true,
       "_origin": "ast",
       "community": 34,
       "community_name": "room-shell.tsx",
       "file_type": "code",
-      "norm_label": "chatpanel()",
-      "source_file": "components/room/chat-panel.tsx",
-      "source_location": "L13"
+      "norm_label": "devicemenu()",
+      "source_file": "components/room/device-menu.tsx",
+      "source_location": "L11"
     },
     {
-      "id": "components_room_chat_panel_chatpanel_submit",
-      "label": "submit()",
+      "id": "components_room_device_menu_deviceselect",
+      "label": "DeviceSelect()",
       "_callable": true,
       "_origin": "ast",
       "community": 34,
       "community_name": "room-shell.tsx",
       "file_type": "code",
-      "norm_label": "submit()",
-      "source_file": "components/room/chat-panel.tsx",
-      "source_location": "L26"
+      "norm_label": "deviceselect()",
+      "source_file": "components/room/device-menu.tsx",
+      "source_location": "L52"
+    },
+    {
+      "id": "components_room_device_menu_usedevices",
+      "label": "useDevices()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 34,
+      "community_name": "room-shell.tsx",
+      "file_type": "code",
+      "norm_label": "usedevices()",
+      "source_file": "components/room/device-menu.tsx",
+      "source_location": "L94"
     },
     {
       "id": "components_room_join_card_joincard",
@@ -1354,7 +1586,7 @@
       "file_type": "code",
       "norm_label": "participantspanel()",
       "source_file": "components/room/participants-panel.tsx",
-      "source_location": "L11"
+      "source_location": "L15"
     },
     {
       "id": "components_room_reconnect_banner_reconnectbanner",
@@ -1381,18 +1613,6 @@
       "source_location": "L4"
     },
     {
-      "id": "components_room_shell_roomshell_sendmessage",
-      "label": "sendMessage()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 34,
-      "community_name": "room-shell.tsx",
-      "file_type": "code",
-      "norm_label": "sendmessage()",
-      "source_file": "components/room-shell.tsx",
-      "source_location": "L638"
-    },
-    {
       "id": "components_room_use_mic_permission_usemicpermission",
       "label": "useMicPermission()",
       "_callable": true,
@@ -1405,40 +1625,28 @@
       "source_location": "L10"
     },
     {
-      "id": "lib_chat_appendchatmessage",
-      "label": "appendChatMessage()",
+      "id": "lib_names_pick",
+      "label": "pick()",
       "_callable": true,
       "_origin": "ast",
       "community": 34,
       "community_name": "room-shell.tsx",
       "file_type": "code",
-      "norm_label": "appendchatmessage()",
-      "source_file": "lib/chat.ts",
-      "source_location": "L12"
+      "norm_label": "pick()",
+      "source_file": "lib/names.ts",
+      "source_location": "L15"
     },
     {
-      "id": "lib_chat_decodechatmessage",
-      "label": "decodeChatMessage()",
+      "id": "lib_names_randomname",
+      "label": "randomName()",
       "_callable": true,
       "_origin": "ast",
       "community": 34,
       "community_name": "room-shell.tsx",
       "file_type": "code",
-      "norm_label": "decodechatmessage()",
-      "source_file": "lib/chat.ts",
-      "source_location": "L27"
-    },
-    {
-      "id": "lib_chat_encodechatmessage",
-      "label": "encodeChatMessage()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 34,
-      "community_name": "room-shell.tsx",
-      "file_type": "code",
-      "norm_label": "encodechatmessage()",
-      "source_file": "lib/chat.ts",
-      "source_location": "L21"
+      "norm_label": "randomname()",
+      "source_file": "lib/names.ts",
+      "source_location": "L26"
     },
     {
       "id": "lib_reconnect_islostconnection",
@@ -1513,6 +1721,102 @@
       "source_location": "L38"
     },
     {
+      "id": "lib_session_clearsession",
+      "label": "clearSession()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 34,
+      "community_name": "room-shell.tsx",
+      "file_type": "code",
+      "norm_label": "clearsession()",
+      "source_file": "lib/session.ts",
+      "source_location": "L54"
+    },
+    {
+      "id": "lib_session_keyfor",
+      "label": "keyFor()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 34,
+      "community_name": "room-shell.tsx",
+      "file_type": "code",
+      "norm_label": "keyfor()",
+      "source_file": "lib/session.ts",
+      "source_location": "L16"
+    },
+    {
+      "id": "lib_session_loadsession",
+      "label": "loadSession()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 34,
+      "community_name": "room-shell.tsx",
+      "file_type": "code",
+      "norm_label": "loadsession()",
+      "source_file": "lib/session.ts",
+      "source_location": "L26"
+    },
+    {
+      "id": "lib_session_savesession",
+      "label": "saveSession()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 34,
+      "community_name": "room-shell.tsx",
+      "file_type": "code",
+      "norm_label": "savesession()",
+      "source_file": "lib/session.ts",
+      "source_location": "L18"
+    },
+    {
+      "id": "lib_tones_getcontext",
+      "label": "getContext()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 34,
+      "community_name": "room-shell.tsx",
+      "file_type": "code",
+      "norm_label": "getcontext()",
+      "source_file": "lib/tones.ts",
+      "source_location": "L20"
+    },
+    {
+      "id": "lib_tones_play",
+      "label": "play()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 34,
+      "community_name": "room-shell.tsx",
+      "file_type": "code",
+      "norm_label": "play()",
+      "source_file": "lib/tones.ts",
+      "source_location": "L28"
+    },
+    {
+      "id": "lib_tones_playjointone",
+      "label": "playJoinTone()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 34,
+      "community_name": "room-shell.tsx",
+      "file_type": "code",
+      "norm_label": "playjointone()",
+      "source_file": "lib/tones.ts",
+      "source_location": "L57"
+    },
+    {
+      "id": "lib_tones_playleavetone",
+      "label": "playLeaveTone()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 34,
+      "community_name": "room-shell.tsx",
+      "file_type": "code",
+      "norm_label": "playleavetone()",
+      "source_file": "lib/tones.ts",
+      "source_location": "L61"
+    },
+    {
       "id": "app_api_health_route_get",
       "label": "GET()",
       "_callable": true,
@@ -1525,12 +1829,24 @@
       "source_location": "L3"
     },
     {
+      "id": "components_room_shell_roomshell_choosespeaker",
+      "label": "chooseSpeaker()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 7,
+      "community_name": "speaker-audio.ts",
+      "file_type": "code",
+      "norm_label": "choosespeaker()",
+      "source_file": "components/room-shell.tsx",
+      "source_location": "L708"
+    },
+    {
       "id": "components_room_use_remote_audio_useremoteaudio",
       "label": "useRemoteAudio()",
       "_callable": true,
       "_origin": "ast",
       "community": 7,
-      "community_name": "useRemoteAudio",
+      "community_name": "speaker-audio.ts",
       "file_type": "code",
       "norm_label": "useremoteaudio()",
       "source_file": "components/room/use-remote-audio.ts",
@@ -1542,7 +1858,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 7,
-      "community_name": "useRemoteAudio",
+      "community_name": "speaker-audio.ts",
       "file_type": "code",
       "norm_label": "applymute()",
       "source_file": "components/room/use-remote-audio.ts",
@@ -1554,7 +1870,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 7,
-      "community_name": "useRemoteAudio",
+      "community_name": "speaker-audio.ts",
       "file_type": "code",
       "norm_label": "applymutetoall()",
       "source_file": "components/room/use-remote-audio.ts",
@@ -1566,7 +1882,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 7,
-      "community_name": "useRemoteAudio",
+      "community_name": "speaker-audio.ts",
       "file_type": "code",
       "norm_label": "attach()",
       "source_file": "components/room/use-remote-audio.ts",
@@ -1578,7 +1894,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 7,
-      "community_name": "useRemoteAudio",
+      "community_name": "speaker-audio.ts",
       "file_type": "code",
       "norm_label": "detach()",
       "source_file": "components/room/use-remote-audio.ts",
@@ -1590,7 +1906,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 7,
-      "community_name": "useRemoteAudio",
+      "community_name": "speaker-audio.ts",
       "file_type": "code",
       "norm_label": "forgetstreamaudio()",
       "source_file": "components/room/use-remote-audio.ts",
@@ -1602,7 +1918,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 7,
-      "community_name": "useRemoteAudio",
+      "community_name": "speaker-audio.ts",
       "file_type": "code",
       "norm_label": "reset()",
       "source_file": "components/room/use-remote-audio.ts",
@@ -1614,7 +1930,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 7,
-      "community_name": "useRemoteAudio",
+      "community_name": "speaker-audio.ts",
       "file_type": "code",
       "norm_label": "setvolume()",
       "source_file": "components/room/use-remote-audio.ts",
@@ -1626,7 +1942,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 7,
-      "community_name": "useRemoteAudio",
+      "community_name": "speaker-audio.ts",
       "file_type": "code",
       "norm_label": "toggledeafen()",
       "source_file": "components/room/use-remote-audio.ts",
@@ -1638,11 +1954,35 @@
       "_callable": true,
       "_origin": "ast",
       "community": 7,
-      "community_name": "useRemoteAudio",
+      "community_name": "speaker-audio.ts",
       "file_type": "code",
       "norm_label": "togglestreammute()",
       "source_file": "components/room/use-remote-audio.ts",
       "source_location": "L115"
+    },
+    {
+      "id": "lib_speaker_audio_applyspeaker",
+      "label": "applySpeaker()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 7,
+      "community_name": "speaker-audio.ts",
+      "file_type": "code",
+      "norm_label": "applyspeaker()",
+      "source_file": "lib/speaker-audio.ts",
+      "source_location": "L43"
+    },
+    {
+      "id": "lib_speaker_audio_canchoosespeaker",
+      "label": "canChooseSpeaker()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 7,
+      "community_name": "speaker-audio.ts",
+      "file_type": "code",
+      "norm_label": "canchoosespeaker()",
+      "source_file": "lib/speaker-audio.ts",
+      "source_location": "L52"
     },
     {
       "id": "lib_speaker_audio_closespeakeraudio",
@@ -1650,11 +1990,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 7,
-      "community_name": "useRemoteAudio",
+      "community_name": "speaker-audio.ts",
       "file_type": "code",
       "norm_label": "closespeakeraudio()",
       "source_file": "lib/speaker-audio.ts",
-      "source_location": "L54"
+      "source_location": "L89"
     },
     {
       "id": "lib_speaker_audio_createspeakeroutput",
@@ -1662,11 +2002,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 7,
-      "community_name": "useRemoteAudio",
+      "community_name": "speaker-audio.ts",
       "file_type": "code",
       "norm_label": "createspeakeroutput()",
       "source_file": "lib/speaker-audio.ts",
-      "source_location": "L63"
+      "source_location": "L98"
     },
     {
       "id": "lib_speaker_audio_getcontext",
@@ -1674,11 +2014,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 7,
-      "community_name": "useRemoteAudio",
+      "community_name": "speaker-audio.ts",
       "file_type": "code",
       "norm_label": "getcontext()",
       "source_file": "lib/speaker-audio.ts",
-      "source_location": "L24"
+      "source_location": "L27"
     },
     {
       "id": "lib_speaker_audio_notify",
@@ -1686,11 +2026,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 7,
-      "community_name": "useRemoteAudio",
+      "community_name": "speaker-audio.ts",
       "file_type": "code",
       "norm_label": "notify()",
       "source_file": "lib/speaker-audio.ts",
-      "source_location": "L19"
+      "source_location": "L22"
     },
     {
       "id": "lib_speaker_audio_onspeakeraudiostate",
@@ -1698,47 +2038,107 @@
       "_callable": true,
       "_origin": "ast",
       "community": 7,
-      "community_name": "useRemoteAudio",
+      "community_name": "speaker-audio.ts",
       "file_type": "code",
       "norm_label": "onspeakeraudiostate()",
       "source_file": "lib/speaker-audio.ts",
-      "source_location": "L46"
+      "source_location": "L81"
     },
     {
-      "id": "lib_speaker_audio_resumespeakeraudio",
-      "label": "resumeSpeakerAudio()",
+      "id": "lib_speaker_audio_setspeakerdevice",
+      "label": "setSpeakerDevice()",
       "_callable": true,
       "_origin": "ast",
       "community": 7,
-      "community_name": "useRemoteAudio",
+      "community_name": "speaker-audio.ts",
       "file_type": "code",
-      "norm_label": "resumespeakeraudio()",
+      "norm_label": "setspeakerdevice()",
       "source_file": "lib/speaker-audio.ts",
-      "source_location": "L37"
+      "source_location": "L63"
     },
     {
-      "id": "lib_names_pick",
-      "label": "pick()",
+      "id": "components_room_chat_panel_chatpanel",
+      "label": "ChatPanel()",
       "_callable": true,
       "_origin": "ast",
       "community": 9,
-      "community_name": "names.ts",
+      "community_name": "chat.ts",
       "file_type": "code",
-      "norm_label": "pick()",
-      "source_file": "lib/names.ts",
-      "source_location": "L15"
+      "norm_label": "chatpanel()",
+      "source_file": "components/room/chat-panel.tsx",
+      "source_location": "L13"
     },
     {
-      "id": "lib_names_randomname",
-      "label": "randomName()",
+      "id": "components_room_chat_panel_chatpanel_submit",
+      "label": "submit()",
       "_callable": true,
       "_origin": "ast",
       "community": 9,
-      "community_name": "names.ts",
+      "community_name": "chat.ts",
       "file_type": "code",
-      "norm_label": "randomname()",
-      "source_file": "lib/names.ts",
+      "norm_label": "submit()",
+      "source_file": "components/room/chat-panel.tsx",
       "source_location": "L26"
+    },
+    {
+      "id": "components_room_shell_roomshell_sendmessage",
+      "label": "sendMessage()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 9,
+      "community_name": "chat.ts",
+      "file_type": "code",
+      "norm_label": "sendmessage()",
+      "source_file": "components/room-shell.tsx",
+      "source_location": "L775"
+    },
+    {
+      "id": "lib_chat_appendchatmessage",
+      "label": "appendChatMessage()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 9,
+      "community_name": "chat.ts",
+      "file_type": "code",
+      "norm_label": "appendchatmessage()",
+      "source_file": "lib/chat.ts",
+      "source_location": "L12"
+    },
+    {
+      "id": "lib_chat_createchatratelimiter",
+      "label": "createChatRateLimiter()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 9,
+      "community_name": "chat.ts",
+      "file_type": "code",
+      "norm_label": "createchatratelimiter()",
+      "source_file": "lib/chat.ts",
+      "source_location": "L50"
+    },
+    {
+      "id": "lib_chat_decodechatmessage",
+      "label": "decodeChatMessage()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 9,
+      "community_name": "chat.ts",
+      "file_type": "code",
+      "norm_label": "decodechatmessage()",
+      "source_file": "lib/chat.ts",
+      "source_location": "L27"
+    },
+    {
+      "id": "lib_chat_encodechatmessage",
+      "label": "encodeChatMessage()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 9,
+      "community_name": "chat.ts",
+      "file_type": "code",
+      "norm_label": "encodechatmessage()",
+      "source_file": "lib/chat.ts",
+      "source_location": "L21"
     },
     {
       "id": "app_api_livekit_token_route",
@@ -1752,6 +2152,28 @@
       "source_location": "L1"
     },
     {
+      "id": "app_api_moderate_route",
+      "label": "moderate/route.ts",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "livekit-token/route.ts",
+      "file_type": "code",
+      "norm_label": "moderate/route.ts",
+      "source_file": "app/api/moderate/route.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "app_api_moderate_route_actions",
+      "label": "ACTIONS",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "livekit-token/route.ts",
+      "file_type": "code",
+      "norm_label": "actions",
+      "source_file": "app/api/moderate/route.ts",
+      "source_location": "L22"
+    },
+    {
       "id": "app_api_rooms_route",
       "label": "rooms/route.ts",
       "_origin": "ast",
@@ -1761,6 +2183,50 @@
       "norm_label": "rooms/route.ts",
       "source_file": "app/api/rooms/route.ts",
       "source_location": "L1"
+    },
+    {
+      "id": "app_api_routes_test",
+      "label": "routes.test.ts",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "livekit-token/route.ts",
+      "file_type": "code",
+      "norm_label": "routes.test.ts",
+      "source_file": "app/api/routes.test.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "app_api_routes_test_host_key",
+      "label": "HOST_KEY",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "livekit-token/route.ts",
+      "file_type": "code",
+      "norm_label": "host_key",
+      "source_file": "app/api/routes.test.ts",
+      "source_location": "L40"
+    },
+    {
+      "id": "app_api_routes_test_livekit",
+      "label": "livekit",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "livekit-token/route.ts",
+      "file_type": "code",
+      "norm_label": "livekit",
+      "source_file": "app/api/routes.test.ts",
+      "source_location": "L9"
+    },
+    {
+      "id": "app_api_routes_test_room_name",
+      "label": "ROOM_NAME",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "livekit-token/route.ts",
+      "file_type": "code",
+      "norm_label": "room_name",
+      "source_file": "app/api/routes.test.ts",
+      "source_location": "L39"
     },
     {
       "id": "lib_config",
@@ -1794,6 +2260,72 @@
       "norm_label": "livekit.test.ts",
       "source_file": "lib/livekit.test.ts",
       "source_location": "L1"
+    },
+    {
+      "id": "lib_moderation",
+      "label": "moderation.ts",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "livekit-token/route.ts",
+      "file_type": "code",
+      "norm_label": "moderation.ts",
+      "source_file": "lib/moderation.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "lib_moderation_test",
+      "label": "moderation.test.ts",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "livekit-token/route.ts",
+      "file_type": "code",
+      "norm_label": "moderation.test.ts",
+      "source_file": "lib/moderation.test.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "lib_moderation_test_config",
+      "label": "config",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "livekit-token/route.ts",
+      "file_type": "code",
+      "norm_label": "config",
+      "source_file": "lib/moderation.test.ts",
+      "source_location": "L12"
+    },
+    {
+      "id": "lib_room_state",
+      "label": "room-state.ts",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "livekit-token/route.ts",
+      "file_type": "code",
+      "norm_label": "room-state.ts",
+      "source_file": "lib/room-state.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "lib_room_state_host_attribute",
+      "label": "HOST_ATTRIBUTE",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "livekit-token/route.ts",
+      "file_type": "code",
+      "norm_label": "host_attribute",
+      "source_file": "lib/room-state.ts",
+      "source_location": "L39"
+    },
+    {
+      "id": "lib_room_state_max_removed",
+      "label": "MAX_REMOVED",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "livekit-token/route.ts",
+      "file_type": "code",
+      "norm_label": "max_removed",
+      "source_file": "lib/room-state.ts",
+      "source_location": "L15"
     },
     {
       "id": "lib_rooms",
@@ -2925,17 +3457,6 @@
       "source_location": "L18"
     },
     {
-      "id": "livekit_server_sdk",
-      "label": "livekit-server-sdk",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "dependencies",
-      "file_type": "concept",
-      "norm_label": "livekit-server-sdk",
-      "source_file": "package.json",
-      "source_location": "L20"
-    },
-    {
       "id": "lucide_react",
       "label": "lucide-react",
       "_origin": "ast",
@@ -2967,6 +3488,17 @@
       "norm_label": "livekit-client",
       "source_file": "package.json",
       "source_location": "L19"
+    },
+    {
+      "id": "package_json_livekit_server_sdk",
+      "label": "livekit-server-sdk",
+      "_origin": "ast",
+      "community": 2,
+      "community_name": "dependencies",
+      "file_type": "concept",
+      "norm_label": "livekit-server-sdk",
+      "source_file": "package.json",
+      "source_location": "L20"
     },
     {
       "id": "react",
@@ -3070,17 +3602,6 @@
       "norm_label": "metadata",
       "source_file": "app/room/[roomId]/page.tsx",
       "source_location": "L6"
-    },
-    {
-      "id": "lib_session",
-      "label": "session.ts",
-      "_origin": "ast",
-      "community": 21,
-      "community_name": "RoomShell",
-      "file_type": "code",
-      "norm_label": "session.ts",
-      "source_file": "lib/session.ts",
-      "source_location": "L1"
     },
     {
       "id": "vitest_config",
@@ -3425,37 +3946,15 @@
       "source_location": "L1"
     },
     {
-      "id": "lib_tones",
-      "label": "tones.ts",
+      "id": "livekit_server_sdk_livekit_server_sdk",
+      "label": "livekit-server-sdk",
       "_origin": "ast",
       "community": 32,
-      "community_name": "tones.ts",
+      "community_name": "livekit-server-sdk",
+      "confidence": "EXTRACTED",
       "file_type": "code",
-      "norm_label": "tones.ts",
-      "source_file": "lib/tones.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "lib_tones_join_notes",
-      "label": "JOIN_NOTES",
-      "_origin": "ast",
-      "community": 32,
-      "community_name": "tones.ts",
-      "file_type": "code",
-      "norm_label": "join_notes",
-      "source_file": "lib/tones.ts",
-      "source_location": "L7"
-    },
-    {
-      "id": "lib_tones_leave_notes",
-      "label": "LEAVE_NOTES",
-      "_origin": "ast",
-      "community": 32,
-      "community_name": "tones.ts",
-      "file_type": "code",
-      "norm_label": "leave_notes",
-      "source_file": "lib/tones.ts",
-      "source_location": "L11"
+      "norm_label": "livekit-server-sdk",
+      "source_file": "livekit-server-sdk"
     },
     {
       "id": "app_sitemap",
@@ -3480,14 +3979,14 @@
       "source_location": "L1"
     },
     {
-      "id": "components_room_chat_panel",
-      "label": "chat-panel.tsx",
+      "id": "components_room_device_menu",
+      "label": "device-menu.tsx",
       "_origin": "ast",
       "community": 34,
       "community_name": "room-shell.tsx",
       "file_type": "code",
-      "norm_label": "chat-panel.tsx",
-      "source_file": "components/room/chat-panel.tsx",
+      "norm_label": "device-menu.tsx",
+      "source_file": "components/room/device-menu.tsx",
       "source_location": "L1"
     },
     {
@@ -3557,59 +4056,37 @@
       "source_location": "L1"
     },
     {
-      "id": "lib_chat",
-      "label": "chat.ts",
+      "id": "lib_names",
+      "label": "names.ts",
       "_origin": "ast",
       "community": 34,
       "community_name": "room-shell.tsx",
       "file_type": "code",
-      "norm_label": "chat.ts",
-      "source_file": "lib/chat.ts",
+      "norm_label": "names.ts",
+      "source_file": "lib/names.ts",
       "source_location": "L1"
     },
     {
-      "id": "lib_chat_chat_topic",
-      "label": "CHAT_TOPIC",
+      "id": "lib_names_adjectives",
+      "label": "ADJECTIVES",
       "_origin": "ast",
       "community": 34,
       "community_name": "room-shell.tsx",
       "file_type": "code",
-      "norm_label": "chat_topic",
-      "source_file": "lib/chat.ts",
-      "source_location": "L2"
-    },
-    {
-      "id": "lib_chat_max_chat_length",
-      "label": "MAX_CHAT_LENGTH",
-      "_origin": "ast",
-      "community": 34,
-      "community_name": "room-shell.tsx",
-      "file_type": "code",
-      "norm_label": "max_chat_length",
-      "source_file": "lib/chat.ts",
-      "source_location": "L5"
-    },
-    {
-      "id": "lib_chat_max_chat_messages",
-      "label": "MAX_CHAT_MESSAGES",
-      "_origin": "ast",
-      "community": 34,
-      "community_name": "room-shell.tsx",
-      "file_type": "code",
-      "norm_label": "max_chat_messages",
-      "source_file": "lib/chat.ts",
-      "source_location": "L10"
-    },
-    {
-      "id": "lib_chat_test",
-      "label": "chat.test.ts",
-      "_origin": "ast",
-      "community": 34,
-      "community_name": "room-shell.tsx",
-      "file_type": "code",
-      "norm_label": "chat.test.ts",
-      "source_file": "lib/chat.test.ts",
+      "norm_label": "adjectives",
+      "source_file": "lib/names.ts",
       "source_location": "L1"
+    },
+    {
+      "id": "lib_names_animals",
+      "label": "ANIMALS",
+      "_origin": "ast",
+      "community": 34,
+      "community_name": "room-shell.tsx",
+      "file_type": "code",
+      "norm_label": "animals",
+      "source_file": "lib/names.ts",
+      "source_location": "L7"
     },
     {
       "id": "lib_reconnect",
@@ -3656,6 +4133,50 @@
       "source_location": "L1"
     },
     {
+      "id": "lib_session",
+      "label": "session.ts",
+      "_origin": "ast",
+      "community": 34,
+      "community_name": "room-shell.tsx",
+      "file_type": "code",
+      "norm_label": "session.ts",
+      "source_file": "lib/session.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "lib_tones",
+      "label": "tones.ts",
+      "_origin": "ast",
+      "community": 34,
+      "community_name": "room-shell.tsx",
+      "file_type": "code",
+      "norm_label": "tones.ts",
+      "source_file": "lib/tones.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "lib_tones_join_notes",
+      "label": "JOIN_NOTES",
+      "_origin": "ast",
+      "community": 34,
+      "community_name": "room-shell.tsx",
+      "file_type": "code",
+      "norm_label": "join_notes",
+      "source_file": "lib/tones.ts",
+      "source_location": "L7"
+    },
+    {
+      "id": "lib_tones_leave_notes",
+      "label": "LEAVE_NOTES",
+      "_origin": "ast",
+      "community": 34,
+      "community_name": "room-shell.tsx",
+      "file_type": "code",
+      "norm_label": "leave_notes",
+      "source_file": "lib/tones.ts",
+      "source_location": "L11"
+    },
+    {
       "id": "app_api_health_route",
       "label": "health/route.ts",
       "_origin": "ast",
@@ -3688,31 +4209,43 @@
       "node_kind": "heading",
       "norm_label": "10. known gaps (spec vs. current implementation)",
       "source_file": "docs/SPEC.md",
-      "source_location": "L134"
+      "source_location": "L150"
     },
     {
-      "id": "docs_spec_11_test_report_2026_12_15",
-      "label": "11. Test report (2026-12-15)",
+      "id": "docs_spec_11_test_report_2026_12_16",
+      "label": "11. Test report (2026-12-16)",
       "_origin": "ast",
       "community": 4,
       "community_name": "Natuvella \u2014 Feature Specification",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "11. test report (2026-12-15)",
+      "norm_label": "11. test report (2026-12-16)",
       "source_file": "docs/SPEC.md",
-      "source_location": "L153"
+      "source_location": "L169"
     },
     {
-      "id": "docs_spec_12_earlier_test_report_2026_11_26",
-      "label": "12. Earlier test report (2026-11-26)",
+      "id": "docs_spec_12_test_report_2026_12_15",
+      "label": "12. Test report (2026-12-15)",
       "_origin": "ast",
       "community": 4,
       "community_name": "Natuvella \u2014 Feature Specification",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "12. earlier test report (2026-11-26)",
+      "norm_label": "12. test report (2026-12-15)",
       "source_file": "docs/SPEC.md",
-      "source_location": "L185"
+      "source_location": "L191"
+    },
+    {
+      "id": "docs_spec_13_earlier_test_report_2026_11_26",
+      "label": "13. Earlier test report (2026-11-26)",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "Natuvella \u2014 Feature Specification",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "13. earlier test report (2026-11-26)",
+      "source_file": "docs/SPEC.md",
+      "source_location": "L223"
     },
     {
       "id": "docs_spec_1_purpose_and_scope",
@@ -3760,7 +4293,7 @@
       "node_kind": "heading",
       "norm_label": "4. room creation \u2014 `post /api/rooms`",
       "source_file": "docs/SPEC.md",
-      "source_location": "L39"
+      "source_location": "L40"
     },
     {
       "id": "docs_spec_5_private_room_naming",
@@ -3772,7 +4305,7 @@
       "node_kind": "heading",
       "norm_label": "5. private room naming",
       "source_file": "docs/SPEC.md",
-      "source_location": "L50"
+      "source_location": "L51"
     },
     {
       "id": "docs_spec_6_join_token_post_api_livekit_token",
@@ -3784,7 +4317,7 @@
       "node_kind": "heading",
       "norm_label": "6. join token \u2014 `post /api/livekit-token`",
       "source_file": "docs/SPEC.md",
-      "source_location": "L58"
+      "source_location": "L59"
     },
     {
       "id": "docs_spec_7_home_page",
@@ -3796,7 +4329,7 @@
       "node_kind": "heading",
       "norm_label": "7. home page (`/`)",
       "source_file": "docs/SPEC.md",
-      "source_location": "L73"
+      "source_location": "L76"
     },
     {
       "id": "docs_spec_8_1_pre_join",
@@ -3808,7 +4341,7 @@
       "node_kind": "heading",
       "norm_label": "8.1 pre-join",
       "source_file": "docs/SPEC.md",
-      "source_location": "L86"
+      "source_location": "L89"
     },
     {
       "id": "docs_spec_8_2_in_room_requires_livekit",
@@ -3820,7 +4353,7 @@
       "node_kind": "heading",
       "norm_label": "8.2 in room (requires livekit)",
       "source_file": "docs/SPEC.md",
-      "source_location": "L96"
+      "source_location": "L99"
     },
     {
       "id": "docs_spec_8_3_chat",
@@ -3832,7 +4365,19 @@
       "node_kind": "heading",
       "norm_label": "8.3 chat",
       "source_file": "docs/SPEC.md",
-      "source_location": "L114"
+      "source_location": "L118"
+    },
+    {
+      "id": "docs_spec_8_4_host_controls_moderation",
+      "label": "8.4 Host controls (moderation)",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "Natuvella \u2014 Feature Specification",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "8.4 host controls (moderation)",
+      "source_file": "docs/SPEC.md",
+      "source_location": "L129"
     },
     {
       "id": "docs_spec_8_room_page_room_roomid",
@@ -3844,7 +4389,7 @@
       "node_kind": "heading",
       "norm_label": "8. room page (`/room/[roomid]`)",
       "source_file": "docs/SPEC.md",
-      "source_location": "L84"
+      "source_location": "L87"
     },
     {
       "id": "docs_spec_9_deployment",
@@ -3856,7 +4401,7 @@
       "node_kind": "heading",
       "norm_label": "9. deployment",
       "source_file": "docs/SPEC.md",
-      "source_location": "L124"
+      "source_location": "L140"
     },
     {
       "id": "docs_spec_follow_up_run_in_room_features_local_livekit_v1_13_11_two_chrome_tabs",
@@ -3868,7 +4413,7 @@
       "node_kind": "heading",
       "norm_label": "follow-up run: in-room features (local livekit v1.13.11, two chrome tabs)",
       "source_file": "docs/SPEC.md",
-      "source_location": "L214"
+      "source_location": "L252"
     },
     {
       "id": "docs_spec_natuvella_feature_specification",
@@ -4432,7 +4977,7 @@
       "label": "use-remote-audio.ts",
       "_origin": "ast",
       "community": 7,
-      "community_name": "useRemoteAudio",
+      "community_name": "speaker-audio.ts",
       "file_type": "code",
       "norm_label": "use-remote-audio.ts",
       "source_file": "components/room/use-remote-audio.ts",
@@ -4443,7 +4988,7 @@
       "label": "speaker-audio.ts",
       "_origin": "ast",
       "community": 7,
-      "community_name": "useRemoteAudio",
+      "community_name": "speaker-audio.ts",
       "file_type": "code",
       "norm_label": "speaker-audio.ts",
       "source_file": "lib/speaker-audio.ts",
@@ -4454,11 +4999,11 @@
       "label": "listeners",
       "_origin": "ast",
       "community": 7,
-      "community_name": "useRemoteAudio",
+      "community_name": "speaker-audio.ts",
       "file_type": "code",
       "norm_label": "listeners",
       "source_file": "lib/speaker-audio.ts",
-      "source_location": "L17"
+      "source_location": "L20"
     },
     {
       "id": "readme",
@@ -4482,7 +5027,7 @@
       "node_kind": "heading",
       "norm_label": "arm64 docker build",
       "source_file": "README.md",
-      "source_location": "L107"
+      "source_location": "L111"
     },
     {
       "id": "readme_development",
@@ -4494,7 +5039,7 @@
       "node_kind": "heading",
       "norm_label": "development",
       "source_file": "README.md",
-      "source_location": "L100"
+      "source_location": "L102"
     },
     {
       "id": "readme_environment",
@@ -4506,7 +5051,7 @@
       "node_kind": "heading",
       "norm_label": "environment",
       "source_file": "README.md",
-      "source_location": "L29"
+      "source_location": "L30"
     },
     {
       "id": "readme_license",
@@ -4518,7 +5063,7 @@
       "node_kind": "heading",
       "norm_label": "license",
       "source_file": "README.md",
-      "source_location": "L115"
+      "source_location": "L119"
     },
     {
       "id": "readme_natuvella",
@@ -4554,7 +5099,7 @@
       "node_kind": "heading",
       "norm_label": "required services",
       "source_file": "README.md",
-      "source_location": "L21"
+      "source_location": "L22"
     },
     {
       "id": "readme_server_setup_that_deploy_deploy_sh_does_not_do",
@@ -4566,40 +5111,95 @@
       "node_kind": "heading",
       "norm_label": "server setup that `deploy/deploy.sh` does not do",
       "source_file": "README.md",
-      "source_location": "L38"
+      "source_location": "L40"
     },
     {
-      "id": "lib_names",
-      "label": "names.ts",
+      "id": "components_room_chat_panel",
+      "label": "chat-panel.tsx",
       "_origin": "ast",
       "community": 9,
-      "community_name": "names.ts",
+      "community_name": "chat.ts",
       "file_type": "code",
-      "norm_label": "names.ts",
-      "source_file": "lib/names.ts",
+      "norm_label": "chat-panel.tsx",
+      "source_file": "components/room/chat-panel.tsx",
       "source_location": "L1"
     },
     {
-      "id": "lib_names_adjectives",
-      "label": "ADJECTIVES",
+      "id": "lib_chat",
+      "label": "chat.ts",
       "_origin": "ast",
       "community": 9,
-      "community_name": "names.ts",
+      "community_name": "chat.ts",
       "file_type": "code",
-      "norm_label": "adjectives",
-      "source_file": "lib/names.ts",
+      "norm_label": "chat.ts",
+      "source_file": "lib/chat.ts",
       "source_location": "L1"
     },
     {
-      "id": "lib_names_animals",
-      "label": "ANIMALS",
+      "id": "lib_chat_chat_burst",
+      "label": "CHAT_BURST",
       "_origin": "ast",
       "community": 9,
-      "community_name": "names.ts",
+      "community_name": "chat.ts",
       "file_type": "code",
-      "norm_label": "animals",
-      "source_file": "lib/names.ts",
-      "source_location": "L7"
+      "norm_label": "chat_burst",
+      "source_file": "lib/chat.ts",
+      "source_location": "L41"
+    },
+    {
+      "id": "lib_chat_chat_refill_ms",
+      "label": "CHAT_REFILL_MS",
+      "_origin": "ast",
+      "community": 9,
+      "community_name": "chat.ts",
+      "file_type": "code",
+      "norm_label": "chat_refill_ms",
+      "source_file": "lib/chat.ts",
+      "source_location": "L42"
+    },
+    {
+      "id": "lib_chat_chat_topic",
+      "label": "CHAT_TOPIC",
+      "_origin": "ast",
+      "community": 9,
+      "community_name": "chat.ts",
+      "file_type": "code",
+      "norm_label": "chat_topic",
+      "source_file": "lib/chat.ts",
+      "source_location": "L2"
+    },
+    {
+      "id": "lib_chat_max_chat_length",
+      "label": "MAX_CHAT_LENGTH",
+      "_origin": "ast",
+      "community": 9,
+      "community_name": "chat.ts",
+      "file_type": "code",
+      "norm_label": "max_chat_length",
+      "source_file": "lib/chat.ts",
+      "source_location": "L5"
+    },
+    {
+      "id": "lib_chat_max_chat_messages",
+      "label": "MAX_CHAT_MESSAGES",
+      "_origin": "ast",
+      "community": 9,
+      "community_name": "chat.ts",
+      "file_type": "code",
+      "norm_label": "max_chat_messages",
+      "source_file": "lib/chat.ts",
+      "source_location": "L10"
+    },
+    {
+      "id": "lib_chat_test",
+      "label": "chat.test.ts",
+      "_origin": "ast",
+      "community": 9,
+      "community_name": "chat.ts",
+      "file_type": "code",
+      "norm_label": "chat.test.ts",
+      "source_file": "lib/chat.test.ts",
+      "source_location": "L1"
     }
   ],
   "links": [
@@ -4612,7 +5212,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/api/livekit-token/route.ts",
-      "source_location": "L18",
+      "source_location": "L25",
       "weight": 1.0
     },
     {
@@ -4624,7 +5224,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/api/livekit-token/route.ts",
-      "source_location": "L21",
+      "source_location": "L28",
       "weight": 1.0
     },
     {
@@ -4636,7 +5236,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/api/livekit-token/route.ts",
-      "source_location": "L25",
+      "source_location": "L32",
       "weight": 1.0
     },
     {
@@ -4648,7 +5248,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/api/livekit-token/route.ts",
-      "source_location": "L27",
+      "source_location": "L34",
       "weight": 1.0
     },
     {
@@ -4660,7 +5260,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/api/livekit-token/route.ts",
-      "source_location": "L28",
+      "source_location": "L35",
       "weight": 1.0
     },
     {
@@ -4672,7 +5272,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/api/livekit-token/route.ts",
-      "source_location": "L35",
+      "source_location": "L42",
       "weight": 1.0
     },
     {
@@ -4684,7 +5284,43 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/api/livekit-token/route.ts",
-      "source_location": "L36",
+      "source_location": "L43",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_livekit_token_route_post",
+      "target": "lib_rooms_ishostkey",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "app/api/livekit-token/route.ts",
+      "source_location": "L50",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_livekit_token_route_post",
+      "target": "app_api_livekit_token_route_readroomstateorunlocked",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "app/api/livekit-token/route.ts",
+      "source_location": "L51",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_livekit_token_route_post",
+      "target": "lib_moderation_identityfromprevioustoken",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "app/api/livekit-token/route.ts",
+      "source_location": "L52",
       "weight": 1.0
     },
     {
@@ -4696,7 +5332,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/api/livekit-token/route.ts",
-      "source_location": "L41",
+      "source_location": "L64",
       "weight": 1.0
     },
     {
@@ -4708,7 +5344,151 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/api/livekit-token/route.ts",
+      "source_location": "L65",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_livekit_token_route_readroomstateorunlocked",
+      "target": "lib_moderation_createroomservice",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "app/api/livekit-token/route.ts",
+      "source_location": "L106",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_livekit_token_route_readroomstateorunlocked",
+      "target": "lib_moderation_readroomstate",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "app/api/livekit-token/route.ts",
+      "source_location": "L106",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_moderate_route_post",
+      "target": "app_api_moderate_route_reply",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "app/api/moderate/route.ts",
+      "source_location": "L30",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_moderate_route_post",
+      "target": "lib_rooms_isvalidroomid",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "app/api/moderate/route.ts",
+      "source_location": "L34",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_moderate_route_post",
+      "target": "lib_rooms_isvalidroomkey",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "app/api/moderate/route.ts",
+      "source_location": "L35",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_moderate_route_post",
+      "target": "lib_config_getappconfig",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "app/api/moderate/route.ts",
       "source_location": "L42",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_moderate_route_post",
+      "target": "lib_rooms_ishostkey",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "app/api/moderate/route.ts",
+      "source_location": "L43",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_moderate_route_post",
+      "target": "lib_rooms_deriveprivateroomname",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "app/api/moderate/route.ts",
+      "source_location": "L46",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_moderate_route_post",
+      "target": "lib_moderation_createroomservice",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "app/api/moderate/route.ts",
+      "source_location": "L57",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_moderate_route_post",
+      "target": "lib_moderation_readroomstate",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "app/api/moderate/route.ts",
+      "source_location": "L58",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_moderate_route_post",
+      "target": "lib_room_state_serializeroomstate",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "app/api/moderate/route.ts",
+      "source_location": "L66",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_rooms_route_post",
+      "target": "lib_config_getappconfig",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "app/api/rooms/route.ts",
+      "source_location": "L8",
       "weight": 1.0
     },
     {
@@ -4720,7 +5500,43 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/api/rooms/route.ts",
-      "source_location": "L6",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_routes_test_previoustoken",
+      "target": "lib_livekit_createlivekittoken",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "app/api/routes.test.ts",
+      "source_location": "L56",
+      "weight": 1.0
+    },
+    {
+      "source": "components_home_shell_homeshell_hostlink",
+      "target": "components_home_shell_homeshell_linkwithkey",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "components/home-shell.tsx",
+      "source_location": "L103",
+      "weight": 1.0
+    },
+    {
+      "source": "components_room_device_menu_devicemenu",
+      "target": "components_room_device_menu_usedevices",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "components/room/device-menu.tsx",
+      "source_location": "L27",
       "weight": 1.0
     },
     {
@@ -4768,7 +5584,19 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.audio.test.tsx",
-      "source_location": "L601",
+      "source_location": "L618",
+      "weight": 1.0
+    },
+    {
+      "source": "components_room_shell_audio_test_joinas",
+      "target": "components_room_shell_audio_test_stubserver",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "components/room-shell.audio.test.tsx",
+      "source_location": "L866",
       "weight": 1.0
     },
     {
@@ -4780,7 +5608,19 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.audio.test.tsx",
-      "source_location": "L690",
+      "source_location": "L707",
+      "weight": 1.0
+    },
+    {
+      "source": "components_room_shell_roomshell",
+      "target": "lib_chat_createchatratelimiter",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "components/room-shell.tsx",
+      "source_location": "L119",
       "weight": 1.0
     },
     {
@@ -4792,7 +5632,19 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L135",
+      "source_location": "L170",
+      "weight": 1.0
+    },
+    {
+      "source": "components_room_shell_roomshell",
+      "target": "lib_speaker_audio_canchoosespeaker",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "components/room-shell.tsx",
+      "source_location": "L184",
       "weight": 1.0
     },
     {
@@ -4804,7 +5656,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L152",
+      "source_location": "L188",
       "weight": 1.0
     },
     {
@@ -4816,7 +5668,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L684",
+      "source_location": "L829",
       "weight": 1.0
     },
     {
@@ -4828,7 +5680,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L767",
+      "source_location": "L918",
       "weight": 1.0
     },
     {
@@ -4840,7 +5692,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L85",
+      "source_location": "L99",
       "weight": 1.0
     },
     {
@@ -4852,7 +5704,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L544",
+      "source_location": "L618",
       "weight": 1.0
     },
     {
@@ -4864,7 +5716,19 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L557",
+      "source_location": "L631",
+      "weight": 1.0
+    },
+    {
+      "source": "components_room_shell_roomshell_applyroomstate",
+      "target": "lib_room_state_parseroomstate",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "components/room-shell.tsx",
+      "source_location": "L659",
       "weight": 1.0
     },
     {
@@ -4876,7 +5740,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L338",
+      "source_location": "L387",
       "weight": 1.0
     },
     {
@@ -4888,7 +5752,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L346",
+      "source_location": "L395",
       "weight": 1.0
     },
     {
@@ -4900,7 +5764,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L354",
+      "source_location": "L403",
       "weight": 1.0
     },
     {
@@ -4912,7 +5776,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L198",
+      "source_location": "L234",
       "weight": 1.0
     },
     {
@@ -4924,7 +5788,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L214",
+      "source_location": "L250",
       "weight": 1.0
     },
     {
@@ -4936,48 +5800,12 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L297",
+      "source_location": "L346",
       "weight": 1.0
     },
     {
       "source": "components_room_shell_roomshell_bindroomevents",
-      "target": "lib_tones_playjointone",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "components/room-shell.tsx",
-      "source_location": "L417",
-      "weight": 1.0
-    },
-    {
-      "source": "components_room_shell_roomshell_bindroomevents",
-      "target": "components_room_shell_roomshell_refreshparticipants",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "components/room-shell.tsx",
-      "source_location": "L419",
-      "weight": 1.0
-    },
-    {
-      "source": "components_room_shell_roomshell_bindroomevents",
-      "target": "lib_tones_playleavetone",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "components/room-shell.tsx",
-      "source_location": "L423",
-      "weight": 1.0
-    },
-    {
-      "source": "components_room_shell_roomshell_bindroomevents",
-      "target": "lib_chat_decodechatmessage",
+      "target": "components_room_shell_roomshell_applyroomstate",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -4989,19 +5817,31 @@
     },
     {
       "source": "components_room_shell_roomshell_bindroomevents",
-      "target": "lib_chat_appendchatmessage",
+      "target": "components_room_shell_roomshell_moderate",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L470",
+      "source_location": "L473",
       "weight": 1.0
     },
     {
       "source": "components_room_shell_roomshell_bindroomevents",
-      "target": "components_room_shell_roomshell_endoutage",
+      "target": "lib_tones_playjointone",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "components/room-shell.tsx",
+      "source_location": "L478",
+      "weight": 1.0
+    },
+    {
+      "source": "components_room_shell_roomshell_bindroomevents",
+      "target": "components_room_shell_roomshell_refreshparticipants",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -5013,6 +5853,54 @@
     },
     {
       "source": "components_room_shell_roomshell_bindroomevents",
+      "target": "lib_tones_playleavetone",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "components/room-shell.tsx",
+      "source_location": "L484",
+      "weight": 1.0
+    },
+    {
+      "source": "components_room_shell_roomshell_bindroomevents",
+      "target": "lib_chat_decodechatmessage",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "components/room-shell.tsx",
+      "source_location": "L526",
+      "weight": 1.0
+    },
+    {
+      "source": "components_room_shell_roomshell_bindroomevents",
+      "target": "lib_chat_appendchatmessage",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "components/room-shell.tsx",
+      "source_location": "L533",
+      "weight": 1.0
+    },
+    {
+      "source": "components_room_shell_roomshell_bindroomevents",
+      "target": "components_room_shell_roomshell_endoutage",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "components/room-shell.tsx",
+      "source_location": "L543",
+      "weight": 1.0
+    },
+    {
+      "source": "components_room_shell_roomshell_bindroomevents",
       "target": "lib_reconnect_islostconnection",
       "relation": "calls",
       "_origin": "ast",
@@ -5020,7 +5908,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L487",
+      "source_location": "L550",
       "weight": 1.0
     },
     {
@@ -5032,7 +5920,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L494",
+      "source_location": "L557",
       "weight": 1.0
     },
     {
@@ -5044,7 +5932,31 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L498",
+      "source_location": "L561",
+      "weight": 1.0
+    },
+    {
+      "source": "components_room_shell_roomshell_bindroomevents",
+      "target": "lib_session_clearsession",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "components/room-shell.tsx",
+      "source_location": "L564",
+      "weight": 1.0
+    },
+    {
+      "source": "components_room_shell_roomshell_choosespeaker",
+      "target": "lib_speaker_audio_setspeakerdevice",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "components/room-shell.tsx",
+      "source_location": "L711",
       "weight": 1.0
     },
     {
@@ -5056,7 +5968,19 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L273",
+      "source_location": "L321",
+      "weight": 1.0
+    },
+    {
+      "source": "components_room_shell_roomshell_connecttoroom",
+      "target": "components_room_shell_roomshell_applyroomstate",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "components/room-shell.tsx",
+      "source_location": "L332",
       "weight": 1.0
     },
     {
@@ -5068,7 +5992,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L286",
+      "source_location": "L335",
       "weight": 1.0
     },
     {
@@ -5080,7 +6004,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L290",
+      "source_location": "L339",
       "weight": 1.0
     },
     {
@@ -5092,7 +6016,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L389",
+      "source_location": "L441",
       "weight": 1.0
     },
     {
@@ -5104,7 +6028,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L399",
+      "source_location": "L451",
       "weight": 1.0
     },
     {
@@ -5116,7 +6040,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L310",
+      "source_location": "L359",
       "weight": 1.0
     },
     {
@@ -5128,7 +6052,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L312",
+      "source_location": "L361",
       "weight": 1.0
     },
     {
@@ -5140,7 +6064,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L362",
+      "source_location": "L411",
       "weight": 1.0
     },
     {
@@ -5152,7 +6076,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L364",
+      "source_location": "L413",
       "weight": 1.0
     },
     {
@@ -5164,7 +6088,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L191",
+      "source_location": "L227",
       "weight": 1.0
     },
     {
@@ -5176,7 +6100,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L626",
+      "source_location": "L763",
       "weight": 1.0
     },
     {
@@ -5188,7 +6112,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L628",
+      "source_location": "L765",
       "weight": 1.0
     },
     {
@@ -5200,7 +6124,19 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L632",
+      "source_location": "L769",
+      "weight": 1.0
+    },
+    {
+      "source": "components_room_shell_roomshell_resetroomview",
+      "target": "components_room_shell_roomshell_applyroomstate",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "components/room-shell.tsx",
+      "source_location": "L430",
       "weight": 1.0
     },
     {
@@ -5212,7 +6148,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L321",
+      "source_location": "L370",
       "weight": 1.0
     },
     {
@@ -5224,7 +6160,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L324",
+      "source_location": "L373",
       "weight": 1.0
     },
     {
@@ -5236,7 +6172,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L644",
+      "source_location": "L786",
       "weight": 1.0
     },
     {
@@ -5248,7 +6184,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L653",
+      "source_location": "L796",
       "weight": 1.0
     },
     {
@@ -5260,7 +6196,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L221",
+      "source_location": "L257",
       "weight": 1.0
     },
     {
@@ -5272,7 +6208,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L228",
+      "source_location": "L264",
       "weight": 1.0
     },
     {
@@ -5284,7 +6220,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L231",
+      "source_location": "L271",
       "weight": 1.0
     },
     {
@@ -5296,7 +6232,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L235",
+      "source_location": "L275",
       "weight": 1.0
     },
     {
@@ -5308,7 +6244,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L527",
+      "source_location": "L601",
       "weight": 1.0
     },
     {
@@ -5320,7 +6256,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L577",
+      "source_location": "L651",
       "weight": 1.0
     },
     {
@@ -5332,7 +6268,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L614",
+      "source_location": "L751",
       "weight": 1.0
     },
     {
@@ -5464,7 +6400,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "lib/config.ts",
-      "source_location": "L10",
+      "source_location": "L13",
       "weight": 1.0
     },
     {
@@ -5476,7 +6412,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "lib/config.ts",
-      "source_location": "L20",
+      "source_location": "L25",
       "weight": 1.0
     },
     {
@@ -5488,7 +6424,31 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "lib/livekit.ts",
-      "source_location": "L35",
+      "source_location": "L41",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_moderation_readroomstate",
+      "target": "lib_room_state_parseroomstate",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "lib/moderation.ts",
+      "source_location": "L22",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_moderation_test_token",
+      "target": "lib_livekit_createlivekittoken",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "lib/moderation.test.ts",
+      "source_location": "L43",
       "weight": 1.0
     },
     {
@@ -5560,7 +6520,31 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "lib/rooms.ts",
-      "source_location": "L14",
+      "source_location": "L16",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_rooms_createroom",
+      "target": "lib_rooms_derivehostkey",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "lib/rooms.ts",
+      "source_location": "L18",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_rooms_ishostkey",
+      "target": "lib_rooms_derivehostkey",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "lib/rooms.ts",
+      "source_location": "L45",
       "weight": 1.0
     },
     {
@@ -5572,7 +6556,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "lib/session.ts",
-      "source_location": "L45",
+      "source_location": "L56",
       "weight": 1.0
     },
     {
@@ -5584,7 +6568,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "lib/session.ts",
-      "source_location": "L23",
+      "source_location": "L28",
       "weight": 1.0
     },
     {
@@ -5596,7 +6580,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "lib/session.ts",
-      "source_location": "L15",
+      "source_location": "L20",
       "weight": 1.0
     },
     {
@@ -5608,7 +6592,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "lib/speaker-audio.ts",
-      "source_location": "L67",
+      "source_location": "L102",
       "weight": 1.0
     },
     {
@@ -5620,7 +6604,19 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "lib/speaker-audio.ts",
-      "source_location": "L87",
+      "source_location": "L122",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_speaker_audio_getcontext",
+      "target": "lib_speaker_audio_applyspeaker",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "lib/speaker-audio.ts",
+      "source_location": "L35",
       "weight": 1.0
     },
     {
@@ -5632,7 +6628,19 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "lib/speaker-audio.ts",
-      "source_location": "L38",
+      "source_location": "L73",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_speaker_audio_setspeakerdevice",
+      "target": "lib_speaker_audio_applyspeaker",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "lib/speaker-audio.ts",
+      "source_location": "L66",
       "weight": 1.0
     },
     {
@@ -5685,14 +6693,14 @@
     },
     {
       "source": "components_home_shell_homeshell",
-      "target": "components_home_shell_homeshell_linkwithkey",
+      "target": "components_home_shell_homeshell_hostlink",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/home-shell.tsx",
-      "source_location": "L92",
+      "source_location": "L102",
       "weight": 1.0
     },
     {
@@ -5704,7 +6712,19 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/home-shell.tsx",
-      "source_location": "L96",
+      "source_location": "L106",
+      "weight": 1.0
+    },
+    {
+      "source": "components_home_shell_homeshell",
+      "target": "components_home_shell_homeshell_linkwithkey",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "components/home-shell.tsx",
+      "source_location": "L98",
       "weight": 1.0
     },
     {
@@ -5716,7 +6736,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L178",
+      "source_location": "L214",
       "weight": 1.0
     },
     {
@@ -5728,7 +6748,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L194",
+      "source_location": "L230",
       "weight": 1.0
     },
     {
@@ -5740,7 +6760,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L217",
+      "source_location": "L253",
       "weight": 1.0
     },
     {
@@ -5752,7 +6772,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L385",
+      "source_location": "L437",
       "weight": 1.0
     },
     {
@@ -5764,7 +6784,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L521",
+      "source_location": "L595",
       "weight": 1.0
     },
     {
@@ -5776,7 +6796,43 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L567",
+      "source_location": "L641",
+      "weight": 1.0
+    },
+    {
+      "source": "components_room_shell_roomshell",
+      "target": "components_room_shell_roomshell_moderate",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "components/room-shell.tsx",
+      "source_location": "L667",
+      "weight": 1.0
+    },
+    {
+      "source": "components_room_shell_roomshell",
+      "target": "components_room_shell_roomshell_choosemic",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "components/room-shell.tsx",
+      "source_location": "L689",
+      "weight": 1.0
+    },
+    {
+      "source": "components_room_shell_roomshell",
+      "target": "components_room_shell_roomshell_choosespeaker",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "components/room-shell.tsx",
+      "source_location": "L708",
       "weight": 1.0
     },
     {
@@ -5788,7 +6844,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L584",
+      "source_location": "L721",
       "weight": 1.0
     },
     {
@@ -5800,7 +6856,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L624",
+      "source_location": "L761",
       "weight": 1.0
     },
     {
@@ -5813,6 +6869,18 @@
       "context": "call",
       "source_file": "lib/rnnoise.ts",
       "source_location": "L49",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_moderation",
+      "target": "lib_room_state",
+      "relation": "re_exports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "export",
+      "source_file": "lib/moderation.ts",
+      "source_location": "L6",
       "weight": 1.0
     },
     {
@@ -5925,6 +6993,66 @@
     },
     {
       "source": "app_api_livekit_token_route",
+      "target": "lib_rooms_deriveprivateroomname",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "app/api/livekit-token/route.ts",
+      "source_location": "L11",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_livekit_token_route",
+      "target": "lib_rooms_ishostkey",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "app/api/livekit-token/route.ts",
+      "source_location": "L11",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_livekit_token_route",
+      "target": "lib_rooms_isvalidroomid",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "app/api/livekit-token/route.ts",
+      "source_location": "L11",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_livekit_token_route",
+      "target": "lib_rooms_isvalidroomkey",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "app/api/livekit-token/route.ts",
+      "source_location": "L11",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_livekit_token_route",
+      "target": "lib_rooms_normalizedisplayname",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "app/api/livekit-token/route.ts",
+      "source_location": "L11",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_livekit_token_route",
       "target": "lib_config_getappconfig",
       "relation": "imports",
       "_origin": "ast",
@@ -5961,50 +7089,158 @@
     },
     {
       "source": "app_api_livekit_token_route",
+      "target": "lib_moderation_createroomservice",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "app/api/livekit-token/route.ts",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_livekit_token_route",
+      "target": "lib_moderation_identityfromprevioustoken",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "app/api/livekit-token/route.ts",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_livekit_token_route",
+      "target": "lib_moderation_readroomstate",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "app/api/livekit-token/route.ts",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_livekit_token_route",
+      "target": "lib_room_state_roomstate",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "app/api/livekit-token/route.ts",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_moderate_route",
       "target": "lib_rooms_deriveprivateroomname",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "import",
-      "source_file": "app/api/livekit-token/route.ts",
-      "source_location": "L5",
+      "source_file": "app/api/moderate/route.ts",
+      "source_location": "L10",
       "weight": 1.0
     },
     {
-      "source": "app_api_livekit_token_route",
+      "source": "app_api_moderate_route",
+      "target": "lib_rooms_ishostkey",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "app/api/moderate/route.ts",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_moderate_route",
       "target": "lib_rooms_isvalidroomid",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "import",
-      "source_file": "app/api/livekit-token/route.ts",
-      "source_location": "L5",
+      "source_file": "app/api/moderate/route.ts",
+      "source_location": "L10",
       "weight": 1.0
     },
     {
-      "source": "app_api_livekit_token_route",
+      "source": "app_api_moderate_route",
       "target": "lib_rooms_isvalidroomkey",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "import",
-      "source_file": "app/api/livekit-token/route.ts",
-      "source_location": "L5",
+      "source_file": "app/api/moderate/route.ts",
+      "source_location": "L10",
       "weight": 1.0
     },
     {
-      "source": "app_api_livekit_token_route",
-      "target": "lib_rooms_normalizedisplayname",
+      "source": "app_api_moderate_route",
+      "target": "lib_config_getappconfig",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "import",
-      "source_file": "app/api/livekit-token/route.ts",
+      "source_file": "app/api/moderate/route.ts",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_moderate_route",
+      "target": "lib_moderation_createroomservice",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "app/api/moderate/route.ts",
       "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_moderate_route",
+      "target": "lib_moderation_readroomstate",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "app/api/moderate/route.ts",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_moderate_route",
+      "target": "lib_room_state_serializeroomstate",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "app/api/moderate/route.ts",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_rooms_route",
+      "target": "lib_config_getappconfig",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "app/api/rooms/route.ts",
+      "source_location": "L3",
       "weight": 1.0
     },
     {
@@ -6016,7 +7252,55 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "app/api/rooms/route.ts",
-      "source_location": "L3",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_routes_test",
+      "target": "lib_livekit_createlivekittoken",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "app/api/routes.test.ts",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_routes_test",
+      "target": "lib_room_state_serializeroomstate",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "app/api/routes.test.ts",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_routes_test",
+      "target": "lib_rooms_derivehostkey",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "app/api/routes.test.ts",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_routes_test",
+      "target": "lib_rooms_deriveprivateroomname",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "app/api/routes.test.ts",
+      "source_location": "L6",
       "weight": 1.0
     },
     {
@@ -6041,6 +7325,18 @@
       "context": "import",
       "source_file": "app/room/[roomId]/page.tsx",
       "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "components_room_call_controls",
+      "target": "components_room_device_menu_devicemenu",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "components/room/call-controls.tsx",
+      "source_location": "L19",
       "weight": 1.0
     },
     {
@@ -6141,6 +7437,18 @@
     },
     {
       "source": "components_room_shell",
+      "target": "lib_chat_createchatratelimiter",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "components/room-shell.tsx",
+      "source_location": "L18",
+      "weight": 1.0
+    },
+    {
+      "source": "components_room_shell",
       "target": "lib_chat_decodechatmessage",
       "relation": "imports",
       "_origin": "ast",
@@ -6172,7 +7480,43 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L24",
+      "source_location": "L25",
+      "weight": 1.0
+    },
+    {
+      "source": "components_room_shell",
+      "target": "lib_room_state_host_attribute",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "components/room-shell.tsx",
+      "source_location": "L26",
+      "weight": 1.0
+    },
+    {
+      "source": "components_room_shell",
+      "target": "lib_room_state_parseroomstate",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "components/room-shell.tsx",
+      "source_location": "L26",
+      "weight": 1.0
+    },
+    {
+      "source": "components_room_shell",
+      "target": "lib_room_state_roomstate",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "components/room-shell.tsx",
+      "source_location": "L26",
       "weight": 1.0
     },
     {
@@ -6184,7 +7528,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L25",
+      "source_location": "L27",
       "weight": 1.0
     },
     {
@@ -6196,7 +7540,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L25",
+      "source_location": "L27",
       "weight": 1.0
     },
     {
@@ -6208,7 +7552,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L25",
+      "source_location": "L27",
       "weight": 1.0
     },
     {
@@ -6220,7 +7564,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L25",
+      "source_location": "L27",
       "weight": 1.0
     },
     {
@@ -6232,7 +7576,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L25",
+      "source_location": "L27",
       "weight": 1.0
     },
     {
@@ -6244,7 +7588,19 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L32",
+      "source_location": "L34",
+      "weight": 1.0
+    },
+    {
+      "source": "components_room_shell",
+      "target": "lib_speaker_audio_canchoosespeaker",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "components/room-shell.tsx",
+      "source_location": "L35",
       "weight": 1.0
     },
     {
@@ -6256,7 +7612,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L33",
+      "source_location": "L35",
       "weight": 1.0
     },
     {
@@ -6268,7 +7624,19 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L33",
+      "source_location": "L35",
+      "weight": 1.0
+    },
+    {
+      "source": "components_room_shell",
+      "target": "lib_speaker_audio_setspeakerdevice",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "components/room-shell.tsx",
+      "source_location": "L35",
       "weight": 1.0
     },
     {
@@ -6280,7 +7648,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L34",
+      "source_location": "L41",
       "weight": 1.0
     },
     {
@@ -6292,7 +7660,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L34",
+      "source_location": "L41",
       "weight": 1.0
     },
     {
@@ -6304,7 +7672,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L34",
+      "source_location": "L41",
       "weight": 1.0
     },
     {
@@ -6316,7 +7684,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L34",
+      "source_location": "L41",
       "weight": 1.0
     },
     {
@@ -6328,7 +7696,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L40",
+      "source_location": "L47",
       "weight": 1.0
     },
     {
@@ -6340,7 +7708,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L40",
+      "source_location": "L47",
       "weight": 1.0
     },
     {
@@ -6352,7 +7720,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L41",
+      "source_location": "L48",
       "weight": 1.0
     },
     {
@@ -6364,7 +7732,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L42",
+      "source_location": "L49",
       "weight": 1.0
     },
     {
@@ -6376,7 +7744,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L42",
+      "source_location": "L49",
       "weight": 1.0
     },
     {
@@ -6388,7 +7756,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L43",
+      "source_location": "L50",
       "weight": 1.0
     },
     {
@@ -6400,7 +7768,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L43",
+      "source_location": "L50",
       "weight": 1.0
     },
     {
@@ -6412,7 +7780,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L44",
+      "source_location": "L51",
       "weight": 1.0
     },
     {
@@ -6424,7 +7792,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L44",
+      "source_location": "L51",
       "weight": 1.0
     },
     {
@@ -6436,7 +7804,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L45",
+      "source_location": "L52",
       "weight": 1.0
     },
     {
@@ -6448,7 +7816,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L46",
+      "source_location": "L53",
       "weight": 1.0
     },
     {
@@ -6460,7 +7828,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L47",
+      "source_location": "L54",
       "weight": 1.0
     },
     {
@@ -6472,7 +7840,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L48",
+      "source_location": "L55",
       "weight": 1.0
     },
     {
@@ -6484,7 +7852,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L49",
+      "source_location": "L56",
       "weight": 1.0
     },
     {
@@ -6496,7 +7864,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.audio.test.tsx",
-      "source_location": "L130",
+      "source_location": "L142",
       "weight": 1.0
     },
     {
@@ -6573,6 +7941,18 @@
     },
     {
       "source": "lib_chat_test",
+      "target": "lib_chat_createchatratelimiter",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "lib/chat.test.ts",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_chat_test",
       "target": "lib_chat_decodechatmessage",
       "relation": "imports",
       "_origin": "ast",
@@ -6620,6 +8000,18 @@
       "weight": 1.0
     },
     {
+      "source": "lib_livekit",
+      "target": "lib_room_state_host_attribute",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "lib/livekit.ts",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
       "source": "lib_livekit_test",
       "target": "lib_livekit_createlivekittoken",
       "relation": "imports",
@@ -6629,6 +8021,90 @@
       "context": "import",
       "source_file": "lib/livekit.test.ts",
       "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_moderation",
+      "target": "lib_config_appconfig",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "lib/moderation.ts",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_moderation_test",
+      "target": "lib_config_appconfig",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "lib/moderation.test.ts",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_moderation_test",
+      "target": "lib_livekit_createlivekittoken",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "lib/moderation.test.ts",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_moderation_test",
+      "target": "lib_moderation_identityfromprevioustoken",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "lib/moderation.test.ts",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_moderation_test",
+      "target": "lib_room_state_max_removed",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "lib/moderation.test.ts",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_moderation_test",
+      "target": "lib_room_state_parseroomstate",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "lib/moderation.test.ts",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_moderation_test",
+      "target": "lib_room_state_serializeroomstate",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "lib/moderation.test.ts",
+      "source_location": "L5",
       "weight": 1.0
     },
     {
@@ -6705,7 +8181,31 @@
     },
     {
       "source": "lib_rooms_test",
+      "target": "lib_rooms_derivehostkey",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "lib/rooms.test.ts",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_rooms_test",
       "target": "lib_rooms_deriveprivateroomname",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "lib/rooms.test.ts",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_rooms_test",
+      "target": "lib_rooms_ishostkey",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -6825,7 +8325,7 @@
     },
     {
       "source": "package_dependencies_livekit_server_sdk",
-      "target": "livekit_server_sdk",
+      "target": "package_json_livekit_server_sdk",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -7029,6 +8529,18 @@
     },
     {
       "source": "app_api_livekit_token_route",
+      "target": "lib_rooms",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "app/api/livekit-token/route.ts",
+      "source_location": "L11",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_livekit_token_route",
       "target": "lib_config",
       "relation": "imports_from",
       "_origin": "ast",
@@ -7053,7 +8565,7 @@
     },
     {
       "source": "app_api_livekit_token_route",
-      "target": "lib_rooms",
+      "target": "lib_moderation",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -7061,6 +8573,54 @@
       "context": "import",
       "source_file": "app/api/livekit-token/route.ts",
       "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_moderate_route",
+      "target": "lib_rooms",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "app/api/moderate/route.ts",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_moderate_route",
+      "target": "lib_config",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "app/api/moderate/route.ts",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_moderate_route",
+      "target": "lib_moderation",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "app/api/moderate/route.ts",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_rooms_route",
+      "target": "lib_config",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "app/api/rooms/route.ts",
+      "source_location": "L3",
       "weight": 1.0
     },
     {
@@ -7072,7 +8632,43 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "app/api/rooms/route.ts",
-      "source_location": "L3",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_routes_test",
+      "target": "lib_livekit",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "app/api/routes.test.ts",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_routes_test",
+      "target": "lib_moderation",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "app/api/routes.test.ts",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_routes_test",
+      "target": "lib_rooms",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "app/api/routes.test.ts",
+      "source_location": "L6",
       "weight": 1.0
     },
     {
@@ -7097,6 +8693,18 @@
       "context": "import",
       "source_file": "app/room/[roomId]/page.tsx",
       "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "components_room_call_controls",
+      "target": "components_room_device_menu",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "components/room/call-controls.tsx",
+      "source_location": "L19",
       "weight": 1.0
     },
     {
@@ -7144,7 +8752,19 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L24",
+      "source_location": "L25",
+      "weight": 1.0
+    },
+    {
+      "source": "components_room_shell",
+      "target": "lib_room_state",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "components/room-shell.tsx",
+      "source_location": "L26",
       "weight": 1.0
     },
     {
@@ -7156,7 +8776,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L25",
+      "source_location": "L27",
       "weight": 1.0
     },
     {
@@ -7168,7 +8788,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L32",
+      "source_location": "L34",
       "weight": 1.0
     },
     {
@@ -7180,7 +8800,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L33",
+      "source_location": "L35",
       "weight": 1.0
     },
     {
@@ -7192,7 +8812,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L34",
+      "source_location": "L41",
       "weight": 1.0
     },
     {
@@ -7204,7 +8824,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L40",
+      "source_location": "L47",
       "weight": 1.0
     },
     {
@@ -7216,7 +8836,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L41",
+      "source_location": "L48",
       "weight": 1.0
     },
     {
@@ -7228,7 +8848,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L42",
+      "source_location": "L49",
       "weight": 1.0
     },
     {
@@ -7240,7 +8860,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L43",
+      "source_location": "L50",
       "weight": 1.0
     },
     {
@@ -7252,7 +8872,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L44",
+      "source_location": "L51",
       "weight": 1.0
     },
     {
@@ -7264,7 +8884,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L45",
+      "source_location": "L52",
       "weight": 1.0
     },
     {
@@ -7276,7 +8896,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L46",
+      "source_location": "L53",
       "weight": 1.0
     },
     {
@@ -7288,7 +8908,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L47",
+      "source_location": "L54",
       "weight": 1.0
     },
     {
@@ -7300,7 +8920,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L48",
+      "source_location": "L55",
       "weight": 1.0
     },
     {
@@ -7312,7 +8932,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L49",
+      "source_location": "L56",
       "weight": 1.0
     },
     {
@@ -7324,7 +8944,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "components/room-shell.audio.test.tsx",
-      "source_location": "L130",
+      "source_location": "L142",
       "weight": 1.0
     },
     {
@@ -7376,6 +8996,18 @@
       "weight": 1.0
     },
     {
+      "source": "lib_livekit",
+      "target": "lib_room_state",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "lib/livekit.ts",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
       "source": "lib_livekit_test",
       "target": "lib_livekit",
       "relation": "imports_from",
@@ -7385,6 +9017,54 @@
       "context": "import",
       "source_file": "lib/livekit.test.ts",
       "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_moderation",
+      "target": "lib_config",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "lib/moderation.ts",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_moderation_test",
+      "target": "lib_config",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "lib/moderation.test.ts",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_moderation_test",
+      "target": "lib_livekit",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "lib/moderation.test.ts",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_moderation_test",
+      "target": "lib_moderation",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "lib/moderation.test.ts",
+      "source_location": "L5",
       "weight": 1.0
     },
     {
@@ -7424,6 +9104,54 @@
       "weight": 1.0
     },
     {
+      "source": "lib_moderation",
+      "target": "lib_room_state_max_removed",
+      "relation": "re_exports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "re-export",
+      "source_file": "lib/moderation.ts",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_moderation",
+      "target": "lib_room_state_parseroomstate",
+      "relation": "re_exports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "re-export",
+      "source_file": "lib/moderation.ts",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_moderation",
+      "target": "lib_room_state_roomstate",
+      "relation": "re_exports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "re-export",
+      "source_file": "lib/moderation.ts",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_moderation",
+      "target": "lib_room_state_serializeroomstate",
+      "relation": "re_exports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "re-export",
+      "source_file": "lib/moderation.ts",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
       "source": "agents",
       "target": "agents_graphify",
       "relation": "contains",
@@ -7458,13 +9186,13 @@
     },
     {
       "source": "app_api_livekit_token_route",
-      "target": "app_api_livekit_token_route_post",
+      "target": "app_api_livekit_token_route_readroomstateorunlocked",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/api/livekit-token/route.ts",
-      "source_location": "L12",
+      "source_location": "L100",
       "weight": 1.0
     },
     {
@@ -7475,7 +9203,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/api/livekit-token/route.ts",
-      "source_location": "L72",
+      "source_location": "L117",
       "weight": 1.0
     },
     {
@@ -7486,7 +9214,62 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/api/livekit-token/route.ts",
-      "source_location": "L79",
+      "source_location": "L124",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_livekit_token_route",
+      "target": "app_api_livekit_token_route_post",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "app/api/livekit-token/route.ts",
+      "source_location": "L19",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_moderate_route",
+      "target": "app_api_moderate_route_actions",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "app/api/moderate/route.ts",
+      "source_location": "L22",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_moderate_route",
+      "target": "app_api_moderate_route_action",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "app/api/moderate/route.ts",
+      "source_location": "L23",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_moderate_route",
+      "target": "app_api_moderate_route_post",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "app/api/moderate/route.ts",
+      "source_location": "L25",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_moderate_route",
+      "target": "app_api_moderate_route_reply",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "app/api/moderate/route.ts",
+      "source_location": "L96",
       "weight": 1.0
     },
     {
@@ -7497,7 +9280,73 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/api/rooms/route.ts",
-      "source_location": "L5",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_routes_test",
+      "target": "app_api_routes_test_room_name",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "app/api/routes.test.ts",
+      "source_location": "L39",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_routes_test",
+      "target": "app_api_routes_test_host_key",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "app/api/routes.test.ts",
+      "source_location": "L40",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_routes_test",
+      "target": "app_api_routes_test_post",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "app/api/routes.test.ts",
+      "source_location": "L42",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_routes_test",
+      "target": "app_api_routes_test_claimsof",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "app/api/routes.test.ts",
+      "source_location": "L50",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_routes_test",
+      "target": "app_api_routes_test_previoustoken",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "app/api/routes.test.ts",
+      "source_location": "L55",
+      "weight": 1.0
+    },
+    {
+      "source": "app_api_routes_test",
+      "target": "app_api_routes_test_livekit",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "app/api/routes.test.ts",
+      "source_location": "L9",
       "weight": 1.0
     },
     {
@@ -8179,7 +10028,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/home-shell.tsx",
-      "source_location": "L15",
+      "source_location": "L16",
       "weight": 1.0
     },
     {
@@ -8190,7 +10039,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/home-shell.tsx",
-      "source_location": "L24",
+      "source_location": "L28",
       "weight": 1.0
     },
     {
@@ -8201,7 +10050,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/home-shell.tsx",
-      "source_location": "L35",
+      "source_location": "L39",
       "weight": 1.0
     },
     {
@@ -8212,7 +10061,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/home-shell.tsx",
-      "source_location": "L44",
+      "source_location": "L48",
       "weight": 1.0
     },
     {
@@ -8223,7 +10072,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/home-shell.tsx",
-      "source_location": "L68",
+      "source_location": "L72",
       "weight": 1.0
     },
     {
@@ -8234,7 +10083,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/room/call-controls.tsx",
-      "source_location": "L15",
+      "source_location": "L21",
       "weight": 1.0
     },
     {
@@ -8245,7 +10094,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/room/call-controls.tsx",
-      "source_location": "L38",
+      "source_location": "L54",
       "weight": 1.0
     },
     {
@@ -8282,6 +10131,39 @@
       "weight": 1.0
     },
     {
+      "source": "components_room_device_menu",
+      "target": "components_room_device_menu_devicemenu",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "components/room/device-menu.tsx",
+      "source_location": "L11",
+      "weight": 1.0
+    },
+    {
+      "source": "components_room_device_menu",
+      "target": "components_room_device_menu_deviceselect",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "components/room/device-menu.tsx",
+      "source_location": "L52",
+      "weight": 1.0
+    },
+    {
+      "source": "components_room_device_menu",
+      "target": "components_room_device_menu_usedevices",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "components/room/device-menu.tsx",
+      "source_location": "L94",
+      "weight": 1.0
+    },
+    {
       "source": "components_room_join_card",
       "target": "components_room_join_card_joincard",
       "relation": "contains",
@@ -8311,7 +10193,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/room/participants-panel.tsx",
-      "source_location": "L11",
+      "source_location": "L15",
       "weight": 1.0
     },
     {
@@ -8322,7 +10204,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/room/participants-panel.tsx",
-      "source_location": "L3",
+      "source_location": "L4",
       "weight": 1.0
     },
     {
@@ -8410,7 +10292,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/room-shell.tsx",
-      "source_location": "L51",
+      "source_location": "L58",
       "weight": 1.0
     },
     {
@@ -8421,7 +10303,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/room-shell.tsx",
-      "source_location": "L53",
+      "source_location": "L60",
       "weight": 1.0
     },
     {
@@ -8432,7 +10314,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/room-shell.tsx",
-      "source_location": "L64",
+      "source_location": "L75",
       "weight": 1.0
     },
     {
@@ -8443,7 +10325,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/room-shell.tsx",
-      "source_location": "L74",
+      "source_location": "L88",
       "weight": 1.0
     },
     {
@@ -8454,7 +10336,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/room-shell.tsx",
-      "source_location": "L78",
+      "source_location": "L92",
       "weight": 1.0
     },
     {
@@ -8487,7 +10369,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/room-shell.audio.test.tsx",
-      "source_location": "L150",
+      "source_location": "L164",
       "weight": 1.0
     },
     {
@@ -8520,7 +10402,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/room-shell.audio.test.tsx",
-      "source_location": "L206",
+      "source_location": "L220",
       "weight": 1.0
     },
     {
@@ -8542,7 +10424,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/room-shell.audio.test.tsx",
-      "source_location": "L48",
+      "source_location": "L51",
       "weight": 1.0
     },
     {
@@ -8553,7 +10435,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/room-shell.audio.test.tsx",
-      "source_location": "L534",
+      "source_location": "L551",
       "weight": 1.0
     },
     {
@@ -8564,7 +10446,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/room-shell.audio.test.tsx",
-      "source_location": "L600",
+      "source_location": "L617",
       "weight": 1.0
     },
     {
@@ -8575,7 +10457,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/room-shell.audio.test.tsx",
-      "source_location": "L688",
+      "source_location": "L705",
       "weight": 1.0
     },
     {
@@ -8590,6 +10472,39 @@
       "weight": 1.0
     },
     {
+      "source": "components_room_shell_audio_test",
+      "target": "components_room_shell_audio_test_stubserver",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "components/room-shell.audio.test.tsx",
+      "source_location": "L855",
+      "weight": 1.0
+    },
+    {
+      "source": "components_room_shell_audio_test",
+      "target": "components_room_shell_audio_test_joinas",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "components/room-shell.audio.test.tsx",
+      "source_location": "L865",
+      "weight": 1.0
+    },
+    {
+      "source": "components_room_shell_audio_test",
+      "target": "components_room_shell_audio_test_bodyof",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "components/room-shell.audio.test.tsx",
+      "source_location": "L881",
+      "weight": 1.0
+    },
+    {
       "source": "components_room_shell_roomshell",
       "target": "components_room_shell_roomshell_joinroom",
       "relation": "contains",
@@ -8597,7 +10512,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/room-shell.tsx",
-      "source_location": "L189",
+      "source_location": "L225",
       "weight": 1.0
     },
     {
@@ -8608,7 +10523,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/room-shell.tsx",
-      "source_location": "L241",
+      "source_location": "L281",
       "weight": 1.0
     },
     {
@@ -8619,7 +10534,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/room-shell.tsx",
-      "source_location": "L293",
+      "source_location": "L342",
       "weight": 1.0
     },
     {
@@ -8630,7 +10545,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/room-shell.tsx",
-      "source_location": "L302",
+      "source_location": "L351",
       "weight": 1.0
     },
     {
@@ -8641,7 +10556,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/room-shell.tsx",
-      "source_location": "L309",
+      "source_location": "L358",
       "weight": 1.0
     },
     {
@@ -8652,7 +10567,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/room-shell.tsx",
-      "source_location": "L317",
+      "source_location": "L366",
       "weight": 1.0
     },
     {
@@ -8663,7 +10578,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/room-shell.tsx",
-      "source_location": "L330",
+      "source_location": "L379",
       "weight": 1.0
     },
     {
@@ -8674,7 +10589,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/room-shell.tsx",
-      "source_location": "L361",
+      "source_location": "L410",
       "weight": 1.0
     },
     {
@@ -8685,7 +10600,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/room-shell.tsx",
-      "source_location": "L373",
+      "source_location": "L422",
       "weight": 1.0
     },
     {
@@ -8696,7 +10611,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/room-shell.tsx",
-      "source_location": "L411",
+      "source_location": "L463",
       "weight": 1.0
     },
     {
@@ -8707,7 +10622,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/room-shell.tsx",
-      "source_location": "L503",
+      "source_location": "L575",
       "weight": 1.0
     },
     {
@@ -8718,7 +10633,18 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/room-shell.tsx",
-      "source_location": "L540",
+      "source_location": "L614",
+      "weight": 1.0
+    },
+    {
+      "source": "components_room_shell_roomshell",
+      "target": "components_room_shell_roomshell_applyroomstate",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "components/room-shell.tsx",
+      "source_location": "L658",
       "weight": 1.0
     },
     {
@@ -8729,7 +10655,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/room-shell.tsx",
-      "source_location": "L638",
+      "source_location": "L775",
       "weight": 1.0
     },
     {
@@ -8795,7 +10721,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/ui.test.tsx",
-      "source_location": "L74",
+      "source_location": "L107",
       "weight": 1.0
     },
     {
@@ -8821,14 +10747,14 @@
       "weight": 1.0
     },
     {
-      "source": "docs_spec_12_earlier_test_report_2026_11_26",
+      "source": "docs_spec_13_earlier_test_report_2026_11_26",
       "target": "docs_spec_follow_up_run_in_room_features_local_livekit_v1_13_11_two_chrome_tabs",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/SPEC.md",
-      "source_location": "L214",
+      "source_location": "L252",
       "weight": 1.0
     },
     {
@@ -8839,7 +10765,18 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/SPEC.md",
-      "source_location": "L114",
+      "source_location": "L118",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_spec_8_room_page_room_roomid",
+      "target": "docs_spec_8_4_host_controls_moderation",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/SPEC.md",
+      "source_location": "L129",
       "weight": 1.0
     },
     {
@@ -8850,7 +10787,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/SPEC.md",
-      "source_location": "L86",
+      "source_location": "L89",
       "weight": 1.0
     },
     {
@@ -8861,7 +10798,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/SPEC.md",
-      "source_location": "L96",
+      "source_location": "L99",
       "weight": 1.0
     },
     {
@@ -8872,7 +10809,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/SPEC.md",
-      "source_location": "L124",
+      "source_location": "L140",
       "weight": 1.0
     },
     {
@@ -8883,18 +10820,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/SPEC.md",
-      "source_location": "L134",
-      "weight": 1.0
-    },
-    {
-      "source": "docs_spec_natuvella_feature_specification",
-      "target": "docs_spec_11_test_report_2026_12_15",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "docs/SPEC.md",
-      "source_location": "L153",
+      "source_location": "L150",
       "weight": 1.0
     },
     {
@@ -8910,13 +10836,35 @@
     },
     {
       "source": "docs_spec_natuvella_feature_specification",
-      "target": "docs_spec_12_earlier_test_report_2026_11_26",
+      "target": "docs_spec_11_test_report_2026_12_16",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/SPEC.md",
-      "source_location": "L185",
+      "source_location": "L169",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_spec_natuvella_feature_specification",
+      "target": "docs_spec_12_test_report_2026_12_15",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/SPEC.md",
+      "source_location": "L191",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_spec_natuvella_feature_specification",
+      "target": "docs_spec_13_earlier_test_report_2026_11_26",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/SPEC.md",
+      "source_location": "L223",
       "weight": 1.0
     },
     {
@@ -8938,7 +10886,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/SPEC.md",
-      "source_location": "L39",
+      "source_location": "L40",
       "weight": 1.0
     },
     {
@@ -8949,7 +10897,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/SPEC.md",
-      "source_location": "L50",
+      "source_location": "L51",
       "weight": 1.0
     },
     {
@@ -8960,7 +10908,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/SPEC.md",
-      "source_location": "L58",
+      "source_location": "L59",
       "weight": 1.0
     },
     {
@@ -8971,7 +10919,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/SPEC.md",
-      "source_location": "L73",
+      "source_location": "L76",
       "weight": 1.0
     },
     {
@@ -8993,7 +10941,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/SPEC.md",
-      "source_location": "L84",
+      "source_location": "L87",
       "weight": 1.0
     },
     {
@@ -9064,6 +11012,39 @@
     },
     {
       "source": "lib_chat",
+      "target": "lib_chat_chat_burst",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/chat.ts",
+      "source_location": "L41",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_chat",
+      "target": "lib_chat_chat_refill_ms",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/chat.ts",
+      "source_location": "L42",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_chat",
+      "target": "lib_chat_chatratelimiter",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/chat.ts",
+      "source_location": "L44",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_chat",
       "target": "lib_chat_max_chat_length",
       "relation": "contains",
       "_origin": "ast",
@@ -9071,6 +11052,17 @@
       "confidence_score": 1.0,
       "source_file": "lib/chat.ts",
       "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_chat",
+      "target": "lib_chat_createchatratelimiter",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/chat.ts",
+      "source_location": "L50",
       "weight": 1.0
     },
     {
@@ -9086,13 +11078,24 @@
     },
     {
       "source": "lib_config",
+      "target": "lib_config_getappconfig",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/config.ts",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_config",
       "target": "lib_config_requireenv",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "lib/config.ts",
-      "source_location": "L27",
+      "source_location": "L32",
       "weight": 1.0
     },
     {
@@ -9103,18 +11106,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "lib/config.ts",
-      "source_location": "L35",
-      "weight": 1.0
-    },
-    {
-      "source": "lib_config",
-      "target": "lib_config_getappconfig",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "lib/config.ts",
-      "source_location": "L9",
+      "source_location": "L40",
       "weight": 1.0
     },
     {
@@ -9125,7 +11117,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "lib/livekit.ts",
-      "source_location": "L13",
+      "source_location": "L18",
       "weight": 1.0
     },
     {
@@ -9136,7 +11128,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "lib/livekit.ts",
-      "source_location": "L34",
+      "source_location": "L40",
       "weight": 1.0
     },
     {
@@ -9147,7 +11139,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "lib/livekit.ts",
-      "source_location": "L38",
+      "source_location": "L44",
       "weight": 1.0
     },
     {
@@ -9158,7 +11150,62 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "lib/livekit.ts",
-      "source_location": "L4",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_moderation",
+      "target": "lib_moderation_readroomstate",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/moderation.ts",
+      "source_location": "L17",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_moderation",
+      "target": "lib_moderation_identityfromprevioustoken",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/moderation.ts",
+      "source_location": "L31",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_moderation",
+      "target": "lib_moderation_createroomservice",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/moderation.ts",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_moderation_test",
+      "target": "lib_moderation_test_config",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/moderation.test.ts",
+      "source_location": "L12",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_moderation_test",
+      "target": "lib_moderation_test_token",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/moderation.test.ts",
+      "source_location": "L42",
       "weight": 1.0
     },
     {
@@ -9316,6 +11363,61 @@
       "weight": 1.0
     },
     {
+      "source": "lib_room_state",
+      "target": "lib_room_state_max_removed",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/room-state.ts",
+      "source_location": "L15",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_room_state",
+      "target": "lib_room_state_parseroomstate",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/room-state.ts",
+      "source_location": "L17",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_room_state",
+      "target": "lib_room_state_serializeroomstate",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/room-state.ts",
+      "source_location": "L31",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_room_state",
+      "target": "lib_room_state_host_attribute",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/room-state.ts",
+      "source_location": "L39",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_room_state",
+      "target": "lib_room_state_roomstate",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/room-state.ts",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
       "source": "lib_rooms",
       "target": "lib_rooms_createroom",
       "relation": "contains",
@@ -9323,56 +11425,34 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "lib/rooms.ts",
-      "source_location": "L13",
+      "source_location": "L15",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_rooms",
+      "target": "lib_rooms_derivehostkey",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/rooms.ts",
+      "source_location": "L24",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_rooms",
+      "target": "lib_rooms_ishostkey",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/rooms.ts",
+      "source_location": "L36",
       "weight": 1.0
     },
     {
       "source": "lib_rooms",
       "target": "lib_rooms_deriveprivateroomname",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "lib/rooms.ts",
-      "source_location": "L17",
-      "weight": 1.0
-    },
-    {
-      "source": "lib_rooms",
-      "target": "lib_rooms_isvalidroomid",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "lib/rooms.ts",
-      "source_location": "L30",
-      "weight": 1.0
-    },
-    {
-      "source": "lib_rooms",
-      "target": "lib_rooms_isvalidroomkey",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "lib/rooms.ts",
-      "source_location": "L34",
-      "weight": 1.0
-    },
-    {
-      "source": "lib_rooms",
-      "target": "lib_rooms_normalizedisplayname",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "lib/rooms.ts",
-      "source_location": "L38",
-      "weight": 1.0
-    },
-    {
-      "source": "lib_rooms",
-      "target": "lib_rooms_totoken",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -9393,6 +11473,50 @@
       "weight": 1.0
     },
     {
+      "source": "lib_rooms",
+      "target": "lib_rooms_isvalidroomid",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/rooms.ts",
+      "source_location": "L62",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_rooms",
+      "target": "lib_rooms_isvalidroomkey",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/rooms.ts",
+      "source_location": "L66",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_rooms",
+      "target": "lib_rooms_normalizedisplayname",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/rooms.ts",
+      "source_location": "L70",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_rooms",
+      "target": "lib_rooms_totoken",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/rooms.ts",
+      "source_location": "L81",
+      "weight": 1.0
+    },
+    {
       "source": "lib_session",
       "target": "lib_session_keyfor",
       "relation": "contains",
@@ -9400,7 +11524,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "lib/session.ts",
-      "source_location": "L11",
+      "source_location": "L16",
       "weight": 1.0
     },
     {
@@ -9411,7 +11535,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "lib/session.ts",
-      "source_location": "L13",
+      "source_location": "L18",
       "weight": 1.0
     },
     {
@@ -9422,7 +11546,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "lib/session.ts",
-      "source_location": "L21",
+      "source_location": "L26",
       "weight": 1.0
     },
     {
@@ -9444,7 +11568,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "lib/session.ts",
-      "source_location": "L43",
+      "source_location": "L54",
       "weight": 1.0
     },
     {
@@ -9466,7 +11590,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "lib/speaker-audio.ts",
-      "source_location": "L17",
+      "source_location": "L20",
       "weight": 1.0
     },
     {
@@ -9477,7 +11601,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "lib/speaker-audio.ts",
-      "source_location": "L19",
+      "source_location": "L22",
       "weight": 1.0
     },
     {
@@ -9488,7 +11612,51 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "lib/speaker-audio.ts",
-      "source_location": "L24",
+      "source_location": "L27",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_speaker_audio",
+      "target": "lib_speaker_audio_sinkablecontext",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/speaker-audio.ts",
+      "source_location": "L41",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_speaker_audio",
+      "target": "lib_speaker_audio_applyspeaker",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/speaker-audio.ts",
+      "source_location": "L43",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_speaker_audio",
+      "target": "lib_speaker_audio_canchoosespeaker",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/speaker-audio.ts",
+      "source_location": "L52",
+      "weight": 1.0
+    },
+    {
+      "source": "lib_speaker_audio",
+      "target": "lib_speaker_audio_setspeakerdevice",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "lib/speaker-audio.ts",
+      "source_location": "L63",
       "weight": 1.0
     },
     {
@@ -9499,7 +11667,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "lib/speaker-audio.ts",
-      "source_location": "L37",
+      "source_location": "L72",
       "weight": 1.0
     },
     {
@@ -9510,7 +11678,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "lib/speaker-audio.ts",
-      "source_location": "L46",
+      "source_location": "L81",
       "weight": 1.0
     },
     {
@@ -9521,7 +11689,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "lib/speaker-audio.ts",
-      "source_location": "L54",
+      "source_location": "L89",
       "weight": 1.0
     },
     {
@@ -9532,7 +11700,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "lib/speaker-audio.ts",
-      "source_location": "L63",
+      "source_location": "L98",
       "weight": 1.0
     },
     {
@@ -10126,7 +12294,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "README.md",
-      "source_location": "L100",
+      "source_location": "L102",
       "weight": 1.0
     },
     {
@@ -10137,7 +12305,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "README.md",
-      "source_location": "L107",
+      "source_location": "L111",
       "weight": 1.0
     },
     {
@@ -10148,7 +12316,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "README.md",
-      "source_location": "L115",
+      "source_location": "L119",
       "weight": 1.0
     },
     {
@@ -10159,7 +12327,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "README.md",
-      "source_location": "L21",
+      "source_location": "L22",
       "weight": 1.0
     },
     {
@@ -10170,7 +12338,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "README.md",
-      "source_location": "L29",
+      "source_location": "L30",
       "weight": 1.0
     },
     {
@@ -10181,7 +12349,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "README.md",
-      "source_location": "L38",
+      "source_location": "L40",
       "weight": 1.0
     },
     {
@@ -10460,6 +12628,33 @@
       "weight": 1.0
     },
     {
+      "source": "app_api_routes_test",
+      "target": "app_api_livekit_token_route",
+      "relation": "dynamic_import",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "app/api/routes.test.ts"
+    },
+    {
+      "source": "app_api_routes_test",
+      "target": "app_api_moderate_route",
+      "relation": "dynamic_import",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "app/api/routes.test.ts"
+    },
+    {
+      "source": "app_api_routes_test",
+      "target": "app_api_rooms_route",
+      "relation": "dynamic_import",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "app/api/routes.test.ts"
+    },
+    {
       "source": "components_room_shell_audio_test",
       "target": "lib_reconnect",
       "relation": "dynamic_import",
@@ -10485,7 +12680,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/room-shell.audio.test.tsx",
-      "source_location": "L537",
+      "source_location": "L554",
       "weight": 1.0
     },
     {
@@ -10496,7 +12691,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/room-shell.audio.test.tsx",
-      "source_location": "L538",
+      "source_location": "L555",
       "weight": 1.0
     },
     {
@@ -10507,7 +12702,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/room-shell.audio.test.tsx",
-      "source_location": "L541",
+      "source_location": "L558",
       "weight": 1.0
     },
     {
@@ -10518,7 +12713,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/room-shell.audio.test.tsx",
-      "source_location": "L542",
+      "source_location": "L559",
       "weight": 1.0
     },
     {
@@ -10529,7 +12724,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/room-shell.audio.test.tsx",
-      "source_location": "L49",
+      "source_location": "L52",
       "weight": 1.0
     },
     {
@@ -10540,7 +12735,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/room-shell.audio.test.tsx",
-      "source_location": "L67",
+      "source_location": "L79",
       "weight": 1.0
     },
     {
@@ -10551,7 +12746,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "components/room-shell.audio.test.tsx",
-      "source_location": "L72",
+      "source_location": "L84",
       "weight": 1.0
     },
     {
@@ -10609,7 +12804,7 @@
       "confidence_score": 0.85,
       "context": "argument",
       "source_file": "components/room-shell.tsx",
-      "source_location": "L479",
+      "source_location": "L542",
       "weight": 1.0
     },
     {
@@ -10621,7 +12816,7 @@
       "confidence_score": 0.85,
       "context": "argument",
       "source_file": "lib/speaker-audio.ts",
-      "source_location": "L58",
+      "source_location": "L93",
       "weight": 1.0
     },
     {
@@ -10633,7 +12828,7 @@
       "confidence_score": 0.85,
       "context": "argument",
       "source_file": "lib/speaker-audio.ts",
-      "source_location": "L30",
+      "source_location": "L33",
       "weight": 1.0
     },
     {
@@ -10734,5 +12929,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "0dad7d055ef3e986e35ace66ee5f416a1421ae73"
+  "built_at_commit": "aa42da7589052c25b80788acdb813cb748d26313"
 }
