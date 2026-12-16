@@ -35,6 +35,9 @@ const live = vi.hoisted(() => ({
   options: undefined as unknown,
   failConnects: 0,
   onFailedConnect: () => {},
+  // The room's metadata at connect (host decisions) and device switching.
+  metadata: undefined as string | undefined,
+  switchActiveDevice: vi.fn(),
 }));
 
 // Regression test for the "late joiner cannot hear people already in the room" bug:
@@ -50,13 +53,22 @@ vi.mock("livekit-client", async () => {
       live.options = options;
     }
 
+    static getLocalDevices = vi.fn().mockResolvedValue([
+      { deviceId: "default", kind: "audioinput", label: "Default" },
+      { deviceId: "mic-usb", kind: "audioinput", label: "USB microphone" },
+    ]);
+
     handlers = new Map<string, Handler>();
+    metadata = live.metadata;
+    switchActiveDevice = live.switchActiveDevice;
     activeSpeakers: unknown[] = [];
     remoteParticipants = new Map();
     localParticipant = {
       identity: "me",
       name: "Me",
       isScreenShareEnabled: false,
+      isMicrophoneEnabled: false,
+      attributes: {},
       setMicrophoneEnabled,
       setScreenShareEnabled: local.setScreenShareEnabled,
       publishData: local.publishData,
@@ -141,6 +153,8 @@ describe("remote audio", () => {
     live.micTrack = null;
     live.failConnects = 0;
     live.onFailedConnect = () => {};
+    live.metadata = undefined;
+    live.switchActiveDevice.mockReset().mockResolvedValue(true);
     window.sessionStorage.clear();
     Object.assign(navigator, { permissions: undefined, mediaDevices: undefined });
     vi.restoreAllMocks();
@@ -377,6 +391,9 @@ describe("remote audio", () => {
           roomId: "room_123456",
           roomKey: "key_123456789012345",
           displayName: "Bob",
+          // The token of the first join, so the refresh comes back as the
+          // same person (and gets back into a locked room).
+          previousToken: "t",
         }),
       }),
     );
@@ -748,6 +765,206 @@ describe("remote audio", () => {
 
       await screen.findByText(/ephemeral room active/i);
       expect(screen.queryByText("hello", { selector: "span" })).not.toBeInTheDocument();
+    });
+  });
+  describe("chat flood limit", () => {
+    it("holds back our own messages past the burst, and says so", async () => {
+      await joinRoom();
+      const input = await screen.findByPlaceholderText(/send without history/i);
+      for (let i = 1; i <= 5; i += 1) {
+        await userEvent.type(input, `m${i}{Enter}`);
+      }
+      expect(local.publishData).toHaveBeenCalledTimes(5);
+
+      await userEvent.type(input, "m6{Enter}");
+      expect(local.publishData).toHaveBeenCalledTimes(5);
+      expect(await screen.findByText(/sending messages too fast/i)).toBeInTheDocument();
+      expect(input).toHaveValue("m6");
+
+      // A second later it goes out, and the warning goes away.
+      vi.spyOn(Date, "now").mockReturnValue(Date.now() + 1500);
+      await userEvent.type(input, "{Enter}");
+      expect(local.publishData).toHaveBeenCalledTimes(6);
+      expect(screen.queryByText(/sending messages too fast/i)).not.toBeInTheDocument();
+    });
+
+    it("drops someone else's messages past the burst", async () => {
+      await joinRoom();
+      await screen.findByText(/ephemeral room active/i);
+      const alice = { identity: "alice", name: "Alice" };
+      act(() => {
+        for (let i = 1; i <= 8; i += 1) {
+          live.room!.handlers.get("dataReceived")?.(
+            new TextEncoder().encode(`spam ${i}`),
+            alice,
+            undefined,
+            "chat",
+          );
+        }
+      });
+      expect(screen.getByText("spam 5", { selector: "span" })).toBeInTheDocument();
+      expect(screen.queryByText("spam 6", { selector: "span" })).not.toBeInTheDocument();
+    });
+  });
+
+  describe("audio devices", () => {
+    it("switches the live microphone to the chosen device", async () => {
+      live.micTrack = live.makeMicTrack();
+      await joinRoom();
+      await userEvent.click(await screen.findByRole("button", { name: /audio devices/i }));
+      const select = await screen.findByLabelText(/^microphone$/i);
+      await screen.findByRole("option", { name: "USB microphone" });
+
+      await userEvent.selectOptions(select, "mic-usb");
+
+      expect(live.switchActiveDevice).toHaveBeenCalledWith("audioinput", "mic-usb", true);
+      expect(select).toHaveValue("mic-usb");
+    });
+
+    it("uses the chosen microphone the next time the mic is turned on", async () => {
+      await joinRoom();
+      await userEvent.click(await screen.findByRole("button", { name: /audio devices/i }));
+      await screen.findByRole("option", { name: "USB microphone" });
+      await userEvent.selectOptions(screen.getByLabelText(/^microphone$/i), "mic-usb");
+      // No mic track yet: nothing to switch, only remembered.
+      expect(live.switchActiveDevice).not.toHaveBeenCalled();
+
+      setMicrophoneEnabled.mockClear();
+      await userEvent.click(screen.getByRole("button", { name: /mute microphone/i }));
+      await userEvent.click(await screen.findByRole("button", { name: /unmute microphone/i }));
+      expect(setMicrophoneEnabled).toHaveBeenLastCalledWith(
+        true,
+        expect.objectContaining({ deviceId: { exact: "mic-usb" } }),
+      );
+    });
+
+    it("puts the previous choice back when switching fails", async () => {
+      live.micTrack = live.makeMicTrack();
+      live.switchActiveDevice.mockRejectedValue(new Error("device busy"));
+      await joinRoom();
+      await userEvent.click(await screen.findByRole("button", { name: /audio devices/i }));
+      await screen.findByRole("option", { name: "USB microphone" });
+      await userEvent.selectOptions(screen.getByLabelText(/^microphone$/i), "mic-usb");
+
+      expect(await screen.findByText(/couldn't switch the microphone/i)).toBeInTheDocument();
+      expect(screen.getByLabelText(/^microphone$/i)).toHaveValue("");
+    });
+  });
+
+  describe("host controls", () => {
+    function stubServer(host: boolean) {
+      const fetchMock = vi.fn(async (url: string) =>
+        url === "/api/livekit-token"
+          ? { ok: true, json: async () => ({ token: "t", url: "ws://livekit.test", host }) }
+          : { ok: true, json: async () => ({ ok: true }) },
+      );
+      vi.stubGlobal("fetch", fetchMock);
+      return fetchMock;
+    }
+
+    async function joinAs(host: boolean) {
+      const fetchMock = stubServer(host);
+      window.history.replaceState(
+        null,
+        "",
+        host ? "/room/room_123456#key=key_123456789012345&host=hk" : "/room/room_123456",
+      );
+      render(<RoomShell roomId="room_123456" />);
+      if (!host) {
+        await userEvent.type(screen.getByLabelText(/room key/i), "key_123456789012345");
+      }
+      await userEvent.click(screen.getByRole("button", { name: /join room/i }));
+      await screen.findByText(/ephemeral room active/i);
+      return fetchMock;
+    }
+
+    function bodyOf(fetchMock: ReturnType<typeof stubServer>, url: string) {
+      const call = fetchMock.mock.calls.filter(([called]) => called === url).at(-1) as
+        | [string, RequestInit]
+        | undefined;
+      return call ? JSON.parse(call[1].body as string) : undefined;
+    }
+
+    it("sends the host key from the link and shows the lock button to the host", async () => {
+      const fetchMock = await joinAs(true);
+      expect(bodyOf(fetchMock, "/api/livekit-token").hostKey).toBe("hk");
+
+      await userEvent.click(screen.getByRole("button", { name: /^lock room$/i }));
+      expect(bodyOf(fetchMock, "/api/moderate")).toMatchObject({
+        action: "lock",
+        hostKey: "hk",
+        roomId: "room_123456",
+        roomKey: "key_123456789012345",
+      });
+
+      // Every tab learns about the lock from the room's metadata.
+      act(() => {
+        live.room!.handlers.get("roomMetadataChanged")?.(
+          JSON.stringify({ locked: true, removed: [] }),
+        );
+      });
+      expect(await screen.findByText(/room locked/i)).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /unlock room/i })).toBeInTheDocument();
+    });
+
+    it("gives guests no lock button but shows them the room is locked", async () => {
+      live.metadata = JSON.stringify({ locked: true, removed: [] });
+      await joinAs(false).catch(() => undefined);
+      expect(await screen.findByText(/room locked/i)).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /lock room/i })).not.toBeInTheDocument();
+    });
+
+    it("lets the host mute and, after confirming, remove a guest", async () => {
+      const fetchMock = await joinAs(true);
+      act(() => {
+        live.room!.remoteParticipants.set("alice", {
+          identity: "room_x_alice",
+          name: "Alice",
+          isScreenShareEnabled: false,
+          isMicrophoneEnabled: true,
+          attributes: {},
+        });
+        live.room!.handlers.get("participantConnected")?.({ identity: "room_x_alice" });
+      });
+
+      await userEvent.click(await screen.findByRole("button", { name: /mute alice/i }));
+      expect(bodyOf(fetchMock, "/api/moderate")).toMatchObject({
+        action: "mute",
+        identity: "room_x_alice",
+      });
+
+      await userEvent.click(screen.getByRole("button", { name: /remove alice/i }));
+      expect(bodyOf(fetchMock, "/api/moderate").action).toBe("mute");
+      await userEvent.click(screen.getByRole("button", { name: /remove\?/i }));
+      expect(bodyOf(fetchMock, "/api/moderate")).toMatchObject({
+        action: "remove",
+        identity: "room_x_alice",
+      });
+    });
+
+    it("shows no host actions for other hosts or to guests", async () => {
+      await joinAs(false);
+      act(() => {
+        live.room!.remoteParticipants.set("alice", {
+          identity: "room_x_alice",
+          name: "Alice",
+          isScreenShareEnabled: false,
+          isMicrophoneEnabled: true,
+          attributes: { host: "1" },
+        });
+        live.room!.handlers.get("participantConnected")?.({ identity: "room_x_alice" });
+      });
+      expect(await screen.findByLabelText("Host")).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /remove alice/i })).not.toBeInTheDocument();
+    });
+
+    it("tells a removed guest, and does not put them back on refresh", async () => {
+      await joinAs(false);
+      act(() => {
+        live.room!.handlers.get("disconnected")?.(4); // DisconnectReason.PARTICIPANT_REMOVED
+      });
+      expect(await screen.findByText(/the host removed you/i)).toBeInTheDocument();
+      expect(window.sessionStorage.length).toBe(0);
     });
   });
 });

@@ -55,9 +55,23 @@ export default function PrivacyPage() {
           </li>
           <li>
             So that reloading the page puts you back in the room, your browser
-            keeps your display name and the room key in this tab&apos;s session
-            storage. It stays on your device, is cleared when you leave the room
-            or close the tab, and is only ever sent to us in the request to join.
+            keeps your display name, the room key, the short-lived access token
+            of your last join and, if you opened the host link, the host key in
+            this tab&apos;s session storage. It stays on your device, is cleared
+            when you leave the room or close the tab, and is only ever sent to
+            us in the request to join.
+          </li>
+          <li>
+            Whoever opens the room with its host link can lock the room, mute
+            someone&apos;s microphone and remove someone. Everyone in the room
+            can see who the host is. Whether the room is locked, and which
+            participants were removed (by their random participant id, not by
+            name), is kept in the media server&apos;s memory only while the
+            room is in use and disappears when the last person leaves.
+          </li>
+          <li>
+            The microphone and speaker you choose are remembered only in this
+            tab&apos;s memory and are not sent anywhere.
           </li>
           <li>
             Noise filtering of your microphone runs on your own device, before
@@ -75,7 +89,8 @@ export default function PrivacyPage() {
             Joining sends the key to us once in the request for a short-lived
             access token (and again each time you reload and rejoin). We use it
             only to work out which room you are entering, and we do not store
-            or log it.
+            or log it. The host key is handled the same way and is calculated
+            from the room, not stored.
           </li>
         </ul>
 

@@ -11,7 +11,7 @@ Natuvella provides private, ephemeral voice rooms with text chat and screen shar
 signalling run on the operator's own self-hosted LiveKit OSS server. The web app only creates room
 credentials and issues short-lived LiveKit access tokens.
 
-Out of scope: accounts, persistence, recording, moderation, hosting LiveKit itself.
+Out of scope: accounts, persistence, recording, hosting LiveKit itself. Moderation exists only as host controls held by whoever has the host link (§8.4).
 
 ## 2. Privacy model (non-functional, applies to every feature)
 
@@ -35,12 +35,13 @@ Out of scope: accounts, persistence, recording, moderation, hosting LiveKit itse
 | CFG-2 | `ROOM_TOKEN_TTL_SECONDS` MAY be set; it MUST default to 3600 and fall back to 3600 when not a positive integer. | U/A |
 | CFG-3 | `NEXT_PUBLIC_APP_NAME` MAY override the displayed brand name (default "Natuvella"). | B |
 | CFG-4 | A missing-config failure MUST NOT disclose internal variable names to the client. | A (see GAP-3) |
+| CFG-5 | `LIVEKIT_API_URL` MAY set where the app calls LiveKit's server API; it defaults to `LIVEKIT_URL` with `ws`→`http`. | U |
 
 ## 4. Room creation — `POST /api/rooms`
 
 | ID | Requirement | Verification |
 |----|-------------|--------------|
-| ROOM-1 | Returns `{ roomId, roomKey }` with status 200 and nothing else. | U/A |
+| ROOM-1 | Returns `{ roomId, roomKey, hostKey }` with status 200 and nothing else. `hostKey` is the first 32 chars of base64url(HMAC-SHA256(APP_SECRET, `host:roomId:roomKey`)), so it is checked without being stored. | U/A |
 | ROOM-2 | `roomId` MUST be 9 random bytes and `roomKey` 18 random bytes from a CSPRNG, base64url-encoded. | U |
 | ROOM-3 | The home page builds the room link as `<origin>/room/<roomId>` from its own `window.location.origin`; the plain link MUST NOT contain the key. | U/B |
 | ROOM-4 | Every call MUST return a fresh, distinct id and key. | A |
@@ -59,16 +60,18 @@ Out of scope: accounts, persistence, recording, moderation, hosting LiveKit itse
 
 | ID | Requirement | Verification |
 |----|-------------|--------------|
-| TOK-1 | Body MUST be JSON `{ roomId, roomKey, displayName }`; invalid JSON or missing fields → 400. | A |
+| TOK-1 | Body MUST be JSON `{ roomId, roomKey, displayName }`, optionally with `hostKey` and `previousToken`; invalid JSON or missing fields → 400. | A |
 | TOK-2 | `roomId` MUST match `^[A-Za-z0-9_-]{8,80}$`; `roomKey` `^[A-Za-z0-9_-]{16,160}$`; otherwise 400. | U/A |
 | TOK-3 | `displayName` is trimmed and inner whitespace collapsed; length MUST be 1–42 after normalisation; otherwise 400. | U/A |
 | TOK-4 | On success returns `{ token, url }` (200) where `url` is `LIVEKIT_URL`. | A |
 | TOK-5 | The token MUST be a LiveKit JWT signed with the API key/secret, scoped to exactly the derived room, with the display name as `name`, valid for the configured TTL. | U |
 | TOK-6 | Grants MUST be: roomJoin, canPublish, canPublishData, canSubscribe. No canUpdateOwnMetadata (it would let people rename themselves past the 42-character limit or pose as someone else), and no admin, record, or hidden grants. | U |
-| TOK-7 | Each token MUST carry a unique participant identity (`<roomName>_<uuid>`). | A |
+| TOK-7 | Each token MUST carry a unique participant identity (`<roomName>_<uuid>`). A valid `previousToken` this server issued for the same room returns its identity again (so a rejoin is the same person), unless the host removed that identity. | A |
+| TOK-11 | A valid `hostKey` makes the token carry the participant attribute `host = "1"` and the response `host: true`. Clients cannot set attributes themselves (no canUpdateOwnMetadata). | A |
+| TOK-12 | While the room is locked, the token is refused (403, "This room is locked…") unless the request has a valid `hostKey` or a `previousToken` whose identity was not removed. If LiveKit's server API is unreachable the room counts as unlocked and the error is logged. | A |
 | TOK-8 | Any valid (id, key) pair yields a token; the server does not check that the room "exists" (rooms are implicit). A wrong key therefore lands in a different, empty room. | A |
 | TOK-9 | Server errors MUST return 500 with `{ error }` and `no-store`; the message SHOULD be generic. | A (see GAP-3) |
-| TOK-10 | `/api/rooms` and `/api/livekit-token` MUST be rate-limited per IP. Done at the edge by a Cloudflare rate-limiting rule (README, server setup step 5); a blocked request gets 429 and the room page says "Too many attempts. Wait a few seconds and try again." | A (see GAP-2) |
+| TOK-10 | `/api/rooms`, `/api/livekit-token` and `/api/moderate` MUST be rate-limited per IP. Done at the edge by a Cloudflare rate-limiting rule (README, server setup step 5); a blocked request gets 429 and the room page says "Too many attempts. Wait a few seconds and try again." | A (see GAP-2) |
 
 ## 7. Home page (`/`)
 
@@ -91,7 +94,7 @@ Out of scope: accounts, persistence, recording, moderation, hosting LiveKit itse
 | JOIN-2 | The key field is pre-filled when the key was supplied by the link. | B |
 | JOIN-3 | Submitting calls `/api/livekit-token`; on non-OK response shows the server's error message and returns to the form. | B/U |
 | JOIN-4 | While connecting the button is disabled and reads "Joining". | B |
-| JOIN-5 | After a successful join, the display name, key and whether the person joined listen-only are kept in the tab's `sessionStorage`. Reloading the page rejoins automatically (no form, no microphone explainer if they joined listen-only). Leaving on purpose, or a failed rejoin, erases it; closing the tab discards it. An invite link with `#key=` takes precedence over it. | B/U |
+| JOIN-5 | After a successful join, the display name, key, whether the person joined listen-only, the last LiveKit token and (for the host) the host key are kept in the tab's `sessionStorage`. Reloading the page rejoins automatically (no form, no microphone explainer if they joined listen-only). Leaving on purpose, or a failed rejoin, erases it; closing the tab discards it. An invite link with `#key=` takes precedence over it. | B/U |
 
 ### 8.2 In room (requires LiveKit)
 
@@ -106,6 +109,7 @@ Out of scope: accounts, persistence, recording, moderation, hosting LiveKit itse
 | LIVE-5 | Remote audio tracks are attached on subscribe and removed on unsubscribe. | M |
 | LIVE-8 | A "Copy invite link (includes key)" control in the call controls copies `<origin>/room/<roomId>#key=<key>` and briefly shows "Link copied". | B/U |
 | LIVE-9 | A noise-cancellation toggle (on by default) in the call controls runs the microphone through RNNoise (`@sapphi-red/web-noise-suppressor`, an AudioWorklet loaded from this app's own origin) before it is sent, which handles clicks and keystrokes far better than the browser's built-in suppression. The mic is captured with echo cancellation and auto-gain but without the browser's noise suppression, which is used only as a fallback when RNNoise cannot run. Toggling applies to the live mic track, or on next unmute if there is none. Processing happens on the user's device. | B/U |
+| LIVE-10 | An "Audio devices" button in the call controls opens a menu to choose the microphone and, where the browser can (`AudioContext.setSinkId`: Chrome, Edge), the speaker. A chosen microphone switches the live track through LiveKit (`switchActiveDevice`, noise cancellation kept) or is used the next time the mic is turned on, and is kept through every restart of the mic track. A chosen speaker moves every voice (the Web Audio context) and the screen share's sound (its element). The choice lives in the tab's memory only; a failed switch says so and keeps the previous device. | U, B |
 | LIVE-6 | Leave disconnects and returns to the pre-join form, with chat, volumes, deafen and stream mute reset. Unmounting the page disconnects. | M, U |
 | LIVE-7 | A deliberate server-initiated disconnect (participant removed, room deleted, same identity joined elsewhere) returns the UI to idle and clears participants and screen. | M |
 | LIVE-7a | A lost connection (the client's network or the server going away, including a server restart) does not leave the room: the room view, chat, volumes and deafen stay, a "Connection lost. Reconnecting…" banner counts down, and the mic, screen-share and send controls are disabled. Reconnects are retried for 10 minutes from the drop, first by LiveKit itself (`reconnectPolicy`, resuming the same session) and, if it gives up early, by joining again with a fresh token. After 10 minutes the join form shows "The connection to the room was lost for 10 minutes…" and the session is kept, so a refresh tries again. | B/U |
@@ -120,6 +124,18 @@ Out of scope: accounts, persistence, recording, moderation, hosting LiveKit itse
 | CHAT-3 | Incoming messages on other topics, empty, or >500 chars are ignored. | M |
 | CHAT-4 | Own messages are shown as "You"; others by display name. History exists only in memory and is cleared when the person leaves the room (on purpose, by a final disconnect, or after 10 minutes without a connection) or reloads. A message that could not be sent stays in the input and "Message not sent. Try again." is shown. Only the last 200 messages are kept (`lib/chat.ts`), so a flood cannot slow down or exhaust anyone's tab. | U/B |
 | CHAT-5 | Message text MUST be rendered as plain text (no HTML injection). | B |
+| CHAT-6 | Each browser allows every sender a burst of 5 messages, then one per second (`lib/chat.ts`). Incoming messages past that are dropped; our own are not sent, stay in the input, and "You're sending messages too fast. Wait a moment." is shown. | U |
+
+### 8.4 Host controls (moderation)
+
+| ID | Requirement | Verification |
+|----|-------------|--------------|
+| MOD-1 | The home page shows "Copy host link" (`/room/<id>#key=<key>&host=<hostKey>`) and "Open room as host". "Copy link with key", the in-room invite link and the room key never carry the host key. A pasted host link in the Join tab keeps it. | U/B |
+| MOD-2 | Everyone sees a crown next to each host. Only the host sees a lock button in the call controls and, next to each guest who is not a host, "Mute" (disabled while their mic is off) and "Remove" (needs a second click on "Remove?"). | U/B |
+| MOD-3 | `POST /api/moderate` `{ roomId, roomKey, hostKey, action, identity? }` with `action` one of lock, unlock, remove, mute. Wrong host key → 403; bad input or an identity outside the room → 400; empty room → 404; all with `no-store`. It uses LiveKit's server API; no client gets admin rights. | A |
+| MOD-4 | The lock and the removed identities (last 100) live in the LiveKit room's metadata, in LiveKit's memory, and are gone when the room is. Every tab shows "Room locked" in the top bar while it is locked. | A/B |
+| MOD-5 | Remove records the identity first, then disconnects them. The removed person sees "The host removed you from this room." and their session is cleared. If they come back with their old token, the host's tab removes them again; a fresh join gets a new identity, or nothing while the room is locked. | A/U |
+| MOD-6 | Mute mutes only the target's microphone; they can unmute themselves. | A |
 
 ## 9. Deployment
 
@@ -143,14 +159,36 @@ These are requirements above that the implementation does not (fully) meet; they
 | GAP-4 | ~~`joinUrl` origin trusts `x-forwarded-host` / `x-forwarded-proto` from the request.~~ — fixed: `/api/rooms` returns only id and key; the home page builds the link from its own origin. | ROOM-6 |
 | GAP-5 | ~~Dockerfile copies a missing `/app/public`~~ — fixed: `npm run build` (prebuild) creates `public/rnnoise/`, so the folder exists in the image build. | DEP-2 |
 | GAP-6 | No end-to-end media encryption; LiveKit server can see media. Now stated in the README, the privacy notice and the home page. Accepted: the operator runs both the app and LiveKit (decision 2026-12-15). | PRV |
-| GAP-7 | No moderation: every holder of link+key has full publish rights and cannot be removed. | TOK-6 |
+| GAP-7 | ~~No moderation~~ — fixed: host controls (§8.4). Guests still have full publish rights while in the room. | TOK-6 |
 | GAP-8 | ~~500 responses lack `Cache-Control: no-store`~~ — fixed. | TOK-9 |
 | GAP-9 | ~~No security headers~~ — fixed in `next.config.ts` (CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy `no-referrer`, Permissions-Policy). | PRV-7 |
-| GAP-10 | `npm start` runs `next start`, which Next.js warns is unsupported with `output: "standalone"` (use `node .next/standalone/server.js`). | DEP-1 |
+| GAP-10 | ~~`npm start` runs `next start`~~ — fixed: it copies `public/` and `.next/static/` into the standalone output and runs `node .next/standalone/server.js`. | DEP-1 |
 
 | GAP-11 | The origin answered `natuvella.com` directly on its public IP (checked 2026-12-15), bypassing Cloudflare and its rate limit. Fix on the server: README server setup step 6. Open until done there. | DEP-5, TOK-10 |
 
-## 11. Test report (2026-12-15)
+## 11. Test report (2026-12-16)
+
+Environment: Node 26, Next.js 16.4.6 (`next dev`), LiveKit OSS v1.13.11 in Docker (`--dev`), Chrome on Linux
+with two tabs (host and guest, both listen-only because this Chrome has no microphone permission for the
+site). Microphone and speaker switching ran in headless Chrome (same machine) with Chrome's fake audio
+devices, driven over the DevTools protocol.
+
+| Check | Result |
+|-------|--------|
+| `npm run lint`, `tsc --noEmit`, `npm run build` | pass |
+| `npm test` (vitest, 85 tests, including the API routes with LiveKit's server API mocked) | pass |
+| GAP-10 | pass — `npm start` serves pages, `/_next/static`, `/rnnoise/*` and the token API |
+| MOD-1 | pass — "Open room as host" carries `&host=`; "Copy link with key" does not |
+| MOD-2 | pass — crown on the host in both tabs; lock button, Mute (disabled, guest mic off) and Remove only in the host's tab |
+| MOD-4 | pass — Lock shows "Room locked" in both tabs; Unlock clears it in both |
+| TOK-12 | pass — while locked: a token request without a previous token gets 403 "This room is locked…"; the guest's reload gets back in as the same person (still 2 people) |
+| MOD-3 | pass — a forged host key gets 403 "Only the host can do that." |
+| MOD-5 | pass — Remove (after "Remove?") drops the guest, who sees "The host removed you from this room." with the session cleared; joining again while locked is refused; after Unlock they join as a new participant |
+| JOIN-5 + host | pass — the host's reload keeps the host controls |
+| CHAT-6 | pass — 5 quick messages go out, the 6th stays in the input with the warning and the host received exactly 5; a second later it sends and the warning clears (cleared after a fix in this run) |
+| LIVE-10 | pass — without permission the menu offers only "System default" with "Allow the microphone to choose a device." (blank entries hidden after a fix in this run); with fake devices it lists Fake Audio Input 1/2 and Output 1/2, switching the mic gets the chosen device with noise cancellation still on, and the speaker switches without error |
+
+## 12. Test report (2026-12-15)
 
 Environment: Node 24, Next.js 16.4.6 (`next dev` for the in-room checks, `next build` for the build),
 LiveKit OSS v1.13.11 in Docker (`--dev`), Chrome on Linux with two tabs (Alice and Bob) joined listen-only.
@@ -182,7 +220,7 @@ screen-share logic; `components/room/` holds the presentational parts (top bar, 
 dialog, people, call controls, chat, reconnect banner, screen viewer) and two hooks, `useRemoteAudio`
 (voices, volumes, deafen, stream sound) and `useMicPermission`.
 
-## 12. Earlier test report (2026-11-26)
+## 13. Earlier test report (2026-11-26)
 
 Kept for history; several failures listed here were fixed since (see §10).
 

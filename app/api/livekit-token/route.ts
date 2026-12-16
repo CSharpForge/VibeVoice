@@ -3,7 +3,14 @@ import { NextResponse } from "next/server";
 import { getAppConfig } from "@/lib/config";
 import { createLiveKitToken, createParticipantIdentity } from "@/lib/livekit";
 import {
+  createRoomService,
+  identityFromPreviousToken,
+  readRoomState,
+  type RoomState,
+} from "@/lib/moderation";
+import {
   derivePrivateRoomName,
+  isHostKey,
   isValidRoomId,
   isValidRoomKey,
   normalizeDisplayName,
@@ -38,7 +45,23 @@ export async function POST(request: Request) {
       body.roomId,
       body.roomKey,
     );
-    const identity = createParticipantIdentity(roomName);
+    // Optional: the host key from the host's link, and the token of an
+    // earlier join from this tab, to come back as the same person.
+    const isHost = isHostKey(config.appSecret, body.roomId, body.roomKey, body.hostKey);
+    const state = await readRoomStateOrUnlocked(config, roomName);
+    const previous = await identityFromPreviousToken(
+      config,
+      roomName,
+      body.previousToken,
+    );
+    const returning = previous && !state.removed.includes(previous) ? previous : null;
+    if (state.locked && !isHost && !returning) {
+      return NextResponse.json(
+        { error: "This room is locked. Ask the host to unlock it." },
+        { status: 403, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+    const identity = returning ?? createParticipantIdentity(roomName);
     const token = await createLiveKitToken({
       apiKey: config.livekitApiKey,
       apiSecret: config.livekitApiSecret,
@@ -46,12 +69,14 @@ export async function POST(request: Request) {
       name: displayName,
       roomName,
       ttlSeconds: config.roomTokenTtlSeconds,
+      isHost,
     });
 
     return NextResponse.json(
       {
         token,
         url: config.livekitUrl,
+        host: isHost,
       },
       {
         headers: {
@@ -69,6 +94,26 @@ export async function POST(request: Request) {
   }
 }
 
+// If LiveKit's server API cannot be reached, joining still works (the room
+// counts as unlocked) and the failure goes to the server log: a broken lock
+// check must not take every room down with it.
+async function readRoomStateOrUnlocked(
+  config: ReturnType<typeof getAppConfig>,
+  roomName: string,
+): Promise<RoomState> {
+  try {
+    return (
+      (await readRoomState(createRoomService(config), roomName)) ?? {
+        locked: false,
+        removed: [],
+      }
+    );
+  } catch (error) {
+    console.error("livekit-token: room state unavailable:", error);
+    return { locked: false, removed: [] };
+  }
+}
+
 function badRequest(error: string) {
   return NextResponse.json(
     { error },
@@ -78,7 +123,13 @@ function badRequest(error: string) {
 
 function isTokenBody(
   body: unknown,
-): body is { roomId: unknown; roomKey: unknown; displayName: unknown } {
+): body is {
+  roomId: unknown;
+  roomKey: unknown;
+  displayName: unknown;
+  hostKey?: unknown;
+  previousToken?: unknown;
+} {
   return (
     typeof body === "object" &&
     body !== null &&

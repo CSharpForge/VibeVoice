@@ -3,7 +3,7 @@
 import { MonitorUp } from "lucide-react";
 import {
   type AudioCaptureOptions,
-  type DisconnectReason,
+  DisconnectReason,
   LocalAudioTrack,
   LocalTrack,
   Participant,
@@ -17,11 +17,13 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 
 import {
   appendChatMessage,
+  createChatRateLimiter,
   CHAT_TOPIC,
   decodeChatMessage,
   encodeChatMessage,
 } from "../lib/chat";
 import { randomName } from "../lib/names";
+import { HOST_ATTRIBUTE, parseRoomState, type RoomState } from "../lib/room-state";
 import {
   isLostConnection,
   outageStartedAt,
@@ -30,7 +32,12 @@ import {
   retryDelaySince,
 } from "../lib/reconnect";
 import { createRnnoiseProcessor } from "../lib/rnnoise";
-import { onSpeakerAudioState, resumeSpeakerAudio } from "../lib/speaker-audio";
+import {
+  canChooseSpeaker,
+  onSpeakerAudioState,
+  resumeSpeakerAudio,
+  setSpeakerDevice,
+} from "../lib/speaker-audio";
 import {
   clearSession,
   loadSession,
@@ -51,6 +58,7 @@ import { useRemoteAudio } from "./room/use-remote-audio";
 type ConnectionState = "idle" | "connecting" | "connected" | "error";
 
 type TokenResponse = {
+  host?: boolean;
   token: string;
   url: string;
 };
@@ -61,14 +69,20 @@ type TokenResponse = {
 // stronger, experimental mode that browsers without it ignore) is only the
 // fallback when RNNoise cannot run, so by default it is off to avoid
 // processing the voice twice.
-function micOptions(browserSuppression = false): AudioCaptureOptions {
+// deviceId is the microphone chosen in the device menu ("" = default). It
+// must go into every restart too: LiveKit falls back to the default device
+// when a restart's options name none.
+function micOptions(browserSuppression: boolean, deviceId: string): AudioCaptureOptions {
   return {
+    deviceId: deviceId ? { exact: deviceId } : undefined,
     noiseSuppression: browserSuppression,
     echoCancellation: true,
     autoGainControl: true,
     voiceIsolation: browserSuppression,
   };
 }
+
+const TOO_FAST = "You're sending messages too fast. Wait a moment.";
 
 // Closing the browser's screen picker without choosing is not an error.
 function isCancelledPicker(error: unknown) {
@@ -85,11 +99,26 @@ export function RoomShell({
   const audio = useRemoteAudio();
   const [speakerBlocked, setSpeakerBlocked] = useState(false);
   const [roomKey, setRoomKey] = useState("");
+  // From the host link (#key=…&host=…); never part of invite links.
+  const [hostKey, setHostKey] = useState("");
+  const [isHost, setIsHost] = useState(false);
+  // The host's decisions, from the LiveKit room's metadata.
+  const [roomState, setRoomState] = useState<RoomState>({ locked: false, removed: [] });
+  const roomStateRef = useRef<RoomState>({ locked: false, removed: [] });
+  // The token of our last join, so a rejoin comes back as the same person
+  // (same identity: volumes stay, and a locked room lets us back in).
+  const lastTokenRef = useRef<string | undefined>(undefined);
+  const isHostRef = useRef(false);
   const [displayName, setDisplayName] = useState("");
   const [connectionState, setConnectionState] = useState<ConnectionState>("idle");
   const [error, setError] = useState("");
   const [participants, setParticipants] = useState<ParticipantView[]>([]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  // Incoming chat per sender, and our own, so nobody can flood the room.
+  const [chatLimits] = useState(() => ({
+    incoming: createChatRateLimiter(),
+    outgoing: createChatRateLimiter(),
+  }));
   const [muted, setMuted] = useState(false);
   // True once we are fully in the room, so join/leave tones only play for
   // people arriving or leaving after us, never for the initial roster or
@@ -101,6 +130,12 @@ export function RoomShell({
   // the call (microphone blocked, a message not sent, and so on).
   const [notice, setNotice] = useState("");
   const [noiseCancellation, setNoiseCancellation] = useState(true);
+  // Devices chosen in the device menu, "" for the system default. They last
+  // for this tab, across leaving and joining again, and are never stored.
+  const [micId, setMicId] = useState("");
+  const micIdRef = useRef("");
+  const [speakerId, setSpeakerId] = useState("");
+  const [speakerChoosable, setSpeakerChoosable] = useState(false);
   // True while the mic is captured with the browser's own suppression, which
   // is the fallback for when RNNoise is unavailable.
   const browserSuppressionRef = useRef(false);
@@ -146,6 +181,7 @@ export function RoomShell({
     // Browser-only capability, known only after hydration.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setCanShare(typeof navigator.mediaDevices?.getDisplayMedia === "function");
+    setSpeakerChoosable(canChooseSpeaker());
   }, []);
 
   // Web Audio only starts after a user gesture; tell the person when it has not.
@@ -188,7 +224,7 @@ export function RoomShell({
 
   function joinRoom(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    return beginJoin({ roomKey, displayName });
+    return beginJoin({ roomKey, displayName, hostKey: hostKey || undefined });
   }
 
   async function beginJoin(given: SavedSession) {
@@ -216,7 +252,7 @@ export function RoomShell({
 
   async function startJoin(
     withMic: boolean,
-    credentials: SavedSession = { roomKey, displayName },
+    credentials: SavedSession = { roomKey, displayName, hostKey: hostKey || undefined },
   ) {
     resumeSpeakerAudio();
     setMicIntro(false);
@@ -227,7 +263,11 @@ export function RoomShell({
     try {
       await connectToRoom(credentials, withMic);
       tonesReadyRef.current = true;
-      credentialsRef.current = { ...credentials, listenOnly: !withMic };
+      credentialsRef.current = {
+        ...credentials,
+        listenOnly: !withMic,
+        token: lastTokenRef.current,
+      };
       saveSession(roomId, credentialsRef.current);
       setConnectionState("connected");
     } catch (caught) {
@@ -246,6 +286,8 @@ export function RoomShell({
         roomId,
         roomKey: credentials.roomKey,
         displayName: credentials.displayName,
+        hostKey: credentials.hostKey,
+        previousToken: lastTokenRef.current ?? credentials.token,
       }),
     });
 
@@ -261,12 +303,18 @@ export function RoomShell({
       throw new Error(body?.error ?? "Unable to join this room.");
     }
 
-    const { token, url } = (await response.json()) as TokenResponse;
+    const { token, url, host } = (await response.json()) as TokenResponse;
+    lastTokenRef.current = token;
+    isHostRef.current = host === true;
+    setIsHost(host === true);
     const room = new Room({
       adaptiveStream: { pixelDensity: "screen" },
       dynacast: true,
       stopLocalTrackOnUnpublish: true,
       reconnectPolicy: new ReconnectWindowPolicy(),
+      // A speaker chosen before (re)joining also applies to voices that
+      // arrive later (their muted elements and the screen share's sound).
+      audioOutput: speakerId ? { deviceId: speakerId } : undefined,
     });
 
     roomRef.current = room;
@@ -281,6 +329,7 @@ export function RoomShell({
         "Could not connect to the room. It may be full, or the voice server may be unreachable. Try again in a moment.",
       );
     }
+    applyRoomState(room.metadata);
     await room.startAudio();
     if (withMic) {
       await enableMicrophone(room);
@@ -376,6 +425,9 @@ export function RoomShell({
     setSharing(false);
     setParticipants([]);
     setMessages([]);
+    chatLimits.incoming.reset();
+    chatLimits.outgoing.reset();
+    applyRoomState(undefined);
     setNotice("");
     audio.reset();
   }
@@ -386,7 +438,7 @@ export function RoomShell({
     try {
       await room.localParticipant.setMicrophoneEnabled(
         true,
-        micOptions(browserSuppressionRef.current),
+        micOptions(browserSuppressionRef.current, micIdRef.current),
       );
       setMuted(false);
       setNotice("");
@@ -410,7 +462,16 @@ export function RoomShell({
 
   function bindRoomEvents(room: Room) {
     room
-      .on(RoomEvent.ParticipantConnected, () => {
+      .on(RoomEvent.RoomMetadataChanged, (metadata) => applyRoomState(metadata))
+      .on(RoomEvent.ParticipantConnected, (participant) => {
+        // Someone the host removed, back with their old token: the host's
+        // tab sends them out again.
+        if (
+          isHostRef.current &&
+          roomStateRef.current.removed.includes(participant.identity)
+        ) {
+          void moderate("remove", participant.identity);
+        }
         // Participants already in the room arrive during connect(): no tone
         // for them, only for people who join while we are here.
         if (tonesReadyRef.current && !audio.isDeafened()) {
@@ -463,7 +524,9 @@ export function RoomShell({
           return;
         }
         const decoded = decodeChatMessage(payload);
-        if (!decoded) {
+        // A sender over the limit is dropped quietly: anyone can send any
+        // number of packets, not only through our input.
+        if (!decoded || !chatLimits.incoming.allow(participant?.identity ?? "")) {
           return;
         }
         setMessages((current) =>
@@ -496,6 +559,15 @@ export function RoomShell({
         }
         roomRef.current = null;
         resetRoomView();
+        if (reason === DisconnectReason.PARTICIPANT_REMOVED) {
+          // Not back in automatically, and no way back as the same person.
+          clearSession(roomId);
+          credentialsRef.current = null;
+          lastTokenRef.current = undefined;
+          setConnectionState("error");
+          setError("The host removed you from this room.");
+          return;
+        }
         setConnectionState("idle");
       });
   }
@@ -514,6 +586,8 @@ export function RoomShell({
         isLocal: participant.identity === room.localParticipant.identity,
         isSpeaking: active.has(participant.identity),
         isSharing: participant.isScreenShareEnabled,
+        isHost: participant.attributes?.[HOST_ATTRIBUTE] === "1",
+        micOn: participant.isMicrophoneEnabled,
       })),
     );
   }
@@ -541,7 +615,7 @@ export function RoomShell({
     if (!on) {
       await track.stopProcessor();
       if (browserSuppressionRef.current) {
-        await track.restartTrack(micOptions(false));
+        await track.restartTrack(micOptions(false, micIdRef.current));
         browserSuppressionRef.current = false;
       }
       return;
@@ -551,12 +625,12 @@ export function RoomShell({
     }
     try {
       if (browserSuppressionRef.current) {
-        await track.restartTrack(micOptions(false));
+        await track.restartTrack(micOptions(false, micIdRef.current));
         browserSuppressionRef.current = false;
       }
       await track.setProcessor(createRnnoiseProcessor());
     } catch {
-      await track.restartTrack(micOptions(true));
+      await track.restartTrack(micOptions(true, micIdRef.current));
       browserSuppressionRef.current = true;
     }
   }
@@ -578,6 +652,69 @@ export function RoomShell({
     } catch {
       setNoiseCancellation(!next);
       setNotice("Couldn't change noise cancellation. Try again.");
+    }
+  }
+
+  function applyRoomState(metadata: string | undefined) {
+    const next = parseRoomState(metadata);
+    roomStateRef.current = next;
+    setRoomState(next);
+  }
+
+  // Host actions go through the app server, which checks the host key and
+  // uses LiveKit's server API (app/api/moderate). Lock changes reach every
+  // tab, this one included, as a room metadata change.
+  async function moderate(action: "lock" | "unlock" | "remove" | "mute", identity?: string) {
+    try {
+      const response = await fetch("/api/moderate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ roomId, roomKey, hostKey, action, identity }),
+      });
+      if (!response.ok) {
+        const body = (await response.json().catch(() => null)) as { error?: string } | null;
+        setNotice(
+          response.status === 429
+            ? "Too many attempts. Wait a few seconds and try again."
+            : (body?.error ?? "That didn't work. Try again."),
+        );
+      }
+    } catch {
+      setNotice("That didn't work. Try again.");
+    }
+  }
+
+  // Switches the live mic (keeping noise cancellation), or remembers the
+  // choice for the next time the mic is turned on.
+  async function chooseMic(deviceId: string) {
+    const previous = micIdRef.current;
+    micIdRef.current = deviceId;
+    setMicId(deviceId);
+    const room = roomRef.current;
+    if (!room || !room.localParticipant.getTrackPublication(Track.Source.Microphone)) {
+      return;
+    }
+    try {
+      await room.switchActiveDevice("audioinput", deviceId || "default", Boolean(deviceId));
+    } catch {
+      micIdRef.current = previous;
+      setMicId(previous);
+      setNotice("Couldn't switch the microphone. Try again.");
+    }
+  }
+
+  // Voices play through Web Audio (lib/speaker-audio), the screen share's
+  // sound through its element, which LiveKit moves.
+  async function chooseSpeaker(deviceId: string) {
+    const previous = speakerId;
+    setSpeakerId(deviceId);
+    setSpeakerDevice(deviceId);
+    try {
+      await roomRef.current?.switchActiveDevice("audiooutput", deviceId || "default");
+    } catch {
+      setSpeakerId(previous);
+      setSpeakerDevice(previous);
+      setNotice("Couldn't switch the speaker. Try again.");
     }
   }
 
@@ -640,6 +777,11 @@ export function RoomShell({
     if (!room || reconnecting) {
       return false;
     }
+    // Others would drop it anyway; say so and keep the draft instead.
+    if (!chatLimits.outgoing.allow("")) {
+      setNotice(TOO_FAST);
+      return false;
+    }
     try {
       await room.localParticipant.publishData(encodeChatMessage(text), {
         reliable: true,
@@ -649,6 +791,7 @@ export function RoomShell({
       setNotice("Message not sent. Try again.");
       return false;
     }
+    setNotice((current) => (current === TOO_FAST ? "" : current));
     setMessages((current) =>
       appendChatMessage(current, {
         id: crypto.randomUUID(),
@@ -670,10 +813,12 @@ export function RoomShell({
   // remove it from the address bar so it doesn't linger in screenshots/history.
   // With no fragment, a refresh of a tab that was in this room rejoins it.
   useEffect(() => {
-    const fromHash = new URLSearchParams(window.location.hash.slice(1)).get("key");
+    const fragment = new URLSearchParams(window.location.hash.slice(1));
+    const fromHash = fragment.get("key");
     if (fromHash) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setRoomKey(fromHash);
+      setHostKey(fragment.get("host") ?? "");
       window.history.replaceState(
         null,
         "",
@@ -687,6 +832,7 @@ export function RoomShell({
       autoJoinedRef.current = true;
       setRoomKey(saved.roomKey);
       setDisplayName(saved.displayName);
+      setHostKey(saved.hostKey ?? "");
       void (saved.listenOnly ? startJoin(false, saved) : beginJoin(saved));
     }
     // Runs once on load. beginJoin only uses the credentials passed to it.
@@ -734,9 +880,14 @@ export function RoomShell({
   return (
     <>
       <main className="app-shell">
-        <RoomTopbar status="Ephemeral room active" />
+        <RoomTopbar
+          status={roomState.locked ? "Room locked" : "Ephemeral room active"}
+        />
         <section className="room-layout">
           <ParticipantsPanel
+            canModerate={isHost && !reconnecting}
+            onMute={(identity) => void moderate("mute", identity)}
+            onRemove={(identity) => void moderate("remove", identity)}
             onVolumeChange={audio.setVolume}
             participants={participants}
             volumes={audio.volumes}
@@ -778,21 +929,29 @@ export function RoomShell({
             ) : null}
 
             <CallControls
+              canChooseSpeaker={speakerChoosable}
               canShare={canShare}
               deafened={audio.deafened}
+              isHost={isHost}
               linkCopied={linkCopied}
+              locked={roomState.locked}
               micAllowed={micAllowed}
+              micId={micId}
               muted={muted}
               noiseCancellation={noiseCancellation}
+              onChooseMic={(deviceId) => void chooseMic(deviceId)}
+              onChooseSpeaker={(deviceId) => void chooseSpeaker(deviceId)}
               onCopyInvite={() => void copyInviteLink()}
               onLeave={() => void leaveRoom()}
               onToggleDeafen={audio.toggleDeafen}
+              onToggleLock={() => void moderate(roomState.locked ? "unlock" : "lock")}
               onToggleMute={() => void toggleMute()}
               onToggleNoiseCancellation={() => void toggleNoiseCancellation()}
               onToggleScreenShare={() => void toggleScreenShare()}
               onToggleStreamMute={audio.toggleStreamMute}
               reconnecting={reconnecting}
               sharing={sharing}
+              speakerId={speakerId}
               streamHasAudio={audio.streamHasAudio}
               streamMuted={audio.streamMuted}
             />

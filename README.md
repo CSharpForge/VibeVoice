@@ -10,7 +10,8 @@ Private, ephemeral voice rooms for a self-hosted LiveKit OSS deployment.
 - No stored text messages.
 - No audio, screen-share, or call recording in the app.
 - Text chat is sent through LiveKit data packets and only lives in connected browser memory.
-- No cookies. The only browser storage is a `sessionStorage` entry (display name, room key, listen-only flag) that lets a reload rejoin the room; it is erased on leaving and discarded when the tab closes.
+- No cookies. The only browser storage is a `sessionStorage` entry (display name, room key, listen-only flag, the last LiveKit token and, for the host, the host key) that lets a reload rejoin the room as the same person; it is erased on leaving and discarded when the tab closes.
+- Moderation without accounts: creating a room also returns a host key, an HMAC of the room id and key under `APP_SECRET`, so nothing is stored. The host link (`#key=…&host=…`) lets its holder lock the room, mute someone's microphone and remove someone, through `POST /api/moderate`, which uses LiveKit's server API. The lock and the list of removed participant ids live in the LiveKit room's metadata, in LiveKit's memory, and vanish with the room.
 - Calls are encrypted in transit but not end-to-end encrypted: the LiveKit server can technically access media while relaying it.
 - The room key is sent to the app only in the token request body (never in the URL the server sees); it is used to derive the private room name and is not stored or logged.
 
@@ -34,6 +35,7 @@ Copy `.env.example` to `.env.local` for local development and set:
 - `LIVEKIT_URL`
 - `LIVEKIT_API_KEY`
 - `LIVEKIT_API_SECRET`
+- `LIVEKIT_API_URL` (optional): where the app server calls LiveKit's server API for moderation and the room lock. Defaults to `LIVEKIT_URL` with `wss://` turned into `https://`. If it cannot be reached, joining still works but rooms cannot be locked.
 
 ## Server setup that `deploy/deploy.sh` does not do
 
@@ -66,7 +68,7 @@ cd /opt/vibevoice && docker compose restart livekit
 **5. Rate limit in Cloudflare.** `natuvella.com` is proxied by Cloudflare, which limits the two API routes per visitor IP so nobody can mint unlimited rooms and tokens (and so free TURN relay). In the dashboard: **Security rules** → **Create rule** → **Rate limiting rules** ([docs](https://developers.cloudflare.com/waf/rate-limiting-rules/create-zone-dashboard/)), then:
 
 - Rule name: `API rate limit`
-- Expression (**Edit expression**): `(http.request.uri.path in {"/api/rooms" "/api/livekit-token"})`
+- Expression (**Edit expression**): `(http.request.uri.path in {"/api/rooms" "/api/livekit-token" "/api/moderate"})`
 - With the same characteristics: **IP**
 - When rate exceeds: **20** requests per **10 seconds**
 - Then take action: **Block**, duration **10 seconds**
@@ -103,6 +105,8 @@ The free plan allows one such rule, with a fixed 10-second period and block. 20 
 npm install
 npm run dev
 ```
+
+To run a production build locally, `npm run build` then `npm start`. `npm start` copies `public/` and `.next/static/` into the standalone output and runs `node .next/standalone/server.js`, as the Next.js docs describe for `output: "standalone"`.
 
 ## ARM64 Docker Build
 

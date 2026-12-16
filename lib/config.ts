@@ -3,6 +3,9 @@ export type AppConfig = {
   livekitUrl: string;
   livekitApiKey: string;
   livekitApiSecret: string;
+  // Where the app server reaches LiveKit's server API (moderation, room
+  // lock). Defaults to LIVEKIT_URL with ws(s) turned into http(s).
+  livekitApiUrl: string;
   roomTokenTtlSeconds: number;
 };
 
@@ -17,6 +20,8 @@ export function getAppConfig(): AppConfig {
     livekitUrl,
     livekitApiKey,
     livekitApiSecret,
+    livekitApiUrl:
+      process.env.LIVEKIT_API_URL?.trim() || livekitUrl.replace(/^ws(s?):/, "http$1:"),
     roomTokenTtlSeconds: parsePositiveInt(
       process.env.ROOM_TOKEN_TTL_SECONDS,
       3600,

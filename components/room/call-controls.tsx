@@ -4,13 +4,19 @@ import {
   HeadphoneOff,
   Headphones,
   Link2,
+  Lock,
+  LockOpen,
   Mic,
   MicOff,
   MonitorUp,
   PhoneOff,
+  Settings2,
   Volume2,
   VolumeX,
 } from "lucide-react";
+import { useState } from "react";
+
+import { DeviceMenu } from "./device-menu";
 
 export type CallControlsProps = {
   muted: boolean;
@@ -26,6 +32,16 @@ export type CallControlsProps = {
   canShare: boolean;
   sharing: boolean;
   linkCopied: boolean;
+  // Only the host sees the lock button.
+  isHost: boolean;
+  locked: boolean;
+  onToggleLock: () => void;
+  // Chosen devices ("" = system default) and whether speakers can be chosen.
+  micId: string;
+  speakerId: string;
+  canChooseSpeaker: boolean;
+  onChooseMic: (deviceId: string) => void;
+  onChooseSpeaker: (deviceId: string) => void;
   onToggleMute: () => void;
   onToggleDeafen: () => void;
   onToggleStreamMute: () => void;
@@ -55,9 +71,19 @@ export function CallControls(props: CallControlsProps) {
   const streamLabel = streamMuted ? "Unmute stream sound" : "Mute stream sound";
   const shareLabel = sharing ? "Stop screen share" : "Start screen share";
   const inviteLabel = linkCopied ? "Link copied" : "Copy invite link (includes key)";
+  const [devicesOpen, setDevicesOpen] = useState(false);
 
   return (
     <div className="controls" aria-label="Call controls">
+      {devicesOpen ? (
+        <DeviceMenu
+          canChooseSpeaker={props.canChooseSpeaker}
+          micId={props.micId}
+          onChooseMic={props.onChooseMic}
+          onChooseSpeaker={props.onChooseSpeaker}
+          speakerId={props.speakerId}
+        />
+      ) : null}
       <button
         aria-disabled={micAllowed ? undefined : true}
         aria-label={muteLabel}
@@ -105,6 +131,16 @@ export function CallControls(props: CallControlsProps) {
       >
         <AudioLines />
       </button>
+      <button
+        aria-expanded={devicesOpen}
+        aria-label="Audio devices"
+        className={devicesOpen ? "icon-button active" : "icon-button"}
+        onClick={() => setDevicesOpen((open) => !open)}
+        title="Choose microphone and speaker"
+        type="button"
+      >
+        <Settings2 />
+      </button>
       {canShare ? (
         <button
           aria-label={shareLabel}
@@ -115,6 +151,23 @@ export function CallControls(props: CallControlsProps) {
           type="button"
         >
           <MonitorUp />
+        </button>
+      ) : null}
+      {props.isHost ? (
+        <button
+          aria-label={props.locked ? "Unlock room" : "Lock room"}
+          aria-pressed={props.locked}
+          className={props.locked ? "icon-button active" : "icon-button"}
+          disabled={reconnecting}
+          onClick={props.onToggleLock}
+          title={
+            props.locked
+              ? "Room locked: nobody new can join. Click to unlock."
+              : "Lock the room so nobody new can join"
+          }
+          type="button"
+        >
+          {props.locked ? <Lock /> : <LockOpen />}
         </button>
       ) : null}
       <button

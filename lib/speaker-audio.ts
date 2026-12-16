@@ -14,6 +14,9 @@ export type SpeakerOutput = {
 };
 
 let context: AudioContext | null = null;
+// The speaker chosen in the device menu ("" = system default). Kept for the
+// whole tab, so a new audio context after leaving and joining uses it too.
+let speakerId = "";
 const listeners = new Set<(running: boolean) => void>();
 
 function notify() {
@@ -28,8 +31,40 @@ function getContext(): AudioContext | null {
   if (!context) {
     context = new AudioContext();
     context.addEventListener("statechange", notify);
+    if (speakerId) {
+      applySpeaker(context);
+    }
   }
   return context;
+}
+
+type SinkableContext = AudioContext & { setSinkId(id: string): Promise<void> };
+
+function applySpeaker(ctx: AudioContext) {
+  if ("setSinkId" in ctx) {
+    void (ctx as SinkableContext).setSinkId(speakerId).catch(() => undefined);
+  }
+}
+
+// Whether voices can be moved to another speaker: they play through the
+// audio context, so it needs AudioContext.setSinkId (Chrome and Edge); the
+// screen share's sound plays from its element, which needs the element's.
+export function canChooseSpeaker() {
+  return (
+    typeof AudioContext !== "undefined" &&
+    "setSinkId" in AudioContext.prototype &&
+    typeof HTMLMediaElement !== "undefined" &&
+    "setSinkId" in HTMLMediaElement.prototype
+  );
+}
+
+// Sends every voice to this output device ("" for the system default; an
+// audio context refuses the id "default").
+export function setSpeakerDevice(deviceId: string) {
+  speakerId = deviceId === "default" ? "" : deviceId;
+  if (context) {
+    applySpeaker(context);
+  }
 }
 
 // Call from a user gesture (joining, tapping "enable audio"): browsers only

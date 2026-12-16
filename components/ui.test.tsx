@@ -26,6 +26,7 @@ describe("room UI", () => {
         json: async () => ({
           roomId: "room_123456",
           roomKey: "key_123456789012345",
+          hostKey: "host_key_1234567890123456789012",
         }),
       }),
     );
@@ -35,9 +36,41 @@ describe("room UI", () => {
 
     expect(await screen.findByText("Room link")).toBeInTheDocument();
     expect(screen.getByText("Room key")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /open room/i })).toHaveAttribute(
+    // The creator opens the room as its host.
+    expect(screen.getByRole("link", { name: /open room as host/i })).toHaveAttribute(
       "href",
-      "/room/room_123456#key=key_123456789012345",
+      "/room/room_123456#key=key_123456789012345&host=host_key_1234567890123456789012",
+    );
+    // The guest link and key never carry the host key.
+    expect(screen.queryByText(/host_key_/)).not.toBeInTheDocument();
+  });
+
+  it("copies a host link, and a plain link with key without the host key", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.assign(navigator, { clipboard: { writeText } });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          roomId: "room_123456",
+          roomKey: "key_123456789012345",
+          hostKey: "host_key_1234567890123456789012",
+        }),
+      }),
+    );
+
+    render(<HomeShell />);
+    await userEvent.click(screen.getByRole("button", { name: /create private/i }));
+    await userEvent.click(screen.getByRole("button", { name: /copy host link/i }));
+    expect(writeText).toHaveBeenLastCalledWith(
+      expect.stringMatching(
+        /\/room\/room_123456#key=key_123456789012345&host=host_key_1234567890123456789012$/,
+      ),
+    );
+    await userEvent.click(screen.getByRole("button", { name: /copy link with key/i }));
+    expect(writeText).toHaveBeenLastCalledWith(
+      expect.stringMatching(/\/room\/room_123456#key=key_123456789012345$/),
     );
   });
 

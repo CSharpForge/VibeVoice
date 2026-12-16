@@ -32,3 +32,42 @@ export function decodeChatMessage(payload: Uint8Array): string | null {
     return null;
   }
 }
+
+// How fast one person may send chat: a burst of CHAT_BURST messages, then one
+// more every CHAT_REFILL_MS. Each browser applies it to every sender (itself
+// included), so one person cannot push everyone else's messages out of the
+// 200-message history in a few seconds. Nothing is enforced on a server: a
+// sender who skips it only floods their own tab.
+export const CHAT_BURST = 5;
+export const CHAT_REFILL_MS = 1000;
+
+export type ChatRateLimiter = {
+  // True if `sender` may send a message at `now` (and counts it).
+  allow(sender: string, now?: number): boolean;
+  reset(): void;
+};
+
+export function createChatRateLimiter(
+  burst = CHAT_BURST,
+  refillMs = CHAT_REFILL_MS,
+): ChatRateLimiter {
+  const buckets = new Map<string, { tokens: number; at: number }>();
+  return {
+    allow(sender, now = Date.now()) {
+      const bucket = buckets.get(sender) ?? { tokens: burst, at: now };
+      const refilled = Math.min(
+        burst,
+        bucket.tokens + Math.max(0, now - bucket.at) / refillMs,
+      );
+      if (refilled < 1) {
+        buckets.set(sender, { tokens: refilled, at: now });
+        return false;
+      }
+      buckets.set(sender, { tokens: refilled - 1, at: now });
+      return true;
+    },
+    reset() {
+      buckets.clear();
+    },
+  };
+}

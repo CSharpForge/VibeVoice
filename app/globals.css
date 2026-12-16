@@ -963,3 +963,72 @@ h1 {
 .site-footer a {
   color: var(--muted);
 }
+
+/* Microphone and speaker picker, above the call controls. */
+.device-menu {
+  position: absolute;
+  bottom: 68px;
+  left: 50%;
+  display: grid;
+  gap: 12px;
+  width: min(340px, calc(100% - 8px));
+  padding: 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--panel-strong);
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.4);
+  pointer-events: auto;
+  transform: translateX(-50%);
+}
+
+.device-menu select.input {
+  min-height: 42px;
+  cursor: pointer;
+}
+
+.device-menu .note {
+  margin: 0;
+}
+
+/* Host marker and the host's per-person actions in the People list. */
+.host-tag {
+  display: inline-flex;
+  color: var(--amber);
+}
+
+.host-actions {
+  display: flex;
+  flex: 1 0 100%;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.mini-button {
+  display: inline-flex;
+  min-width: 32px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  color: var(--text);
+  cursor: pointer;
+  background: rgba(12, 15, 24, 0.82);
+  font-size: 0.8rem;
+}
+
+.mini-button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.mini-button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.mini-button.danger {
+  border-color: rgba(255, 107, 107, 0.5);
+  color: #ffd0d0;
+  background: rgba(255, 107, 107, 0.18);
+}
