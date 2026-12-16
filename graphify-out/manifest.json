@@ -174,9 +174,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797394138.8178542,
-    "seen": 1797394586.8409038,
-    "ast_hash": "33a9b4cb018e2b30aa6db95bed392ca2",
+    "mtime": 1797439397.1118305,
+    "seen": 1797439442.4437037,
+    "ast_hash": "cf0ea079f021f605506560640318d5f0",
     "semantic_hash": ""
   },
   "components/room-shell.audio.test.tsx": {
@@ -198,9 +198,9 @@
     "semantic_hash": ""
   },
   "docs/SPEC.md": {
-    "mtime": 1797394574.4075596,
-    "seen": 1797394586.8409078,
-    "ast_hash": "4fa63ae950850d75341d4979836b5535",
+    "mtime": 1797439397.1124825,
+    "seen": 1797439442.4437082,
+    "ast_hash": "a39757ce895d2c3f6475bcb91201aed8",
     "semantic_hash": ""
   },
   "lib/zoom.test.ts": {
@@ -222,9 +222,9 @@
     "semantic_hash": ""
   },
   "app/privacy/page.tsx": {
-    "mtime": 1796648477.0879269,
-    "seen": 1796648576.421443,
-    "ast_hash": "3d395344abf6d0e826bc554017510d26",
+    "mtime": 1797439397.0393085,
+    "seen": 1797439442.4435952,
+    "ast_hash": "aff6b5e01a36cfc2f5ba0646a066eeb6",
     "semantic_hash": ""
   },
   "lib/tones.ts": {
