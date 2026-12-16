@@ -40,12 +40,12 @@ Out of scope: accounts, persistence, recording, moderation, hosting LiveKit itse
 
 | ID | Requirement | Verification |
 |----|-------------|--------------|
-| ROOM-1 | Returns `{ roomId, roomKey, joinUrl }` with status 200. | A |
+| ROOM-1 | Returns `{ roomId, roomKey }` with status 200 and nothing else. | U/A |
 | ROOM-2 | `roomId` MUST be 9 random bytes and `roomKey` 18 random bytes from a CSPRNG, base64url-encoded. | U |
-| ROOM-3 | `joinUrl` MUST be `<origin>/room/<roomId>` and MUST NOT contain the key. | U/A |
+| ROOM-3 | The home page builds the room link as `<origin>/room/<roomId>` from its own `window.location.origin`; the plain link MUST NOT contain the key. | U/B |
 | ROOM-4 | Every call MUST return a fresh, distinct id and key. | A |
 | ROOM-5 | No server state is created; the call is idempotent from the server's view. | review |
-| ROOM-6 | `joinUrl` origin SHOULD come from trusted configuration, not client-supplied forwarded headers. | A (see GAP-4) |
+| ROOM-6 | The server MUST NOT build links from client-supplied headers (`Host`, `X-Forwarded-*`). | review |
 
 ## 5. Private room naming
 
@@ -77,7 +77,7 @@ Out of scope: accounts, persistence, recording, moderation, hosting LiveKit itse
 | HOME-1 | Shows Create and Join tabs; Create is the default. | B |
 | HOME-2 | "Create private room" calls `/api/rooms` and displays the room link and the room key as separate, individually copyable values. | B/U |
 | HOME-3 | An "Open room" action navigates to `/room/<roomId>` carrying the key to the room page. | B/U (see GAP-1) |
-| HOME-2a | A "Copy link with key" button copies `<joinUrl>#key=<key>`; the key sits in the fragment, so the room page pre-fills it (JOIN-2). The plain room link stays keyless (ROOM-3). | B/U |
+| HOME-2a | A "Copy link with key" button copies `<room link>#key=<key>`; the key sits in the fragment, so the room page pre-fills it (JOIN-2). The plain room link stays keyless (ROOM-3). | B/U |
 | HOME-4 | Join tab: user pastes a room link and key; the key field MAY be left empty when the link carries `#key=`; no key anywhere → notice "Paste the room key before joining."; invalid URL → "Paste a valid room link."; otherwise navigates to the room page with the key. | B/U |
 | HOME-5 | Creation failure shows an error notice and re-enables the button. | B |
 
@@ -102,11 +102,11 @@ Out of scope: accounts, persistence, recording, moderation, hosting LiveKit itse
 | LIVE-1b | Each other participant has a volume slider (0 to 200 %, default 100 %) in the People list. It changes only what that listener hears of that person's voice, is not sent to anyone, and resets when the listener leaves. Voices play through Web Audio (a gain node per voice) so they can be louder than 100 %; deafen still silences everything and restores the chosen level afterwards. The shared screen's sound has its own "Mute stream sound" button, only shown while a share has sound, and is not affected by the slider. | B/U |
 | LIVE-2 | Participant list shows every participant with name, "(you)" marker for self, a speaking indicator, and a screen-share indicator. | M |
 | LIVE-3 | Mute toggle enables/disables the microphone and reflects state in label and style. | M |
-| LIVE-4 | Screen-share toggle starts/stops sharing (with audio); the shared track is shown on the stage for all participants; otherwise an empty-state message is shown. | M |
+| LIVE-4 | Screen-share toggle starts/stops sharing (with audio); the shared track is shown on the stage for all participants; otherwise an empty-state message is shown. Closing the browser's screen picker without choosing changes nothing and shows no message; any other failure says "Couldn't start screen sharing. Try again." and the call goes on. | M, U |
 | LIVE-5 | Remote audio tracks are attached on subscribe and removed on unsubscribe. | M |
 | LIVE-8 | A "Copy invite link (includes key)" control in the call controls copies `<origin>/room/<roomId>#key=<key>` and briefly shows "Link copied". | B/U |
 | LIVE-9 | A noise-cancellation toggle (on by default) in the call controls runs the microphone through RNNoise (`@sapphi-red/web-noise-suppressor`, an AudioWorklet loaded from this app's own origin) before it is sent, which handles clicks and keystrokes far better than the browser's built-in suppression. The mic is captured with echo cancellation and auto-gain but without the browser's noise suppression, which is used only as a fallback when RNNoise cannot run. Toggling applies to the live mic track, or on next unmute if there is none. Processing happens on the user's device. | B/U |
-| LIVE-6 | Leave disconnects and returns to the pre-join form. Unmounting the page disconnects. | M |
+| LIVE-6 | Leave disconnects and returns to the pre-join form, with chat, volumes, deafen and stream mute reset. Unmounting the page disconnects. | M, U |
 | LIVE-7 | A deliberate server-initiated disconnect (participant removed, room deleted, same identity joined elsewhere) returns the UI to idle and clears participants and screen. | M |
 | LIVE-7a | A lost connection (the client's network or the server going away, including a server restart) does not leave the room: the room view, chat, volumes and deafen stay, a "Connection lost. Reconnecting…" banner counts down, and the mic, screen-share and send controls are disabled. Reconnects are retried for 10 minutes from the drop, first by LiveKit itself (`reconnectPolicy`, resuming the same session) and, if it gives up early, by joining again with a fresh token. After 10 minutes the join form shows "The connection to the room was lost for 10 minutes…" and the session is kept, so a refresh tries again. | B/U |
 | LIVE-7b | A room holds at most 25 people (`room.max_participants` in `deploy/livekit.yaml`). LiveKit refuses a join past that with the same bare error as an unreachable server, so the join form shows "Could not connect to the room. It may be full, or the voice server may be unreachable. Try again in a moment." | B |
@@ -118,7 +118,7 @@ Out of scope: accounts, persistence, recording, moderation, hosting LiveKit itse
 | CHAT-1 | Messages are sent reliably as UTF-8 data packets with topic `chat`. | M |
 | CHAT-2 | Outgoing messages are trimmed; empty messages are not sent; input max length is 500. | B/M |
 | CHAT-3 | Incoming messages on other topics, empty, or >500 chars are ignored. | M |
-| CHAT-4 | Own messages are shown as "You"; others by display name. History exists only in memory and is lost on leave/reload. Only the last 200 messages are kept (`lib/chat.ts`), so a flood cannot slow down or exhaust anyone's tab. | U/B |
+| CHAT-4 | Own messages are shown as "You"; others by display name. History exists only in memory and is cleared when the person leaves the room (on purpose, by a final disconnect, or after 10 minutes without a connection) or reloads. A message that could not be sent stays in the input and "Message not sent. Try again." is shown. Only the last 200 messages are kept (`lib/chat.ts`), so a flood cannot slow down or exhaust anyone's tab. | U/B |
 | CHAT-5 | Message text MUST be rendered as plain text (no HTML injection). | B |
 
 ## 9. Deployment
@@ -128,6 +128,8 @@ Out of scope: accounts, persistence, recording, moderation, hosting LiveKit itse
 | DEP-1 | `npm run build` produces a Next.js standalone output; `poweredByHeader` disabled. | build |
 | DEP-2 | The Dockerfile builds a multi-stage image (ARM64 supported via buildx), runs as a non-root user, listens on port 3000. | docker build |
 | DEP-3 | The container needs only the env vars in §3. | review |
+| DEP-4 | `GET /api/health` answers `{ "ok": true }` without touching configuration; the compose healthcheck uses it. | A |
+| DEP-5 | Requests for `natuvella.com` that bypass Cloudflare MUST be refused at the proxy (zone-level Authenticated Origin Pulls, README server setup step 6), so the rate limit in TOK-10 cannot be skipped. | manual (see GAP-11) |
 
 ## 10. Known gaps (spec vs. current implementation)
 
@@ -138,15 +140,51 @@ These are requirements above that the implementation does not (fully) meet; they
 | GAP-1 | ~~Room key in the query string~~ — fixed: the key now lives in the URL fragment (`#key=`). | PRV-7, HOME-3 |
 | GAP-2 | ~~No rate limiting on `/api/livekit-token` or `/api/rooms`.~~ — fixed: Cloudflare rate-limiting rule, 20 requests per 10 s per IP, then blocked for 10 s (README, server setup step 5). | TOK-10 |
 | GAP-3 | ~~500 responses return raw `error.message`~~ — fixed: generic "Unable to create room token."; details go to the server log only. | CFG-4, TOK-9 |
-| GAP-4 | `joinUrl` origin trusts `x-forwarded-host` / `x-forwarded-proto` from the request. | ROOM-6 |
+| GAP-4 | ~~`joinUrl` origin trusts `x-forwarded-host` / `x-forwarded-proto` from the request.~~ — fixed: `/api/rooms` returns only id and key; the home page builds the link from its own origin. | ROOM-6 |
 | GAP-5 | ~~Dockerfile copies a missing `/app/public`~~ — fixed: `npm run build` (prebuild) creates `public/rnnoise/`, so the folder exists in the image build. | DEP-2 |
-| GAP-6 | No end-to-end media encryption; LiveKit server can see media. Now stated in the README, the privacy notice and the home page. | PRV |
+| GAP-6 | No end-to-end media encryption; LiveKit server can see media. Now stated in the README, the privacy notice and the home page. Accepted: the operator runs both the app and LiveKit (decision 2026-12-15). | PRV |
 | GAP-7 | No moderation: every holder of link+key has full publish rights and cannot be removed. | TOK-6 |
 | GAP-8 | ~~500 responses lack `Cache-Control: no-store`~~ — fixed. | TOK-9 |
 | GAP-9 | ~~No security headers~~ — fixed in `next.config.ts` (CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy `no-referrer`, Permissions-Policy). | PRV-7 |
 | GAP-10 | `npm start` runs `next start`, which Next.js warns is unsupported with `output: "standalone"` (use `node .next/standalone/server.js`). | DEP-1 |
 
-## 11. Test report (2026-11-26)
+| GAP-11 | The origin answered `natuvella.com` directly on its public IP (checked 2026-12-15), bypassing Cloudflare and its rate limit. Fix on the server: README server setup step 6. Open until done there. | DEP-5, TOK-10 |
+
+## 11. Test report (2026-12-15)
+
+Environment: Node 24, Next.js 16.4.6 (`next dev` for the in-room checks, `next build` for the build),
+LiveKit OSS v1.13.11 in Docker (`--dev`), Chrome on Linux with two tabs (Alice and Bob) joined listen-only.
+`getDisplayMedia` was stubbed in the page for the screen-share cases (cancelled picker, a failure,
+and a canvas stream standing in for a real screen). Media and data went through the real LiveKit.
+
+| Check | Result |
+|-------|--------|
+| `npm run lint`, `tsc --noEmit` | pass |
+| `npm test` (vitest, 53 tests) | pass |
+| `npm run build` | pass |
+| ROOM-1, ROOM-6 | pass — `POST /api/rooms` with a forged `x-forwarded-host` returns only `{ roomId, roomKey }`; `GET` → 405 |
+| ROOM-3, HOME-2/2a/3 | pass in Chrome — the link shown is `http://localhost:3000/room/<id>`, built from the page's own origin; "Open room" carries `#key=` |
+| DEP-4 | pass — `GET /api/health` → `{"ok":true}` |
+| LIVE-2, JOIN-1/2 | pass — both tabs list both people with "(you)" on self |
+| CHAT-1/4 | pass — messages delivered both ways; the input clears after a send |
+| LIVE-4 | pass — cancelled picker: no message, no unhandled rejection; failure: "Couldn't start screen sharing. Try again." and the call goes on; success: Bob's tab plays the 1280×720 share and the earlier message clears |
+| LIVE-6, CHAT-4 | pass — after Leave and Join again, Alice's chat is empty and her notice is gone; Bob, who stayed, keeps his history; Bob's list drops to 1 and the stage empties while Alice is away |
+| LIVE-1b | pass — deafen toggles `aria-pressed`, per-person volume slider present |
+| JOIN-5 | pass — a reload puts Alice straight back in the room |
+| DEP-5 / GAP-11 | open — the origin still answers `natuvella.com` directly; needs README server setup step 6 on the server |
+
+Unit tests added in this run (each failed against the previous `room-shell.tsx`): a cancelled screen
+picker shows nothing; a failed share says so and a later success clears it; an unsent message stays in
+the input with "Message not sent. Try again."; chat is gone after leaving and joining again.
+
+Code layout after this run: `components/room-shell.tsx` keeps the connection, reconnect, microphone and
+screen-share logic; `components/room/` holds the presentational parts (top bar, join card and mic
+dialog, people, call controls, chat, reconnect banner, screen viewer) and two hooks, `useRemoteAudio`
+(voices, volumes, deafen, stream sound) and `useMicPermission`.
+
+## 12. Earlier test report (2026-11-26)
+
+Kept for history; several failures listed here were fixed since (see §10).
 
 Environment: Node 22.22.1, Next.js 16.2.9, production build served on localhost:3100 with dummy
 LiveKit credentials. **No LiveKit server was available**, so everything marked "M" is untested.

@@ -52,8 +52,12 @@ export function HomeShell() {
       if (!response.ok) {
         throw new Error("Room creation failed.");
       }
-      const nextRoom = (await response.json()) as CreatedRoom;
-      setRoom(nextRoom);
+      const created = (await response.json()) as Omit<CreatedRoom, "joinUrl">;
+      // Built here from the address bar, not by the server (see lib/rooms.ts).
+      setRoom({
+        ...created,
+        joinUrl: new URL(`/room/${created.roomId}`, window.location.origin).toString(),
+      });
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Room creation failed.");
     } finally {

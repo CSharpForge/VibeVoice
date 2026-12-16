@@ -10,11 +10,12 @@ import {
 
 describe("room privacy helpers", () => {
   it("creates a room without storing state", () => {
-    const room = createRoom("https://voice.example.test");
+    const room = createRoom();
 
-    expect(room.roomId).toMatch(/^[a-zA-Z0-9_-]+$/);
-    expect(room.roomKey).toMatch(/^[a-zA-Z0-9_-]+$/);
-    expect(room.joinUrl).toBe(`https://voice.example.test/room/${room.roomId}`);
+    expect(Object.keys(room).sort()).toEqual(["roomId", "roomKey"]);
+    expect(isValidRoomId(room.roomId)).toBe(true);
+    expect(isValidRoomKey(room.roomKey)).toBe(true);
+    expect(createRoom().roomKey).not.toBe(room.roomKey);
   });
 
   it("derives stable private room names without exposing the key", () => {

@@ -26,7 +26,6 @@ describe("room UI", () => {
         json: async () => ({
           roomId: "room_123456",
           roomKey: "key_123456789012345",
-          joinUrl: "https://voice.example/room/room_123456",
         }),
       }),
     );
@@ -52,7 +51,6 @@ describe("room UI", () => {
         json: async () => ({
           roomId: "room_123456",
           roomKey: "key_123456789012345",
-          joinUrl: "https://voice.example/room/room_123456",
         }),
       }),
     );
@@ -64,7 +62,7 @@ describe("room UI", () => {
     );
 
     expect(writeText).toHaveBeenCalledWith(
-      "https://voice.example/room/room_123456#key=key_123456789012345",
+      `${window.location.origin}/room/room_123456#key=key_123456789012345`,
     );
   });
 
@@ -80,7 +78,7 @@ describe("room UI", () => {
       await userEvent.click(screen.getByRole("button", { name: /^join$/i }));
       await userEvent.type(
         screen.getByLabelText(/room link/i),
-        "https://voice.example/room/room_123456#key=key_123456789012345",
+        `${window.location.origin}/room/room_123456#key=key_123456789012345`,
       );
       await userEvent.click(screen.getByRole("button", { name: /join room/i }));
 

@@ -8,6 +8,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 type Handler = (...args: unknown[]) => void;
 
 const setMicrophoneEnabled = vi.hoisted(() => vi.fn());
+// The local participant's screen share and chat sends, so a test can fail them.
+const local = vi.hoisted(() => ({
+  setScreenShareEnabled: vi.fn(),
+  publishData: vi.fn(),
+}));
 // When set, someone is already screen sharing at the moment we connect.
 const sharing = vi.hoisted(() => ({ active: false }));
 type MicTrack = {
@@ -53,6 +58,8 @@ vi.mock("livekit-client", async () => {
       name: "Me",
       isScreenShareEnabled: false,
       setMicrophoneEnabled,
+      setScreenShareEnabled: local.setScreenShareEnabled,
+      publishData: local.publishData,
       getTrackPublication: () =>
         live.micTrack ? { track: live.micTrack } : undefined,
     };
@@ -125,6 +132,8 @@ import { RoomShell } from "./room-shell";
 describe("remote audio", () => {
   beforeEach(() => {
     setMicrophoneEnabled.mockReset().mockResolvedValue(undefined);
+    local.setScreenShareEnabled.mockReset().mockResolvedValue(undefined);
+    local.publishData.mockReset().mockResolvedValue(undefined);
   });
 
   afterEach(() => {
@@ -133,7 +142,7 @@ describe("remote audio", () => {
     live.failConnects = 0;
     live.onFailedConnect = () => {};
     window.sessionStorage.clear();
-    Object.assign(navigator, { permissions: undefined });
+    Object.assign(navigator, { permissions: undefined, mediaDevices: undefined });
     vi.restoreAllMocks();
     delete (HTMLElement.prototype as Partial<HTMLElement>).requestFullscreen;
   });
@@ -673,6 +682,72 @@ describe("remote audio", () => {
 
       expect(screen.getByRole("button", { name: /join room/i })).toBeInTheDocument();
       expect(vi.mocked(fetch)).toHaveBeenCalledTimes(1);
+    });
+  });
+  describe("errors that do not end the call", () => {
+    async function joinWithScreenSharing() {
+      Object.assign(navigator, { mediaDevices: { getDisplayMedia: vi.fn() } });
+      await joinRoom();
+      return screen.findByRole("button", { name: /start screen share/i });
+    }
+
+    it("says nothing when the screen picker is closed without choosing", async () => {
+      local.setScreenShareEnabled.mockRejectedValue(
+        new DOMException("Permission denied by user", "NotAllowedError"),
+      );
+      await userEvent.click(await joinWithScreenSharing());
+
+      expect(local.setScreenShareEnabled).toHaveBeenCalledWith(
+        true,
+        expect.anything(),
+        expect.anything(),
+      );
+      expect(screen.queryByRole("status")).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /start screen share/i })).toBeInTheDocument();
+    });
+
+    it("says so when screen sharing fails for another reason", async () => {
+      local.setScreenShareEnabled.mockRejectedValue(new Error("encoder failed"));
+      await userEvent.click(await joinWithScreenSharing());
+
+      expect(
+        await screen.findByText(/couldn't start screen sharing/i),
+      ).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /start screen share/i })).toBeInTheDocument();
+
+      // Trying again and succeeding clears the message.
+      local.setScreenShareEnabled.mockResolvedValue(undefined);
+      await userEvent.click(screen.getByRole("button", { name: /start screen share/i }));
+      expect(
+        await screen.findByRole("button", { name: /stop screen share/i }),
+      ).toBeInTheDocument();
+      expect(screen.queryByText(/couldn't start screen sharing/i)).not.toBeInTheDocument();
+    });
+
+    it("keeps a message that could not be sent, and says so", async () => {
+      local.publishData.mockRejectedValue(new Error("data channel closed"));
+      await joinRoom();
+      const input = await screen.findByPlaceholderText(/send without history/i);
+
+      await userEvent.type(input, "hello{Enter}");
+
+      expect(await screen.findByText(/message not sent/i)).toBeInTheDocument();
+      expect(input).toHaveValue("hello");
+      expect(screen.queryByText("hello", { selector: "span" })).not.toBeInTheDocument();
+    });
+
+    it("forgets the chat when leaving the room", async () => {
+      await joinRoom();
+      const input = await screen.findByPlaceholderText(/send without history/i);
+      await userEvent.type(input, "hello{Enter}");
+      expect(await screen.findByText("hello", { selector: "span" })).toBeInTheDocument();
+      expect(input).toHaveValue("");
+
+      await userEvent.click(screen.getByRole("button", { name: /leave room/i }));
+      await userEvent.click(await screen.findByRole("button", { name: /join room/i }));
+
+      await screen.findByText(/ephemeral room active/i);
+      expect(screen.queryByText("hello", { selector: "span" })).not.toBeInTheDocument();
     });
   });
 });

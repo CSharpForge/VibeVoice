@@ -6,15 +6,12 @@ const ROOM_KEY_BYTES = 18;
 export type CreatedRoom = {
   roomId: string;
   roomKey: string;
-  joinUrl: string;
 };
 
-export function createRoom(origin: string): CreatedRoom {
-  const roomId = toToken(ROOM_ID_BYTES);
-  const roomKey = toToken(ROOM_KEY_BYTES);
-  const joinUrl = new URL(`/room/${roomId}`, origin).toString();
-
-  return { roomId, roomKey, joinUrl };
+// The browser builds the room link from its own address bar, so the server
+// never has to guess its public origin from (forgeable) request headers.
+export function createRoom(): CreatedRoom {
+  return { roomId: toToken(ROOM_ID_BYTES), roomKey: toToken(ROOM_KEY_BYTES) };
 }
 
 export function derivePrivateRoomName(

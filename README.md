@@ -73,6 +73,30 @@ cd /opt/vibevoice && docker compose restart livekit
 
 The free plan allows one such rule, with a fixed 10-second period and block. 20 leaves room for a full reconnect burst (about 6 token requests in the first 10 s after a drop) and several people behind one IP. The room page turns the resulting 429 into "Too many attempts. Wait a few seconds and try again."
 
+**6. Only accept natuvella.com traffic that comes through Cloudflare.** The rate limit in step 5 (and Cloudflare's other protections) only applies to requests that go through Cloudflare. The router forwards 443 to Nginx Proxy Manager for `lk.natuvella.com`, so anyone who sends `Host: natuvella.com` straight to the public IP reaches the app directly (`curl --resolve natuvella.com:443:<public IP> https://natuvella.com/` answers 200). Cloudflare's recommended fix is zone-level [Authenticated Origin Pulls](https://developers.cloudflare.com/ssl/origin-configuration/authenticated-origin-pull/set-up/zone-level/) (mTLS) with your own certificate: Cloudflare presents a client certificate that only your zone has, and nginx refuses connections without it. (Allowlisting Cloudflare's IP ranges is weaker: it [also admits other Cloudflare customers](https://developers.cloudflare.com/fundamentals/security/protect-your-origin-server/).) `lk.natuvella.com` is DNS-only, so it is unaffected.
+
+1. Check that **SSL/TLS** → **Overview** is set to **Full** or **Full (strict)**. AOP needs one of them.
+2. Create a CA used only for this, plus a client (leaf) certificate it signs. Cloudflare rejects an uploaded CA, and the leaf needs `basicConstraints=CA:FALSE`:
+
+   ```bash
+   openssl req -x509 -newkey rsa:2048 -nodes -days 1826 -subj "/CN=natuvella origin-pull CA" -keyout aop-ca.key -out aop-ca.crt
+   openssl req -newkey rsa:2048 -nodes -subj "/CN=natuvella origin-pull" -keyout aop-leaf.key -out aop-leaf.csr
+   printf 'basicConstraints=CA:FALSE\nkeyUsage=digitalSignature\nextendedKeyUsage=clientAuth\n' > aop-leaf.ext
+   openssl x509 -req -in aop-leaf.csr -CA aop-ca.crt -CAkey aop-ca.key -CAcreateserial -days 730 -extfile aop-leaf.ext -out aop-leaf.crt
+   ```
+
+3. In Cloudflare: **SSL/TLS** → **Origin Server** → **Authenticated Origin Pulls** → **Zone-level** → **Upload certificate**, and paste `aop-leaf.crt` and `aop-leaf.key`.
+4. Copy `aop-ca.crt` (only the CA certificate, never a key) into a folder NPM's container can read, such as its `/data` volume, for example `/data/custom_ssl/cloudflare-aop-ca.crt`. In NPM, edit the `natuvella.com` proxy host → **Advanced** → **Custom Nginx Configuration**:
+
+   ```nginx
+   ssl_client_certificate /data/custom_ssl/cloudflare-aop-ca.crt;
+   ssl_verify_client optional;
+   ```
+
+5. Turn the **Zone-level** toggle **On** in Cloudflare and check that the site still loads.
+6. Change `optional` to `on` in NPM. Then the `curl --resolve` command above must fail while `https://natuvella.com` still works.
+7. The leaf expires after 730 days. Cloudflare emails 30 and 14 days before; upload a renewed leaf then. Keep `aop-ca.key` offline.
+
 ## Development
 
 ```bash

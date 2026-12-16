@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { appendChatMessage, MAX_CHAT_MESSAGES } from "./chat";
+import {
+  appendChatMessage,
+  decodeChatMessage,
+  encodeChatMessage,
+  MAX_CHAT_LENGTH,
+  MAX_CHAT_MESSAGES,
+} from "./chat";
 
 describe("appendChatMessage", () => {
   it("adds the message at the end", () => {
@@ -19,5 +25,19 @@ describe("appendChatMessage", () => {
     expect(history).toHaveLength(MAX_CHAT_MESSAGES);
     expect(history[0]).toBe(50);
     expect(history.at(-1)).toBe(MAX_CHAT_MESSAGES + 49);
+  });
+});
+
+describe("chat packets", () => {
+  it("round-trips text, trimmed", () => {
+    expect(decodeChatMessage(encodeChatMessage("  héllo 👋 "))).toBe("héllo 👋");
+  });
+
+  it("ignores empty and over-long messages", () => {
+    expect(decodeChatMessage(encodeChatMessage("   "))).toBeNull();
+    expect(decodeChatMessage(encodeChatMessage("x".repeat(MAX_CHAT_LENGTH)))).toHaveLength(
+      MAX_CHAT_LENGTH,
+    );
+    expect(decodeChatMessage(encodeChatMessage("x".repeat(MAX_CHAT_LENGTH + 1)))).toBeNull();
   });
 });
