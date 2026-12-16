@@ -63,6 +63,16 @@ Find the folder with `openssl x509 -in <dir>/live/npm-N/fullchain.pem -noout -ex
 cd /opt/vibevoice && docker compose restart livekit
 ```
 
+**5. Rate limit in Cloudflare.** `natuvella.com` is proxied by Cloudflare, which limits the two API routes per visitor IP so nobody can mint unlimited rooms and tokens (and so free TURN relay). In the dashboard: **Security rules** → **Create rule** → **Rate limiting rules** ([docs](https://developers.cloudflare.com/waf/rate-limiting-rules/create-zone-dashboard/)), then:
+
+- Rule name: `API rate limit`
+- Expression (**Edit expression**): `(http.request.uri.path in {"/api/rooms" "/api/livekit-token"})`
+- With the same characteristics: **IP**
+- When rate exceeds: **20** requests per **10 seconds**
+- Then take action: **Block**, duration **10 seconds**
+
+The free plan allows one such rule, with a fixed 10-second period and block. 20 leaves room for a full reconnect burst (about 6 token requests in the first 10 s after a drop) and several people behind one IP. The room page turns the resulting 429 into "Too many attempts. Wait a few seconds and try again."
+
 ## Development
 
 ```bash

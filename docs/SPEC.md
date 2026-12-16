@@ -64,11 +64,11 @@ Out of scope: accounts, persistence, recording, moderation, hosting LiveKit itse
 | TOK-3 | `displayName` is trimmed and inner whitespace collapsed; length MUST be 1–42 after normalisation; otherwise 400. | U/A |
 | TOK-4 | On success returns `{ token, url }` (200) where `url` is `LIVEKIT_URL`. | A |
 | TOK-5 | The token MUST be a LiveKit JWT signed with the API key/secret, scoped to exactly the derived room, with the display name as `name`, valid for the configured TTL. | U |
-| TOK-6 | Grants MUST be: roomJoin, canPublish, canPublishData, canSubscribe, canUpdateOwnMetadata. No admin, record, or hidden grants. | U |
+| TOK-6 | Grants MUST be: roomJoin, canPublish, canPublishData, canSubscribe. No canUpdateOwnMetadata (it would let people rename themselves past the 42-character limit or pose as someone else), and no admin, record, or hidden grants. | U |
 | TOK-7 | Each token MUST carry a unique participant identity (`<roomName>_<uuid>`). | A |
 | TOK-8 | Any valid (id, key) pair yields a token; the server does not check that the room "exists" (rooms are implicit). A wrong key therefore lands in a different, empty room. | A |
 | TOK-9 | Server errors MUST return 500 with `{ error }` and `no-store`; the message SHOULD be generic. | A (see GAP-3) |
-| TOK-10 | The endpoint SHOULD be rate-limited. | A (see GAP-2) |
+| TOK-10 | `/api/rooms` and `/api/livekit-token` MUST be rate-limited per IP. Done at the edge by a Cloudflare rate-limiting rule (README, server setup step 5); a blocked request gets 429 and the room page says "Too many attempts. Wait a few seconds and try again." | A (see GAP-2) |
 
 ## 7. Home page (`/`)
 
@@ -109,6 +109,7 @@ Out of scope: accounts, persistence, recording, moderation, hosting LiveKit itse
 | LIVE-6 | Leave disconnects and returns to the pre-join form. Unmounting the page disconnects. | M |
 | LIVE-7 | A deliberate server-initiated disconnect (participant removed, room deleted, same identity joined elsewhere) returns the UI to idle and clears participants and screen. | M |
 | LIVE-7a | A lost connection (the client's network or the server going away, including a server restart) does not leave the room: the room view, chat, volumes and deafen stay, a "Connection lost. Reconnecting…" banner counts down, and the mic, screen-share and send controls are disabled. Reconnects are retried for 10 minutes from the drop, first by LiveKit itself (`reconnectPolicy`, resuming the same session) and, if it gives up early, by joining again with a fresh token. After 10 minutes the join form shows "The connection to the room was lost for 10 minutes…" and the session is kept, so a refresh tries again. | B/U |
+| LIVE-7b | A room holds at most 25 people (`room.max_participants` in `deploy/livekit.yaml`). LiveKit refuses a join past that with the same bare error as an unreachable server, so the join form shows "Could not connect to the room. It may be full, or the voice server may be unreachable. Try again in a moment." | B |
 
 ### 8.3 Chat
 
@@ -117,7 +118,7 @@ Out of scope: accounts, persistence, recording, moderation, hosting LiveKit itse
 | CHAT-1 | Messages are sent reliably as UTF-8 data packets with topic `chat`. | M |
 | CHAT-2 | Outgoing messages are trimmed; empty messages are not sent; input max length is 500. | B/M |
 | CHAT-3 | Incoming messages on other topics, empty, or >500 chars are ignored. | M |
-| CHAT-4 | Own messages are shown as "You"; others by display name. History exists only in memory and is lost on leave/reload. | M |
+| CHAT-4 | Own messages are shown as "You"; others by display name. History exists only in memory and is lost on leave/reload. Only the last 200 messages are kept (`lib/chat.ts`), so a flood cannot slow down or exhaust anyone's tab. | U/B |
 | CHAT-5 | Message text MUST be rendered as plain text (no HTML injection). | B |
 
 ## 9. Deployment
@@ -135,7 +136,7 @@ These are requirements above that the implementation does not (fully) meet; they
 | ID | Gap | Affects |
 |----|-----|---------|
 | GAP-1 | ~~Room key in the query string~~ — fixed: the key now lives in the URL fragment (`#key=`). | PRV-7, HOME-3 |
-| GAP-2 | No rate limiting on `/api/livekit-token` or `/api/rooms`. | TOK-10 |
+| GAP-2 | ~~No rate limiting on `/api/livekit-token` or `/api/rooms`.~~ — fixed: Cloudflare rate-limiting rule, 20 requests per 10 s per IP, then blocked for 10 s (README, server setup step 5). | TOK-10 |
 | GAP-3 | ~~500 responses return raw `error.message`~~ — fixed: generic "Unable to create room token."; details go to the server log only. | CFG-4, TOK-9 |
 | GAP-4 | `joinUrl` origin trusts `x-forwarded-host` / `x-forwarded-proto` from the request. | ROOM-6 |
 | GAP-5 | ~~Dockerfile copies a missing `/app/public`~~ — fixed: `npm run build` (prebuild) creates `public/rnnoise/`, so the folder exists in the image build. | DEP-2 |

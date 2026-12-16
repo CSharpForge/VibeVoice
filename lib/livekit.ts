@@ -23,7 +23,9 @@ export async function createLiveKitToken(input: TokenInput): Promise<string> {
     canPublish: true,
     canPublishData: true,
     canSubscribe: true,
-    canUpdateOwnMetadata: true,
+    // No canUpdateOwnMetadata: the client never changes its own name or
+    // metadata, and the grant would let anyone rename themselves past the
+    // 42-character limit or pose as someone else after joining.
   });
 
   return token.toJwt();

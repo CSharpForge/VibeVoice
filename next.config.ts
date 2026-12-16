@@ -7,7 +7,8 @@ const isDev = process.env.NODE_ENV !== "production";
 // is locked down. 'wasm-unsafe-eval' lets the RNNoise noise filter run its
 // WebAssembly (it does not allow eval()). connect-src allows wss:/https:
 // because the LiveKit server URL is a runtime setting that is not known at
-// build time. static.cloudflareinsights.com is Cloudflare's RUM beacon, which
+// build time (dev adds ws:/http: for a local LiveKit; its client checks a
+// refused join over plain HTTP). static.cloudflareinsights.com is Cloudflare's RUM beacon, which
 // Cloudflare injects on the proxied site (enabled 2026-12-09, EU excluded).
 const csp = [
   "default-src 'self'",
@@ -15,7 +16,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "media-src 'self' blob: mediastream:",
-  `connect-src 'self' wss: https:${isDev ? " ws:" : ""}`,
+  `connect-src 'self' wss: https:${isDev ? " ws: http:" : ""}`,
   "font-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",

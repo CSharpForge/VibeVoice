@@ -24,5 +24,6 @@ describe("LiveKit tokens", () => {
     expect(claims.video?.canSubscribe).toBe(true);
     expect(claims.video?.roomRecord).not.toBe(true);
     expect(claims.video?.roomAdmin).not.toBe(true);
+    expect(claims.video?.canUpdateOwnMetadata).not.toBe(true);
   });
 });

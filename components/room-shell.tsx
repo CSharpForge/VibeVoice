@@ -33,6 +33,7 @@ import {
   Track,
 } from "livekit-client";
 import Link from "next/link";
+import { appendChatMessage } from "../lib/chat";
 import { randomName } from "../lib/names";
 import {
   isLostConnection,
@@ -324,6 +325,11 @@ export function RoomShell({
       }),
     });
 
+    if (response.status === 429) {
+      // Cloudflare's rate-limiting rule blocks for 10 seconds.
+      throw new Error("Too many attempts. Wait a few seconds and try again.");
+    }
+
     if (!response.ok) {
       const body = (await response.json().catch(() => null)) as
         | { error?: string }
@@ -341,7 +347,16 @@ export function RoomShell({
 
     roomRef.current = room;
     bindRoomEvents(room);
-    await room.connect(url, token);
+    try {
+      await room.connect(url, token);
+    } catch {
+      // LiveKit refuses a full room (room.max_participants in livekit.yaml)
+      // with the same bare websocket error as an unreachable server, so name
+      // both instead of showing its internal message.
+      throw new Error(
+        "Could not connect to the room. It may be full, or the voice server may be unreachable. Try again in a moment.",
+      );
+    }
     await room.startAudio();
     if (withMic) {
       await enableMicrophone(room);
@@ -560,15 +575,14 @@ export function RoomShell({
         if (!decoded) {
           return;
         }
-        setMessages((current) => [
-          ...current,
-          {
+        setMessages((current) =>
+          appendChatMessage(current, {
             id: crypto.randomUUID(),
             sender: participant?.name || participant?.identity || "Friend",
             text: decoded,
             mine: false,
-          },
-        ]);
+          }),
+        );
       })
       .on(RoomEvent.SignalReconnecting, beginOutage)
       .on(RoomEvent.Reconnecting, beginOutage)
@@ -772,15 +786,14 @@ export function RoomShell({
       reliable: true,
       topic: "chat",
     });
-    setMessages((current) => [
-      ...current,
-      {
+    setMessages((current) =>
+      appendChatMessage(current, {
         id: crypto.randomUUID(),
         sender: displayName.trim() || "You",
         text,
         mine: true,
-      },
-    ]);
+      }),
+    );
     setDraft("");
   }
 

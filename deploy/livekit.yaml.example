@@ -7,6 +7,13 @@ port: 7880          # signalling; Nginx Proxy Manager terminates TLS and forward
 logging:
   level: warn
 
+# Room defaults (https://github.com/livekit/livekit/blob/master/config-sample.yaml).
+# A cap per room, so a leaked link cannot fill one room with bots. Rooms are
+# implicit (created on first join), so LiveKit's default empty/departure timeouts
+# (300 s / 20 s) are kept.
+room:
+  max_participants: 25
+
 rtc:
   tcp_port: 7881    # ICE/TCP fallback, must be reachable directly (not via the proxy)
   udp_port: 7882    # single UDP mux port, must be reachable directly

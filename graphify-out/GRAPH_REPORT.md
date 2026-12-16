@@ -1,16 +1,16 @@
-# Graph Report - VibeVoice  (2026-12-11)
+# Graph Report - VibeVoice  (2026-12-15)
 
 ## Corpus Check
-- 46 files · ~32,871 words
+- 48 files · ~33,523 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 356 nodes · 467 edges · 35 communities (28 shown, 7 thin omitted)
+- 360 nodes · 476 edges · 34 communities (27 shown, 7 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 6 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `7927ba1c`
+- Built from commit: `af095b87`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -22,7 +22,6 @@
 - Natuvella — Feature Specification
 - devDependencies
 - What You Must Do When Invoked
-- ScreenTrack
 - Natuvella
 - scripts
 - layout.tsx
@@ -50,7 +49,7 @@
 ## God Nodes (most connected - your core abstractions)
 1. `RoomShell()` - 32 edges
 2. `compilerOptions` - 16 edges
-3. `bindRoomEvents()` - 13 edges
+3. `bindRoomEvents()` - 14 edges
 4. `Natuvella — Feature Specification` - 12 edges
 5. `What You Must Do When Invoked` - 11 edges
 6. `POST()` - 10 edges
@@ -60,21 +59,21 @@
 10. `graphify reference: extra exports and benchmark` - 8 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `leaveRoom()` --calls--> `clearSession()`  [EXTRACTED]
-  components/room-shell.tsx → lib/session.ts
 - `RoomShell()` --calls--> `loadSession()`  [EXTRACTED]
   components/room-shell.tsx → lib/session.ts
-- `RoomShell()` --calls--> `onSpeakerAudioState()`  [EXTRACTED]
-  components/room-shell.tsx → lib/speaker-audio.ts
-- `RoomShell()` --calls--> `resumeSpeakerAudio()`  [EXTRACTED]
-  components/room-shell.tsx → lib/speaker-audio.ts
 - `beginJoin()` --calls--> `randomName()`  [EXTRACTED]
   components/room-shell.tsx → lib/names.ts
+- `startJoin()` --calls--> `clearSession()`  [EXTRACTED]
+  components/room-shell.tsx → lib/session.ts
+- `startJoin()` --calls--> `saveSession()`  [EXTRACTED]
+  components/room-shell.tsx → lib/session.ts
+- `scheduleRejoin()` --calls--> `retryDelaySince()`  [EXTRACTED]
+  components/room-shell.tsx → lib/reconnect.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (35 total, 7 thin omitted)
+## Communities (34 total, 7 thin omitted)
 
 ### Community 0 - "livekit-token/route.ts"
 Cohesion: 0.16
@@ -89,8 +88,8 @@ Cohesion: 0.12
 Nodes (17): clsx, livekit-server-sdk, lucide-react, next, dependencies, clsx, livekit-client, livekit-server-sdk (+9 more)
 
 ### Community 3 - "room-shell.tsx"
-Cohesion: 0.11
-Nodes (23): metadata, PageProps, ChatMessage, ConnectionState, ParticipantView, startJoin(), TokenResponse, ADJECTIVES (+15 more)
+Cohesion: 0.09
+Nodes (26): ChatMessage, ConnectionState, ParticipantView, leaveRoom(), sendMessage(), ScreenTrack(), onPointerMove(), onWheel() (+18 more)
 
 ### Community 4 - "Natuvella — Feature Specification"
 Cohesion: 0.12
@@ -103,10 +102,6 @@ Nodes (23): eslint, eslint-config-next, jsdom, devDependencies, eslint, eslint-c
 ### Community 6 - "What You Must Do When Invoked"
 Cohesion: 0.08
 Nodes (23): For /graphify add and --watch, For /graphify query, For the commit hook and native CLAUDE.md integration, For --update and --cluster-only, /graphify, Honesty Rules, Interpreter guard for subcommands, Part A - Structural extraction for code files (+15 more)
-
-### Community 7 - "ScreenTrack"
-Cohesion: 0.22
-Nodes (9): ScreenTrack(), onPointerMove(), onWheel(), clampZoom(), INITIAL_ZOOM, MAX_ZOOM, MIN_ZOOM, zoomAt() (+1 more)
 
 ### Community 8 - "Natuvella"
 Cohesion: 0.22
@@ -149,8 +144,8 @@ Cohesion: 0.50
 Nodes (3): For /graphify explain, For /graphify path, graphify reference: query, path, explain
 
 ### Community 21 - "RoomShell"
-Cohesion: 0.13
-Nodes (26): decodeMessage(), micOptions(), RoomShell(), applyMute(), applyMuteToAll(), applyNoiseCancellation(), attemptRejoin(), beginJoin() (+18 more)
+Cohesion: 0.09
+Nodes (35): metadata, PageProps, decodeMessage(), micOptions(), RoomShell(), applyMute(), applyMuteToAll(), applyNoiseCancellation() (+27 more)
 
 ### Community 23 - "graphify reference: incremental update and cluster-only"
 Cohesion: 0.50
@@ -181,11 +176,11 @@ Nodes (6): FINAL_REASONS, isLostConnection(), nextRetryDelayMs(), RECONNECT_WIND
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `RoomShell()` connect `RoomShell` to `HomeShell`, `room-shell.tsx`, `room-shell.audio.test.tsx`?**
-  _High betweenness centrality (0.042) - this node is a cross-community bridge._
+  _High betweenness centrality (0.041) - this node is a cross-community bridge._
 - **Why does `devDependencies` connect `devDependencies` to `scripts`?**
   _High betweenness centrality (0.015) - this node is a cross-community bridge._
 - **Why does `dependencies` connect `dependencies` to `scripts`?**
-  _High betweenness centrality (0.012) - this node is a cross-community bridge._
+  _High betweenness centrality (0.011) - this node is a cross-community bridge._
 - **What connects `metadata`, `viewport`, `jsonLd` to the rest of the system?**
   _150 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `compilerOptions` be split into smaller, more focused modules?**
@@ -193,4 +188,4 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `dependencies` be split into smaller, more focused modules?**
   _Cohesion score 0.11764705882352941 - nodes in this community are weakly interconnected._
 - **Should `room-shell.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.1103448275862069 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.09103840682788052 - nodes in this community are weakly interconnected._
