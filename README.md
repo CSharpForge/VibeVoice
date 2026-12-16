@@ -24,7 +24,7 @@ Run LiveKit OSS separately on your infrastructure. This app only creates short-l
 
 Do not use LiveKit Cloud for this project if the requirement is that no data or metadata leaves your servers. Also make sure your LiveKit deployment uses your own ICE/STUN/TURN configuration. Avoid public STUN services such as Google STUN, and prefer LiveKit's self-hosted TURN setup or your own coturn instance.
 
-The web app does not load remote fonts, CDNs, analytics, or third-party runtime assets.
+The web app's own code does not load remote fonts, CDNs, analytics, or third-party runtime assets. The production site is proxied by Cloudflare, which injects its Web Analytics beacon (`static.cloudflareinsights.com`, reporting to `/cdn-cgi/rum` on the same domain; not injected for EU visitors). The beacon strips the query string and the `#` fragment before sending, so room keys never reach it, but the room id in `/room/<roomId>` does. Cloudflare also terminates TLS for `natuvella.com`, so it sees the token request body, room key included. Both are disclosed on `/privacy`; media and chat go to `lk.natuvella.com` directly and never through Cloudflare.
 
 ## Environment
 

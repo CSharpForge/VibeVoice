@@ -36,9 +36,11 @@ export default function PrivacyPage() {
             room and disappears when they leave or reload.
           </li>
           <li>
-            No cookies, analytics, advertising or third-party scripts, fonts or
-            CDNs. The only thing stored in your browser is the session storage
-            entry described below.
+            No cookies, advertising, tracking across sites, or third-party
+            fonts. The only thing stored in your browser is the session storage
+            entry described below. The website is delivered through Cloudflare,
+            which also adds a small performance-measurement script; both are
+            described under &ldquo;Cloudflare&rdquo; below.
           </li>
         </ul>
 
@@ -90,13 +92,37 @@ export default function PrivacyPage() {
           room keys.
         </p>
 
+        <h2>Cloudflare</h2>
+        <p>
+          The website itself (the pages you load and the requests to create a
+          room or to join one) is delivered through{" "}
+          <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>,
+          which protects it from abuse and limits how many requests one IP
+          address can make. Cloudflare decrypts this traffic to pass it on, so
+          it processes your IP address, browser details and the requests you
+          make. That includes the room key inside the request to join, although
+          it is not in any address. Your voice, screen share, chat and the
+          connection to the media server do not go through Cloudflare.
+        </p>
+        <p>
+          Cloudflare also adds its Web Analytics script, loaded from{" "}
+          <code>static.cloudflareinsights.com</code>, to the pages. It measures
+          how fast pages load and reports the address of the page with
+          everything after <code>?</code> or <code>#</code> removed, so it can
+          include a room id but never the room key. It uses no cookies or other
+          browser storage and does not follow you across sites. Cloudflare does
+          not add it for visitors from the EU. Cloudflare keeps the detailed
+          measurements for seven days and then only a reduced summary.
+        </p>
+
         <h2>Who runs it</h2>
         <p>
           The application and the media server run on infrastructure operated by
-          the site owner. No third-party media, signalling or STUN/TURN service
-          is used, so call data and connection metadata are not sent to other
-          companies. The hosting provider of the server can see network-level
-          traffic metadata, as with any hosted service.
+          the site owner. Apart from Cloudflare, described above, no third-party
+          service is used, and no third-party media, signalling or STUN/TURN
+          service at all, so call data and call connection metadata are not
+          sent to other companies. The hosting provider of the server can see
+          network-level traffic metadata, as with any hosted service.
         </p>
 
         <h2>Your rights and contact</h2>

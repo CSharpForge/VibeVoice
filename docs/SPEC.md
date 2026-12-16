@@ -21,10 +21,10 @@ Out of scope: accounts, persistence, recording, moderation, hosting LiveKit itse
 | PRV-2 | The app MUST NOT use a database or persist rooms, participants, or messages server-side. | review |
 | PRV-3 | The app MUST NOT record audio, screen share, or calls. Issued tokens MUST NOT grant recording or admin rights. | U |
 | PRV-4 | Text chat MUST travel only as LiveKit data packets (topic `chat`) and live only in connected browsers' memory. | M, review |
-| PRV-5 | The app MUST NOT load remote fonts, CDNs, analytics, or other third-party runtime assets. | B (network log) |
+| PRV-5 | The app's own code MUST NOT load remote fonts, CDNs, analytics, or other third-party runtime assets. Exception (decision 2026-12-16): Cloudflare Web Analytics, which Cloudflare injects at the edge on the proxied production site; it MUST stay disclosed on `/privacy` (PRV-8). Its beacon sends the page address without query string or fragment, so the room key never reaches it. | B (network log), review |
 | PRV-6 | Responses carrying credentials (room key, token) MUST send `Cache-Control: no-store`. | A |
 | PRV-7 | The room key MUST NOT be sent to the server except in the token request body. It lives in the URL fragment. | review |
-| PRV-8 | A public privacy notice at `/privacy` MUST describe what is not stored, what is processed, and what servers log. | B |
+| PRV-8 | A public privacy notice at `/privacy` MUST describe what is not stored, what is processed, and what servers log, and MUST name Cloudflare as the proxy for the website (it terminates TLS and so sees the join request, room key included) and its Web Analytics script. | B |
 | PRV-9 | LiveKit logs at `warn` and container logs are size-capped so IPs and timestamps rotate out quickly. | review (deploy/) |
 
 ## 3. Configuration
