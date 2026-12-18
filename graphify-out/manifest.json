@@ -174,9 +174,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797440199.7865891,
-    "seen": 1797440598.2486794,
-    "ast_hash": "36c149d48d602b69cf6e17918a0b9b41",
+    "mtime": 1797634501.688429,
+    "seen": 1797634720.3426826,
+    "ast_hash": "d333a6798b53a7c14def50e74fe45e7f",
     "semantic_hash": ""
   },
   "components/room-shell.audio.test.tsx": {
@@ -186,21 +186,21 @@
     "semantic_hash": ""
   },
   "deploy/deploy.sh": {
-    "mtime": 1796462638.6043973,
-    "seen": 1796648576.4214597,
-    "ast_hash": "f27b5392185b0d5aea8d9e573715f166",
+    "mtime": 1797634491.7350924,
+    "seen": 1797634720.3425634,
+    "ast_hash": "32c838dc99b1df42c79527ad6075e983",
     "semantic_hash": ""
   },
   "deploy/docker-compose.yml": {
-    "mtime": 1797393811.2488778,
-    "seen": 1797394586.8409057,
-    "ast_hash": "a16a9020e480e4dddfc56953f79e54d9",
+    "mtime": 1797634491.735646,
+    "seen": 1797634720.3426855,
+    "ast_hash": "89095df5ef577b4ffaf4fb44715c235f",
     "semantic_hash": ""
   },
   "docs/SPEC.md": {
-    "mtime": 1797440587.1755648,
-    "seen": 1797440598.2486835,
-    "ast_hash": "441cdae7e2ea2bcb7022f4c3079c5a67",
+    "mtime": 1797634501.6893146,
+    "seen": 1797634720.3426878,
+    "ast_hash": "2188e3f2132e06032406253f4fd9f602",
     "semantic_hash": ""
   },
   "lib/zoom.test.ts": {

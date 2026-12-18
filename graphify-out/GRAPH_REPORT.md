@@ -1,7 +1,7 @@
-# Graph Report - VibeVoice  (2026-12-16)
+# Graph Report - VibeVoice  (2026-12-18)
 
 ## Corpus Check
-- 64 files · ~42,711 words
+- 64 files · ~42,899 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -10,7 +10,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `aa42da75`
+- Built from commit: `8d04582a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
