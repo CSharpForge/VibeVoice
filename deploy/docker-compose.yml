@@ -6,8 +6,8 @@
 
 services:
   vibevoice:
-    build: ./src
-    image: vibevoice:latest
+    # Private image on the GitHub Container Registry, pushed by deploy/deploy.sh.
+    image: ghcr.io/csharpforge/vibevoice:latest
     container_name: vibevoice
     restart: unless-stopped
     logging:

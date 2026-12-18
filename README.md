@@ -39,7 +39,7 @@ Copy `.env.example` to `.env.local` for local development and set:
 
 ## Server setup that `deploy/deploy.sh` does not do
 
-`deploy.sh` ships the app image, `docker-compose.yml` and `livekit.yaml`. These steps live only on the server, so repeat them on a new machine (all as root, on the Docker host).
+`deploy.sh` builds the app image here, pushes it to the private GitHub Container Registry (`ghcr.io/csharpforge/vibevoice`, tagged with the commit and `latest`), copies `docker-compose.yml` and `livekit.yaml`, and has the server pull the image. Both machines need a one-time `docker login ghcr.io -u CSharpForge` with a classic personal access token (`write:packages` here, `read:packages` on the server; GitHub's registry does not accept fine-grained tokens). These steps live only on the server, so repeat them on a new machine (all as root, on the Docker host).
 
 **1. UDP receive buffer.** LiveKit asks for a 5 MB UDP buffer; Linux defaults to about 0.2 MB and LiveKit logs "UDP receive buffer is too small".
 

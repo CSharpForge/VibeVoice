@@ -7,11 +7,12 @@
 # What it does, in order:
 #   1. (optional) lint + typecheck + unit tests locally
 #   2. builds the linux/amd64 image locally with buildx (the server's Docker has no buildx)
+#      and pushes it to the private GitHub Container Registry as $IMAGE_REPO:<commit> and :latest
 #   3. first run only: creates $DEPLOY_DIR and generates .env secrets ON THE SERVER
 #      (an existing .env is never touched, and secrets are never printed)
 #   4. copies docker-compose.yml + livekit.yaml to the server (restarts LiveKit if its config changed)
-#   5. streams the image over SSH (`docker save | ssh docker load`; the server has no SFTP/registry)
-#   6. `docker compose up -d --no-build`, waits for the app to be healthy, checks it runs the new image
+#   5. the server pulls the new image from ghcr.io (`docker compose pull`)
+#   6. `docker compose up -d`, waits for the app to be healthy, checks it runs the new image
 #   7. removes the previous vibevoice image, only if nothing uses it
 #
 # It does NOT touch Nginx Proxy Manager. The hosts natuvella.com (-> vibevoice:3000) and
@@ -20,13 +21,17 @@
 # Overrides (environment variables):
 #   DEPLOY_HOST    SSH target                (default 192.168.0.200)
 #   DEPLOY_DIR     directory on the server   (default /opt/vibevoice)
-#   DOCKER_CONFIG  local docker config dir   (only if ~/.docker is unusable)
+#
+# Both machines must be logged in to ghcr.io once, with a classic personal access token of the
+# CSharpForge account (write:packages here, read:packages on the server):
+#   docker login ghcr.io -u CSharpForge
 
 set -euo pipefail
 
 DEPLOY_HOST="${DEPLOY_HOST:-192.168.0.200}"
 DEPLOY_DIR="${DEPLOY_DIR:-/opt/vibevoice}"
-IMAGE="vibevoice:latest"
+IMAGE_REPO="ghcr.io/csharpforge/vibevoice"
+IMAGE="$IMAGE_REPO:latest"
 SERVICE="vibevoice"
 SSH_OPTS=(-o BatchMode=yes -o ConnectTimeout=10)
 
@@ -34,7 +39,7 @@ SKIP_TESTS=0
 for arg in "$@"; do
   case "$arg" in
     --skip-tests) SKIP_TESTS=1 ;;
-    -h|--help) sed -n '2,24p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,28p' "$0"; exit 0 ;;
     *) echo "Unknown option: $arg (try --help)" >&2; exit 2 ;;
   esac
 done
@@ -51,6 +56,8 @@ command -v docker >/dev/null || die "docker is not installed locally"
 docker buildx version >/dev/null 2>&1 || die "docker buildx is not available locally"
 remote 'docker compose version >/dev/null' \
   || die "cannot reach $DEPLOY_HOST over SSH, or docker compose is missing there"
+grep -q '"ghcr.io"' "${DOCKER_CONFIG:-$HOME/.docker}/config.json" 2>/dev/null \
+  || die "not logged in to ghcr.io locally: docker login ghcr.io -u CSharpForge"
 [ -f deploy/docker-compose.yml ] || die "deploy/docker-compose.yml is missing"
 [ -f deploy/livekit.yaml ] || die "deploy/livekit.yaml is missing (it is git-ignored because it holds your public IP): cp deploy/livekit.yaml.example deploy/livekit.yaml and edit it"
 echo "target: $DEPLOY_HOST:$DEPLOY_DIR"
@@ -65,10 +72,17 @@ else
   step "Skipping tests (--skip-tests)"
 fi
 
-step "Building $IMAGE for linux/amd64"
-docker buildx build --platform linux/amd64 --load -t "$IMAGE" .
+COMMIT="$(git rev-parse --short=12 HEAD)"
+[ -z "$(git status --porcelain)" ] || COMMIT="$COMMIT-dirty"
+
+step "Building $IMAGE_REPO:$COMMIT for linux/amd64"
+docker buildx build --platform linux/amd64 --load -t "$IMAGE_REPO:$COMMIT" -t "$IMAGE" .
 NEW_ID="$(docker image inspect "$IMAGE" --format '{{.Id}}')"
 echo "new image: $NEW_ID"
+
+step "Pushing to ghcr.io (private)"
+docker push "$IMAGE_REPO:$COMMIT"
+docker push "$IMAGE"
 
 step "Preparing $DEPLOY_DIR on the server"
 remote "DEPLOY_DIR='$DEPLOY_DIR' bash -s" <<'REMOTE'
@@ -92,15 +106,13 @@ tar czf - -C deploy docker-compose.yml livekit.yaml | remote "tar xzf - -C '$DEP
 
 OLD_ID="$(remote "docker image inspect '$IMAGE' --format '{{.Id}}' 2>/dev/null || true")"
 
-step "Shipping image to the server (docker save | ssh docker load)"
-docker save "$IMAGE" | remote 'docker load'
-
-step "Starting containers"
+step "Pulling the image on the server and starting containers"
 remote "DEPLOY_DIR='$DEPLOY_DIR' bash -s" <<'REMOTE'
 set -euo pipefail
 cd "$DEPLOY_DIR"
 docker compose config -q
-docker compose up -d --no-build
+docker compose pull vibevoice || { echo "pull failed: is the server logged in to ghcr.io? (docker login ghcr.io -u CSharpForge)" >&2; exit 1; }
+docker compose up -d
 # Compose does not notice edits to the bind-mounted livekit.yaml, so restart LiveKit when it changed.
 NEW_SUM="$(sha256sum livekit.yaml | cut -d' ' -f1)"
 OLD_SUM="$(cat .livekit.yaml.sha 2>/dev/null || true)"

@@ -13,6 +13,8 @@ COPY . .
 RUN npm run build
 
 FROM node:24-alpine AS runner
+# Links the ghcr.io package to the repository (it stays private).
+LABEL org.opencontainers.image.source=https://github.com/CSharpForge/VibeVoice
 WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1

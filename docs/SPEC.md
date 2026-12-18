@@ -144,6 +144,7 @@ Out of scope: accounts, persistence, recording, hosting LiveKit itself. Moderati
 | DEP-1 | `npm run build` produces a Next.js standalone output; `poweredByHeader` disabled. | build |
 | DEP-2 | The Dockerfile builds a multi-stage image (ARM64 supported via buildx), runs as a non-root user, listens on port 3000. | docker build |
 | DEP-3 | The container needs only the env vars in §3. | review |
+| DEP-6 | `deploy/deploy.sh` pushes the image to the private registry `ghcr.io/csharpforge/vibevoice` (tags: short commit id and `latest`); the server pulls it from there. The image carries no secrets (they stay in the server's `.env`). | deploy |
 | DEP-4 | `GET /api/health` answers `{ "ok": true }` without touching configuration; the compose healthcheck uses it. | A |
 | DEP-5 | Requests for `natuvella.com` that bypass Cloudflare MUST be refused at the proxy (zone-level Authenticated Origin Pulls, README server setup step 6), so the rate limit in TOK-10 cannot be skipped. | manual (see GAP-11) |
 
