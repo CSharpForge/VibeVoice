@@ -1,15 +1,21 @@
 # Natuvella + LiveKit OSS, for a server that already runs Nginx Proxy Manager
 # in the compose project "nginx-proxy" (network: nginx-proxy_default).
+# Runs as /opt/vibevoice/compose.yml, copied there with livekit.yaml by deploy/deploy.sh.
 #
 # Container logs are capped (json-file, 2 x 5 MB) so they rotate quickly.
 # Secrets live in ./.env (never committed): APP_SECRET, LK_API_KEY, LK_API_SECRET.
 
+name: vibevoice
+
 services:
   vibevoice:
-    # Private image on the GitHub Container Registry, pushed by deploy/deploy.sh.
-    image: ghcr.io/csharpforge/vibevoice:latest
+    # Built by GitHub Actions (.github/workflows/image.yml); IMAGE_TAG is the deployed commit,
+    # kept in /opt/vibevoice/.env by deploy/deploy.sh.
+    image: ghcr.io/csharpforge/vibevoice:${IMAGE_TAG:?set by deploy/deploy.sh}
     container_name: vibevoice
     restart: unless-stopped
+    labels:
+      com.centurylinklabs.watchtower.enable: "false"
     logging:
       driver: json-file
       options:
@@ -25,7 +31,15 @@ services:
     networks:
       - proxy
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      test:
+        [
+          "CMD",
+          "wget",
+          "-q",
+          "-O",
+          "/dev/null",
+          "http://127.0.0.1:3000/api/health",
+        ]
       interval: 30s
       timeout: 5s
       retries: 3
@@ -36,6 +50,8 @@ services:
     image: livekit/livekit-server:v1.14.1
     container_name: livekit
     restart: unless-stopped
+    labels:
+      com.centurylinklabs.watchtower.enable: "false"
     logging:
       driver: json-file
       options:

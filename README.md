@@ -15,7 +15,7 @@ Private, ephemeral voice rooms for a self-hosted LiveKit OSS deployment.
 - Calls are encrypted in transit but not end-to-end encrypted: the LiveKit server can technically access media while relaying it.
 - The room key is sent to the app only in the token request body (never in the URL the server sees); it is used to derive the private room name and is not stored or logged.
 
-A public notice lives at `/privacy`. Set `PRIVACY_CONTACT` (an email address) in `/opt/vibevoice/.env` on the server to show a contact line on it. Nginx Proxy Manager's default logrotate keeps access logs about 5 weeks and error logs about 10 weeks, which is what the notice states (change the notice if you change that); LiveKit logs at `warn` and container logs are size-capped in `deploy/docker-compose.yml`.
+A public notice lives at `/privacy`. Set `PRIVACY_CONTACT` (an email address) in `/opt/vibevoice/.env` on the server to show a contact line on it. Nginx Proxy Manager's default logrotate keeps access logs about 5 weeks and error logs about 10 weeks, which is what the notice states (change the notice if you change that); LiveKit logs at `warn` and container logs are size-capped in `deploy/compose.yml`.
 
 The app still depends on your infrastructure. Disable or minimize ingress, proxy, and LiveKit logs if IP addresses and timestamps are also considered sensitive in your threat model.
 
@@ -39,7 +39,9 @@ Copy `.env.example` to `.env.local` for local development and set:
 
 ## Server setup that `deploy/deploy.sh` does not do
 
-`deploy.sh` builds the app image here, pushes it to the private GitHub Container Registry (`ghcr.io/csharpforge/vibevoice`, tagged with the commit and `latest`), copies `docker-compose.yml` and `livekit.yaml`, and has the server pull the image. Both machines need a one-time `docker login ghcr.io -u CSharpForge` with a classic personal access token (`write:packages` here, `read:packages` on the server; GitHub's registry does not accept fine-grained tokens). These steps live only on the server, so repeat them on a new machine (all as root, on the Docker host).
+`deploy/deploy.sh` uses the shared deploy script of CSharpForge/app-deploy (checked out at `~/Desktop/Projects/app-deploy`; settings in `deploy/app.conf`). It runs lint, typecheck and unit tests, pushes the commit, waits for GitHub Actions (`.github/workflows/image.yml`) to build `ghcr.io/csharpforge/vibevoice:<commit>` and `:latest`, copies `compose.yml` and `livekit.yaml` to `/opt/vibevoice`, starts the image of that commit (restarting LiveKit when `livekit.yaml` changed), waits until it is healthy (going back to the previous release if not) and checks `https://natuvella.com/api/health`. `deploy/deploy.sh --rollback` switches back to the previous release, `--status` shows what runs. The server needs a one-time `docker login ghcr.io -u CSharpForge` with a classic personal access token with `read:packages` (GitHub's registry does not accept fine-grained tokens). These steps live only on the server, so repeat them on a new machine (all as root, on the Docker host).
+
+**0. Secrets.** Create `/opt/vibevoice/.env` (mode 600) once with `APP_SECRET`, `LK_API_KEY` and `LK_API_SECRET`, for example `printf 'APP_SECRET=%s\nLK_API_KEY=%s\nLK_API_SECRET=%s\n' "$(openssl rand -hex 32)" "API$(openssl rand -hex 6)" "$(openssl rand -hex 32)"`. The deploy script adds `IMAGE_TAG` and `PREVIOUS_IMAGE_TAG` to the same file and leaves the other lines alone.
 
 **1. UDP receive buffer.** LiveKit asks for a 5 MB UDP buffer; Linux defaults to about 0.2 MB and LiveKit logs "UDP receive buffer is too small".
 
