@@ -23,7 +23,8 @@ import {
   encodeChatMessage,
 } from "../lib/chat";
 import { randomName } from "../lib/names";
-import { HOST_ATTRIBUTE, parseRoomState, type RoomState } from "../lib/room-state";
+import { hostClaimDelay, type PresentParticipant } from "../lib/host";
+import { EMPTY_ROOM_STATE, parseRoomState, type RoomState } from "../lib/room-state";
 import {
   isLostConnection,
   outageStartedAt,
@@ -59,7 +60,6 @@ import { useRemoteAudio } from "./room/use-remote-audio";
 type ConnectionState = "idle" | "connecting" | "connected" | "error";
 
 type TokenResponse = {
-  host?: boolean;
   token: string;
   url: string;
 };
@@ -100,12 +100,15 @@ export function RoomShell({
   const audio = useRemoteAudio();
   const [speakerBlocked, setSpeakerBlocked] = useState(false);
   const [roomKey, setRoomKey] = useState("");
-  // From the host link (#key=…&host=…); never part of invite links.
-  const [hostKey, setHostKey] = useState("");
-  const [isHost, setIsHost] = useState(false);
-  // The host's decisions, from the LiveKit room's metadata.
-  const [roomState, setRoomState] = useState<RoomState>({ locked: false, removed: [] });
-  const roomStateRef = useRef<RoomState>({ locked: false, removed: [] });
+  // Who the host is and what they decided, from the LiveKit room's metadata.
+  // The first person to join becomes host (lib/host.ts); nobody else asks.
+  const [roomState, setRoomState] = useState<RoomState>(EMPTY_ROOM_STATE);
+  const roomStateRef = useRef<RoomState>(EMPTY_ROOM_STATE);
+  // Our own participant identity in the room, "" while not in one.
+  const [localIdentity, setLocalIdentity] = useState("");
+  const isHost = roomState.host !== null && roomState.host === localIdentity;
+  // Waits to take over as host from a host who left (see considerHostClaim).
+  const hostClaimTimerRef = useRef<number | undefined>(undefined);
   // The token of our last join, so a rejoin comes back as the same person
   // (same identity: volumes stay, and a locked room lets us back in).
   const lastTokenRef = useRef<string | undefined>(undefined);
@@ -198,6 +201,7 @@ export function RoomShell({
     return () => {
       credentialsRef.current = null;
       window.clearTimeout(retryTimerRef.current);
+      window.clearTimeout(hostClaimTimerRef.current);
       void roomRef.current?.disconnect(true);
       roomRef.current = null;
     };
@@ -231,7 +235,7 @@ export function RoomShell({
 
   function joinRoom(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    return beginJoin({ roomKey, displayName, hostKey: hostKey || undefined });
+    return beginJoin({ roomKey, displayName });
   }
 
   async function beginJoin(given: SavedSession) {
@@ -259,7 +263,7 @@ export function RoomShell({
 
   async function startJoin(
     withMic: boolean,
-    credentials: SavedSession = { roomKey, displayName, hostKey: hostKey || undefined },
+    credentials: SavedSession = { roomKey, displayName },
   ) {
     resumeSpeakerAudio();
     setMicIntro(false);
@@ -293,7 +297,6 @@ export function RoomShell({
         roomId,
         roomKey: credentials.roomKey,
         displayName: credentials.displayName,
-        hostKey: credentials.hostKey,
         previousToken: lastTokenRef.current ?? credentials.token,
       }),
     });
@@ -310,10 +313,8 @@ export function RoomShell({
       throw new Error(body?.error ?? "Unable to join this room.");
     }
 
-    const { token, url, host } = (await response.json()) as TokenResponse;
+    const { token, url } = (await response.json()) as TokenResponse;
     lastTokenRef.current = token;
-    isHostRef.current = host === true;
-    setIsHost(host === true);
     const room = new Room({
       adaptiveStream: { pixelDensity: "screen" },
       dynacast: true,
@@ -336,6 +337,7 @@ export function RoomShell({
         "Could not connect to the room. It may be full, or the voice server may be unreachable. Try again in a moment.",
       );
     }
+    setLocalIdentity(room.localParticipant.identity);
     applyRoomState(room.metadata);
     await room.startAudio();
     if (withMic) {
@@ -366,6 +368,7 @@ export function RoomShell({
     stopReconnecting();
     tonesReadyRef.current = true;
     refreshParticipants(room);
+    considerHostClaim(room);
   }
 
   // LiveKit gave up on the old session: join again with a fresh token, as long
@@ -434,6 +437,8 @@ export function RoomShell({
     setMessages([]);
     chatLimits.incoming.reset();
     chatLimits.outgoing.reset();
+    window.clearTimeout(hostClaimTimerRef.current);
+    setLocalIdentity("");
     applyRoomState(undefined);
     setNotice("");
     audio.reset();
@@ -485,12 +490,15 @@ export function RoomShell({
           playJoinTone();
         }
         refreshParticipants(room);
+        considerHostClaim(room);
       })
       .on(RoomEvent.ParticipantDisconnected, () => {
         if (tonesReadyRef.current && !audio.isDeafened()) {
           playLeaveTone();
         }
         refreshParticipants(room);
+        // If that was the host, whoever has been here longest takes over.
+        considerHostClaim(room);
       })
       .on(RoomEvent.ActiveSpeakersChanged, () => refreshParticipants(room))
       .on(RoomEvent.AudioPlaybackStatusChanged, () =>
@@ -673,7 +681,7 @@ export function RoomShell({
         isLocal: participant.identity === room.localParticipant.identity,
         isSpeaking: active.has(participant.identity),
         isSharing: participant.isScreenShareEnabled,
-        isHost: participant.attributes?.[HOST_ATTRIBUTE] === "1",
+        isHost: participant.identity === roomStateRef.current.host,
         micOn: participant.isMicrophoneEnabled,
       })),
     );
@@ -745,19 +753,82 @@ export function RoomShell({
   function applyRoomState(metadata: string | undefined) {
     const next = parseRoomState(metadata);
     roomStateRef.current = next;
+    const room = roomRef.current;
+    isHostRef.current =
+      next.host !== null && next.host === room?.localParticipant.identity;
     setRoomState(next);
+    if (room) {
+      // The crown follows the host.
+      refreshParticipants(room);
+      considerHostClaim(room);
+    }
   }
 
-  // Host actions go through the app server, which checks the host key and
-  // uses LiveKit's server API (app/api/moderate). Lock changes reach every
+  // Everyone in the room as we see it, with when they joined.
+  function presentParticipants(room: Room): PresentParticipant[] {
+    return [room.localParticipant, ...Array.from(room.remoteParticipants.values())].map(
+      (participant) => ({
+        identity: participant.identity,
+        joinedAtSeconds: Math.floor(
+          (participant.joinedAt?.getTime() ?? Date.now()) / 1000,
+        ),
+      }),
+    );
+  }
+
+  // The first person to join a room becomes its host, and when the host
+  // leaves, whoever has been in the room the longest takes over (lib/host.ts).
+  // Run whenever who is here or who is host changes; only the one person it
+  // applies to asks the server, which checks the same rule. A host who
+  // disappeared gets a few seconds to come back (a page reload) first.
+  function considerHostClaim(room: Room) {
+    window.clearTimeout(hostClaimTimerRef.current);
+    if (room !== roomRef.current || outageStartRef.current !== null) {
+      return;
+    }
+    const delay = hostClaimDelay(
+      roomStateRef.current,
+      presentParticipants(room),
+      room.localParticipant.identity,
+    );
+    if (delay === null) {
+      return;
+    }
+    hostClaimTimerRef.current = window.setTimeout(() => {
+      if (
+        room === roomRef.current &&
+        outageStartRef.current === null &&
+        hostClaimDelay(
+          roomStateRef.current,
+          presentParticipants(room),
+          room.localParticipant.identity,
+        ) !== null
+      ) {
+        // Quietly: if someone else got there first, the metadata says so.
+        void postModeration("claim").catch(() => undefined);
+      }
+    }, delay);
+  }
+
+  function postModeration(
+    action: "claim" | "lock" | "unlock" | "remove" | "mute",
+    identity?: string,
+  ) {
+    return fetch("/api/moderate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      // Our room token proves who is asking; the server checks that we are
+      // the host (or, for claim, that we may become host).
+      body: JSON.stringify({ roomId, roomKey, token: lastTokenRef.current, action, identity }),
+    });
+  }
+
+  // Host actions go through the app server, which checks that we are the host
+  // and uses LiveKit's server API (app/api/moderate). Lock changes reach every
   // tab, this one included, as a room metadata change.
   async function moderate(action: "lock" | "unlock" | "remove" | "mute", identity?: string) {
     try {
-      const response = await fetch("/api/moderate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ roomId, roomKey, hostKey, action, identity }),
-      });
+      const response = await postModeration(action, identity);
       if (!response.ok) {
         const body = (await response.json().catch(() => null)) as { error?: string } | null;
         setNotice(
@@ -908,7 +979,6 @@ export function RoomShell({
     if (fromHash) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setRoomKey(fromHash);
-      setHostKey(fragment.get("host") ?? "");
       window.history.replaceState(
         null,
         "",
@@ -922,7 +992,6 @@ export function RoomShell({
       autoJoinedRef.current = true;
       setRoomKey(saved.roomKey);
       setDisplayName(saved.displayName);
-      setHostKey(saved.hostKey ?? "");
       void (saved.listenOnly ? startJoin(false, saved) : beginJoin(saved));
     }
     // Runs once on load. beginJoin only uses the credentials passed to it.

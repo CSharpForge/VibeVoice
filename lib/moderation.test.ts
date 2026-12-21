@@ -19,20 +19,23 @@ const config: AppConfig = {
 };
 
 describe("room state", () => {
-  it("reads missing or broken metadata as an open room", () => {
-    expect(parseRoomState(undefined)).toEqual({ locked: false, removed: [] });
-    expect(parseRoomState("not json")).toEqual({ locked: false, removed: [] });
-    expect(parseRoomState('{"locked":"yes","removed":[1,"a"]}')).toEqual({
+  it("reads missing or broken metadata as an open room with no host", () => {
+    expect(parseRoomState(undefined)).toEqual({ locked: false, removed: [], host: null });
+    expect(parseRoomState("not json")).toEqual({ locked: false, removed: [], host: null });
+    expect(parseRoomState('{"locked":"yes","removed":[1,"a"],"host":7}')).toEqual({
       locked: false,
       removed: ["a"],
+      host: null,
     });
+    expect(parseRoomState(`{"host":"${"x".repeat(201)}"}`).host).toBeNull();
   });
 
   it("round-trips and keeps only the latest removed identities", () => {
     const removed = Array.from({ length: MAX_REMOVED + 5 }, (_, i) => `p${i}`);
-    const state = parseRoomState(serializeRoomState({ locked: true, removed }));
+    const state = parseRoomState(serializeRoomState({ locked: true, removed, host: "h" }));
 
     expect(state.locked).toBe(true);
+    expect(state.host).toBe("h");
     expect(state.removed).toHaveLength(MAX_REMOVED);
     expect(state.removed.at(-1)).toBe(`p${MAX_REMOVED + 4}`);
   });

@@ -1,8 +1,6 @@
 import { AccessToken } from "livekit-server-sdk";
 import crypto from "node:crypto";
 
-import { HOST_ATTRIBUTE } from "./room-state";
-
 export type TokenInput = {
   apiKey: string;
   apiSecret: string;
@@ -10,9 +8,6 @@ export type TokenInput = {
   name: string;
   roomName: string;
   ttlSeconds: number;
-  // Marks the room's host for everyone (participant attribute host = "1").
-  // Set only by the server; clients cannot change their own attributes.
-  isHost?: boolean;
 };
 
 export async function createLiveKitToken(input: TokenInput): Promise<string> {
@@ -20,7 +15,6 @@ export async function createLiveKitToken(input: TokenInput): Promise<string> {
     identity: input.identity,
     name: input.name,
     ttl: input.ttlSeconds,
-    attributes: input.isHost ? { [HOST_ATTRIBUTE]: "1" } : undefined,
   });
 
   token.addGrant({

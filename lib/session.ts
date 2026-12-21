@@ -6,10 +6,8 @@ export type SavedSession = {
   displayName: string;
   // Joined without a microphone, so a refresh does not ask for one again.
   listenOnly?: boolean;
-  // Joined from the host link, so a refresh keeps the host controls.
-  hostKey?: string;
   // The last LiveKit token, so a refresh comes back as the same person
-  // (needed to get back into a room the host has locked).
+  // (needed to get back into a room the host has locked, and to stay host).
   token?: string;
 };
 
@@ -38,9 +36,6 @@ export function loadSession(roomId: string): SavedSession | null {
           roomKey: parsed.roomKey,
           displayName: parsed.displayName,
           listenOnly: parsed.listenOnly === true,
-          ...(typeof parsed.hostKey === "string" && parsed.hostKey
-            ? { hostKey: parsed.hostKey }
-            : {}),
           ...(typeof parsed.token === "string" && parsed.token
             ? { token: parsed.token }
             : {}),

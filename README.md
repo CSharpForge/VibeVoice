@@ -10,8 +10,8 @@ Private, ephemeral voice rooms for a self-hosted LiveKit OSS deployment.
 - No stored text messages.
 - No audio, screen-share, or call recording in the app.
 - Text chat is sent through LiveKit data packets and only lives in connected browser memory.
-- No cookies. The only browser storage is a `sessionStorage` entry (display name, room key, listen-only flag, the last LiveKit token and, for the host, the host key) that lets a reload rejoin the room as the same person; it is erased on leaving and discarded when the tab closes.
-- Moderation without accounts: creating a room also returns a host key, an HMAC of the room id and key under `APP_SECRET`, so nothing is stored. The host link (`#key=…&host=…`) lets its holder lock the room, mute someone's microphone and remove someone, through `POST /api/moderate`, which uses LiveKit's server API. The lock and the list of removed participant ids live in the LiveKit room's metadata, in LiveKit's memory, and vanish with the room.
+- No cookies. The only browser storage is a `sessionStorage` entry (display name, room key, listen-only flag, and the last LiveKit token) that lets a reload rejoin the room as the same person; it is erased on leaving and discarded when the tab closes.
+- Moderation without accounts: the first person to join a room becomes its host, and can lock the room, mute someone's microphone and remove someone, through `POST /api/moderate`, which uses LiveKit's server API. The host proves who they are with their LiveKit token; there is no host key or host link. When the host leaves, whoever has been in the room the longest takes over after a 10-second grace period (so a host who reloads the page keeps the role). The host, the lock and the list of removed participant ids live in the LiveKit room's metadata, in LiveKit's memory, and vanish with the room.
 - Calls are encrypted in transit but not end-to-end encrypted: the LiveKit server can technically access media while relaying it.
 - The room key is sent to the app only in the token request body (never in the URL the server sees); it is used to derive the private room name and is not stored or logged.
 
