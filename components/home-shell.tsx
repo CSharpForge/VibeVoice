@@ -10,7 +10,9 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+import { describeLiveStats, isLiveStats, type LiveStats } from "@/lib/stats";
 
 type CreatedRoom = {
   roomId: string;
@@ -19,6 +21,67 @@ type CreatedRoom = {
 };
 
 const REPO_URL = "https://github.com/CSharpForge/VibeVoice";
+
+// How often the home page refreshes the live count while the tab is visible.
+const LIVE_STATS_INTERVAL_MS = 15_000;
+
+/**
+ * Rooms open and people in them right now, from GET /api/stats. Refreshed
+ * every 15 seconds while the page is visible and as soon as it is shown
+ * again; null until the first answer, or when the count is unavailable.
+ */
+function useLiveStats(): LiveStats | null {
+  const [stats, setStats] = useState<LiveStats | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    let timer: ReturnType<typeof setInterval> | undefined;
+
+    async function refresh() {
+      try {
+        const response = await fetch("/api/stats", { cache: "no-store" });
+        const body: unknown = response.ok ? await response.json() : null;
+        if (!cancelled) {
+          setStats(isLiveStats(body) ? body : null);
+        }
+      } catch {
+        if (!cancelled) {
+          setStats(null);
+        }
+      }
+    }
+
+    function start() {
+      if (timer === undefined) {
+        void refresh();
+        timer = setInterval(refresh, LIVE_STATS_INTERVAL_MS);
+      }
+    }
+
+    function stop() {
+      clearInterval(timer);
+      timer = undefined;
+    }
+
+    function onVisibilityChange() {
+      if (document.visibilityState === "visible") {
+        start();
+      } else {
+        stop();
+      }
+    }
+
+    onVisibilityChange();
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      cancelled = true;
+      stop();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, []);
+
+  return stats;
+}
 
 /** The GitHub mark from GitHub's Primer Octicons (mark-github-16, MIT). */
 function GitHubMark() {
@@ -40,6 +103,7 @@ export function HomeShell() {
   const [isCreating, setIsCreating] = useState(false);
   const [notice, setNotice] = useState("");
   const appName = process.env.NEXT_PUBLIC_APP_NAME ?? "Natuvella";
+  const liveStats = useLiveStats();
 
   async function createPrivateRoom() {
     setIsCreating(true);
@@ -106,6 +170,15 @@ export function HomeShell() {
           <span>{appName}</span>
         </div>
         <div className="topbar-actions">
+          {liveStats ? (
+            <div
+              className={liveStats.rooms > 0 ? "live-chip active" : "live-chip"}
+              title="Open rooms and people in them right now. Updates every 15 seconds."
+            >
+              <span aria-hidden="true" className="live-dot" />
+              {describeLiveStats(liveStats)}
+            </div>
+          ) : null}
           <div className="privacy-chip">
             <ShieldCheck size={16} />
             Ephemeral by default

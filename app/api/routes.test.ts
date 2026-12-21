@@ -37,6 +37,7 @@ vi.mock("livekit-server-sdk", async (importOriginal) => {
 const { POST: token } = await import("./livekit-token/route");
 const { POST: moderate } = await import("./moderate/route");
 const { POST: rooms } = await import("./rooms/route");
+const { GET: stats } = await import("./stats/route");
 
 const ROOM_ID = "room_12345";
 const ROOM_KEY = "key_123456789012345";
@@ -116,6 +117,36 @@ describe("POST /api/rooms", () => {
   it("returns only the room's id and key, no host key", async () => {
     const created = (await (await rooms()).json()) as Record<string, string>;
     expect(Object.keys(created).sort()).toEqual(["roomId", "roomKey"]);
+  });
+});
+
+describe("GET /api/stats", () => {
+  it("counts open rooms and the people in them, and caches briefly", async () => {
+    vi.useFakeTimers();
+    try {
+      livekit.listRooms.mockResolvedValueOnce([
+        { name: ROOM_NAME, metadata: "", numParticipants: 2 },
+        { name: "room_other", metadata: "", numParticipants: 1 },
+        { name: "room_empty", metadata: "", numParticipants: 0 },
+      ]);
+      const first = await stats();
+      expect(first.status).toBe(200);
+      expect(first.headers.get("Cache-Control")).toBe("no-store");
+      expect(await first.json()).toEqual({ rooms: 2, people: 3 });
+
+      // Within 5 seconds the same answer is served without asking LiveKit.
+      await stats();
+      expect(livekit.listRooms).toHaveBeenCalledTimes(1);
+
+      vi.advanceTimersByTime(5_000);
+      livekit.listRooms.mockRejectedValueOnce(new Error("LiveKit down"));
+      const failed = await stats();
+      expect(failed.status).toBe(503);
+      expect(failed.headers.get("Cache-Control")).toBe("no-store");
+      expect(JSON.stringify(await failed.json())).not.toMatch(/LiveKit down/);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
