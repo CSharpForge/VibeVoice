@@ -2,24 +2,26 @@ import { TrackSource } from "livekit-server-sdk";
 import { NextResponse } from "next/server";
 
 import { getAppConfig } from "@/lib/config";
+import { mayClaimHost } from "@/lib/host";
 import {
   createRoomService,
+  identityFromPreviousToken,
+  listPresent,
   readRoomState,
   serializeRoomState,
 } from "@/lib/moderation";
-import {
-  derivePrivateRoomName,
-  isHostKey,
-  isValidRoomId,
-  isValidRoomKey,
-} from "@/lib/rooms";
+import { derivePrivateRoomName, isValidRoomId, isValidRoomKey } from "@/lib/rooms";
 
-// Host actions. The host proves itself with the host key; the app then uses
-// LiveKit's server API, so no client ever gets admin rights in the room.
+// Host actions. The caller proves who they are with the LiveKit token this
+// server gave them for the room; the room's metadata says who the host is
+// (lib/host.ts). The app then uses LiveKit's server API, so no client ever
+// gets admin rights in the room.
+//   claim           become host: only when the host is not in the room, and
+//                   only for whoever has been in it the longest
 //   lock / unlock   stop or allow new people joining
 //   remove          disconnect someone and keep that identity out
 //   mute            mute someone's microphone (they can unmute again)
-const ACTIONS = ["lock", "unlock", "remove", "mute"] as const;
+const ACTIONS = ["claim", "lock", "unlock", "remove", "mute"] as const;
 type Action = (typeof ACTIONS)[number];
 
 export async function POST(request: Request) {
@@ -29,7 +31,7 @@ export async function POST(request: Request) {
   } catch {
     return reply(400, { error: "Invalid JSON body." });
   }
-  const { roomId, roomKey, hostKey, action, identity } = body ?? {};
+  const { roomId, roomKey, token, action, identity } = body ?? {};
   if (
     !isValidRoomId(roomId) ||
     !isValidRoomKey(roomKey) ||
@@ -40,16 +42,18 @@ export async function POST(request: Request) {
 
   try {
     const config = getAppConfig();
-    if (!isHostKey(config.appSecret, roomId, roomKey, hostKey)) {
+    const roomName = derivePrivateRoomName(config.appSecret, roomId, roomKey);
+    const caller = await identityFromPreviousToken(config, roomName, token);
+    if (!caller) {
       return reply(403, { error: "Only the host can do that." });
     }
-    const roomName = derivePrivateRoomName(config.appSecret, roomId, roomKey);
     const needsTarget = action === "remove" || action === "mute";
     if (
       needsTarget &&
       (typeof identity !== "string" ||
         identity.length > 200 ||
-        !identity.startsWith(`${roomName}_`))
+        !identity.startsWith(`${roomName}_`) ||
+        identity === caller)
     ) {
       return reply(400, { error: "Invalid participant." });
     }
@@ -58,6 +62,28 @@ export async function POST(request: Request) {
     const state = await readRoomState(service, roomName);
     if (!state) {
       return reply(404, { error: "Nobody is in this room." });
+    }
+
+    if (action === "claim") {
+      if (state.host === caller) {
+        return reply(200, { ok: true });
+      }
+      if (state.removed.includes(caller)) {
+        return reply(403, { error: "Only the host can do that." });
+      }
+      const present = await listPresent(service, roomName);
+      if (!mayClaimHost(state, present, caller)) {
+        return reply(409, { error: "Someone else is the host." });
+      }
+      await service.updateRoomMetadata(
+        roomName,
+        serializeRoomState({ ...state, host: caller }),
+      );
+      return reply(200, { ok: true });
+    }
+
+    if (state.host !== caller) {
+      return reply(403, { error: "Only the host can do that." });
     }
 
     if (action === "lock" || action === "unlock") {

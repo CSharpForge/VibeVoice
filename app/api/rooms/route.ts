@@ -1,11 +1,10 @@
 import { NextResponse } from "next/server";
 
-import { getAppConfig } from "@/lib/config";
 import { createRoom } from "@/lib/rooms";
 
 export async function POST() {
   try {
-    return NextResponse.json(createRoom(getAppConfig().appSecret), {
+    return NextResponse.json(createRoom(), {
       headers: { "Cache-Control": "no-store" },
     });
   } catch (error) {

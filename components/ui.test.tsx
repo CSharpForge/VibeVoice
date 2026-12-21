@@ -26,7 +26,6 @@ describe("room UI", () => {
         json: async () => ({
           roomId: "room_123456",
           roomKey: "key_123456789012345",
-          hostKey: "host_key_1234567890123456789012",
         }),
       }),
     );
@@ -36,42 +35,35 @@ describe("room UI", () => {
 
     expect(await screen.findByText("Room link")).toBeInTheDocument();
     expect(screen.getByText("Room key")).toBeInTheDocument();
-    // The creator opens the room as its host.
-    expect(screen.getByRole("link", { name: /open room as host/i })).toHaveAttribute(
+    // Nobody gets a special host link: whoever joins first is host.
+    expect(screen.getByRole("link", { name: /^open room$/i })).toHaveAttribute(
       "href",
-      "/room/room_123456#key=key_123456789012345&host=host_key_1234567890123456789012",
+      "/room/room_123456#key=key_123456789012345",
     );
-    // The guest link and key never carry the host key.
-    expect(screen.queryByText(/host_key_/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /host link/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /as host/i })).not.toBeInTheDocument();
   });
 
-  it("copies a host link, and a plain link with key without the host key", async () => {
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    Object.assign(navigator, { clipboard: { writeText } });
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue({
-        ok: true,
-        json: async () => ({
-          roomId: "room_123456",
-          roomKey: "key_123456789012345",
-          hostKey: "host_key_1234567890123456789012",
-        }),
-      }),
-    );
+  it("drops the host part of an old host link pasted into Join", async () => {
+    const assign = vi.fn();
+    const original = window.location;
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: { ...original, set href(value: string) { assign(value); } },
+    });
+    try {
+      render(<HomeShell />);
+      await userEvent.click(screen.getByRole("button", { name: /^join$/i }));
+      await userEvent.type(
+        screen.getByLabelText(/room link/i),
+        "https://voice.example/room/room_123456#key=key_123456789012345&host=old_host_key",
+      );
+      await userEvent.click(screen.getByRole("button", { name: /join room/i }));
 
-    render(<HomeShell />);
-    await userEvent.click(screen.getByRole("button", { name: /create private/i }));
-    await userEvent.click(screen.getByRole("button", { name: /copy host link/i }));
-    expect(writeText).toHaveBeenLastCalledWith(
-      expect.stringMatching(
-        /\/room\/room_123456#key=key_123456789012345&host=host_key_1234567890123456789012$/,
-      ),
-    );
-    await userEvent.click(screen.getByRole("button", { name: /copy link with key/i }));
-    expect(writeText).toHaveBeenLastCalledWith(
-      expect.stringMatching(/\/room\/room_123456#key=key_123456789012345$/),
-    );
+      expect(assign).toHaveBeenCalledWith("/room/room_123456#key=key_123456789012345");
+    } finally {
+      Object.defineProperty(window, "location", { configurable: true, value: original });
+    }
   });
 
   it("copies a link that carries the key in the fragment", async () => {

@@ -141,6 +141,14 @@ vi.mock("livekit-client", async () => {
 
 import { RoomShell } from "./room-shell";
 
+// Calls to the token route only: a room with no host also gets a host claim
+// (POST /api/moderate), which these tests are not about.
+function tokenCalls(fetchMock: unknown) {
+  return (fetchMock as ReturnType<typeof vi.fn>).mock.calls.filter(
+    ([url]) => url === "/api/livekit-token",
+  );
+}
+
 describe("remote audio", () => {
   beforeEach(() => {
     setMicrophoneEnabled.mockReset().mockResolvedValue(undefined);
@@ -384,7 +392,7 @@ describe("remote audio", () => {
     first.unmount();
     const second = render(<RoomShell roomId="room_123456" />);
     expect(await screen.findByText(/ephemeral room active/i)).toBeInTheDocument();
-    expect(fetch).toHaveBeenLastCalledWith(
+    expect(tokenCalls(fetch).at(-1)).toEqual([
       "/api/livekit-token",
       expect.objectContaining({
         body: JSON.stringify({
@@ -396,7 +404,7 @@ describe("remote audio", () => {
           previousToken: "t",
         }),
       }),
-    );
+    ]);
 
     // Leaving on purpose forgets it: the next load shows the form.
     await userEvent.click(screen.getByRole("button", { name: /leave room/i }));
@@ -652,7 +660,7 @@ describe("remote audio", () => {
       const room = await joinAndGetRoom();
       const { RoomEvent, DisconnectReason } = await import("livekit-client");
       const fetchMock = vi.mocked(fetch);
-      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(tokenCalls(fetchMock)).toHaveLength(1);
       // The server is still down for the first attempt.
       live.failConnects = 1;
 
@@ -660,7 +668,7 @@ describe("remote audio", () => {
 
       expect(screen.getByText(/ephemeral room active/i)).toBeInTheDocument();
       await vi.waitFor(() => expect(live.room).not.toBe(room));
-      expect(fetchMock).toHaveBeenCalledTimes(3);
+      expect(tokenCalls(fetchMock)).toHaveLength(3);
       await vi.waitFor(() =>
         expect(screen.queryByText(/connection lost/i)).not.toBeInTheDocument(),
       );
@@ -698,7 +706,7 @@ describe("remote audio", () => {
       await fire(room, RoomEvent.Disconnected, DisconnectReason.PARTICIPANT_REMOVED);
 
       expect(screen.getByRole("button", { name: /join room/i })).toBeInTheDocument();
-      expect(vi.mocked(fetch)).toHaveBeenCalledTimes(1);
+      expect(tokenCalls(fetch)).toHaveLength(1);
     });
   });
   describe("errors that do not end the call", () => {
@@ -852,30 +860,39 @@ describe("remote audio", () => {
   });
 
   describe("host controls", () => {
-    function stubServer(host: boolean) {
+    function stubServer() {
       const fetchMock = vi.fn(async (url: string) =>
         url === "/api/livekit-token"
-          ? { ok: true, json: async () => ({ token: "t", url: "ws://livekit.test", host }) }
+          ? { ok: true, json: async () => ({ token: "t", url: "ws://livekit.test" }) }
           : { ok: true, json: async () => ({ ok: true }) },
       );
       vi.stubGlobal("fetch", fetchMock);
       return fetchMock;
     }
 
-    async function joinAs(host: boolean) {
-      const fetchMock = stubServer(host);
-      window.history.replaceState(
-        null,
-        "",
-        host ? "/room/room_123456#key=key_123456789012345&host=hk" : "/room/room_123456",
-      );
+    // host: who the room's metadata names as host when we connect.
+    async function joinWithHost(host: string | null, locked = false) {
+      live.metadata = JSON.stringify({ locked, removed: [], host });
+      const fetchMock = stubServer();
+      window.history.replaceState(null, "", "/room/room_123456#key=key_123456789012345");
       render(<RoomShell roomId="room_123456" />);
-      if (!host) {
-        await userEvent.type(screen.getByLabelText(/room key/i), "key_123456789012345");
-      }
       await userEvent.click(screen.getByRole("button", { name: /join room/i }));
-      await screen.findByText(/ephemeral room active/i);
+      await screen.findByText(locked ? /room locked/i : /ephemeral room active/i);
       return fetchMock;
+    }
+
+    function addParticipant(identity: string, name: string) {
+      act(() => {
+        live.room!.remoteParticipants.set(identity, {
+          identity,
+          name,
+          isScreenShareEnabled: false,
+          isMicrophoneEnabled: true,
+          attributes: {},
+          joinedAt: new Date(0),
+        });
+        live.room!.handlers.get("participantConnected")?.({ identity });
+      });
     }
 
     function bodyOf(fetchMock: ReturnType<typeof stubServer>, url: string) {
@@ -885,14 +902,53 @@ describe("remote audio", () => {
       return call ? JSON.parse(call[1].body as string) : undefined;
     }
 
-    it("sends the host key from the link and shows the lock button to the host", async () => {
-      const fetchMock = await joinAs(true);
-      expect(bodyOf(fetchMock, "/api/livekit-token").hostKey).toBe("hk");
+    function moderationCalls(fetchMock: ReturnType<typeof stubServer>) {
+      return fetchMock.mock.calls
+        .filter(([called]) => called === "/api/moderate")
+        .map((call) => JSON.parse((call as unknown as [string, RequestInit])[1].body as string));
+    }
+
+    it("has no host link: the join sends no host key", async () => {
+      const fetchMock = await joinWithHost("me");
+      expect(bodyOf(fetchMock, "/api/livekit-token")).not.toHaveProperty("hostKey");
+    });
+
+    it("makes the first person to join a new room its host", async () => {
+      live.metadata = undefined;
+      const fetchMock = stubServer();
+      window.history.replaceState(null, "", "/room/room_123456#key=key_123456789012345");
+      render(<RoomShell roomId="room_123456" />);
+      await userEvent.click(screen.getByRole("button", { name: /join room/i }));
+      await screen.findByText(/ephemeral room active/i);
+
+      // Asks the server, proving who we are with our room token.
+      await vi.waitFor(() =>
+        expect(bodyOf(fetchMock, "/api/moderate")).toMatchObject({
+          action: "claim",
+          token: "t",
+          roomId: "room_123456",
+          roomKey: "key_123456789012345",
+        }),
+      );
+      expect(screen.queryByRole("button", { name: /lock room/i })).not.toBeInTheDocument();
+
+      // The server records it in the room's metadata, which every tab sees.
+      act(() => {
+        live.room!.handlers.get("roomMetadataChanged")?.(
+          JSON.stringify({ locked: false, removed: [], host: "me" }),
+        );
+      });
+      expect(await screen.findByRole("button", { name: /^lock room$/i })).toBeInTheDocument();
+      expect(screen.getByLabelText("Host")).toBeInTheDocument();
+    });
+
+    it("lets the host lock the room with its room token", async () => {
+      const fetchMock = await joinWithHost("me");
 
       await userEvent.click(screen.getByRole("button", { name: /^lock room$/i }));
       expect(bodyOf(fetchMock, "/api/moderate")).toMatchObject({
         action: "lock",
-        hostKey: "hk",
+        token: "t",
         roomId: "room_123456",
         roomKey: "key_123456789012345",
       });
@@ -900,7 +956,7 @@ describe("remote audio", () => {
       // Every tab learns about the lock from the room's metadata.
       act(() => {
         live.room!.handlers.get("roomMetadataChanged")?.(
-          JSON.stringify({ locked: true, removed: [] }),
+          JSON.stringify({ locked: true, removed: [], host: "me" }),
         );
       });
       expect(await screen.findByText(/room locked/i)).toBeInTheDocument();
@@ -908,24 +964,14 @@ describe("remote audio", () => {
     });
 
     it("gives guests no lock button but shows them the room is locked", async () => {
-      live.metadata = JSON.stringify({ locked: true, removed: [] });
-      await joinAs(false).catch(() => undefined);
-      expect(await screen.findByText(/room locked/i)).toBeInTheDocument();
+      await joinWithHost("room_x_alice", true);
+      addParticipant("room_x_alice", "Alice");
       expect(screen.queryByRole("button", { name: /lock room/i })).not.toBeInTheDocument();
     });
 
     it("lets the host mute and, after confirming, remove a guest", async () => {
-      const fetchMock = await joinAs(true);
-      act(() => {
-        live.room!.remoteParticipants.set("alice", {
-          identity: "room_x_alice",
-          name: "Alice",
-          isScreenShareEnabled: false,
-          isMicrophoneEnabled: true,
-          attributes: {},
-        });
-        live.room!.handlers.get("participantConnected")?.({ identity: "room_x_alice" });
-      });
+      const fetchMock = await joinWithHost("me");
+      addParticipant("room_x_alice", "Alice");
 
       await userEvent.click(await screen.findByRole("button", { name: /mute alice/i }));
       expect(bodyOf(fetchMock, "/api/moderate")).toMatchObject({
@@ -942,24 +988,52 @@ describe("remote audio", () => {
       });
     });
 
-    it("shows no host actions for other hosts or to guests", async () => {
-      await joinAs(false);
-      act(() => {
-        live.room!.remoteParticipants.set("alice", {
-          identity: "room_x_alice",
-          name: "Alice",
-          isScreenShareEnabled: false,
-          isMicrophoneEnabled: true,
-          attributes: { host: "1" },
-        });
-        live.room!.handlers.get("participantConnected")?.({ identity: "room_x_alice" });
-      });
+    it("shows guests the crown on the host and no host actions", async () => {
+      const fetchMock = await joinWithHost("room_x_alice");
+      addParticipant("room_x_alice", "Alice");
+      const before = moderationCalls(fetchMock).length;
       expect(await screen.findByLabelText("Host")).toBeInTheDocument();
       expect(screen.queryByRole("button", { name: /remove alice/i })).not.toBeInTheDocument();
+      // The host is here: nobody else asks to be host.
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(moderationCalls(fetchMock)).toHaveLength(before);
+    });
+
+    it("takes over as host a few seconds after the host leaves", async () => {
+      const fetchMock = await joinWithHost("room_x_alice");
+      addParticipant("room_x_alice", "Alice");
+      // Someone who joined after us does not take over: we were here longer.
+      act(() => {
+        live.room!.remoteParticipants.set("room_x_bob", {
+          identity: "room_x_bob",
+          name: "Bob",
+          isScreenShareEnabled: false,
+          isMicrophoneEnabled: true,
+          attributes: {},
+          joinedAt: new Date(Date.now() + 60_000),
+        });
+        live.room!.handlers.get("participantConnected")?.({ identity: "room_x_bob" });
+      });
+      const before = moderationCalls(fetchMock).length;
+
+      vi.useFakeTimers();
+      try {
+        act(() => {
+          live.room!.remoteParticipants.delete("room_x_alice");
+          live.room!.handlers.get("participantDisconnected")?.({ identity: "room_x_alice" });
+        });
+        // A host reloading the page gets a moment to come back first.
+        act(() => vi.advanceTimersByTime(5_000));
+        expect(moderationCalls(fetchMock)).toHaveLength(before);
+        act(() => vi.advanceTimersByTime(5_000));
+        expect(moderationCalls(fetchMock).at(-1)).toMatchObject({ action: "claim", token: "t" });
+      } finally {
+        vi.useRealTimers();
+      }
     });
 
     it("tells a removed guest, and does not put them back on refresh", async () => {
-      await joinAs(false);
+      await joinWithHost("room_x_alice");
       act(() => {
         live.room!.handlers.get("disconnected")?.(4); // DisconnectReason.PARTICIPANT_REMOVED
       });

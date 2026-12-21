@@ -11,7 +11,7 @@ Natuvella provides private, ephemeral voice rooms with text chat and screen shar
 signalling run on the operator's own self-hosted LiveKit OSS server. The web app only creates room
 credentials and issues short-lived LiveKit access tokens.
 
-Out of scope: accounts, persistence, recording, hosting LiveKit itself. Moderation exists only as host controls held by whoever has the host link (§8.4).
+Out of scope: accounts, persistence, recording, hosting LiveKit itself. Moderation exists only as host controls held by the first person to join a room (§8.4).
 
 ## 2. Privacy model (non-functional, applies to every feature)
 
@@ -41,7 +41,7 @@ Out of scope: accounts, persistence, recording, hosting LiveKit itself. Moderati
 
 | ID | Requirement | Verification |
 |----|-------------|--------------|
-| ROOM-1 | Returns `{ roomId, roomKey, hostKey }` with status 200 and nothing else. `hostKey` is the first 32 chars of base64url(HMAC-SHA256(APP_SECRET, `host:roomId:roomKey`)), so it is checked without being stored. | U/A |
+| ROOM-1 | Returns `{ roomId, roomKey }` with status 200 and nothing else. There is no host key: whoever joins the room first becomes its host (MOD-7). | U/A |
 | ROOM-2 | `roomId` MUST be 9 random bytes and `roomKey` 18 random bytes from a CSPRNG, base64url-encoded. | U |
 | ROOM-3 | The home page builds the room link as `<origin>/room/<roomId>` from its own `window.location.origin`; the plain link MUST NOT contain the key. | U/B |
 | ROOM-4 | Every call MUST return a fresh, distinct id and key. | A |
@@ -60,15 +60,15 @@ Out of scope: accounts, persistence, recording, hosting LiveKit itself. Moderati
 
 | ID | Requirement | Verification |
 |----|-------------|--------------|
-| TOK-1 | Body MUST be JSON `{ roomId, roomKey, displayName }`, optionally with `hostKey` and `previousToken`; invalid JSON or missing fields → 400. | A |
+| TOK-1 | Body MUST be JSON `{ roomId, roomKey, displayName }`, optionally with `previousToken`; invalid JSON or missing fields → 400. Anything else (such as an old `hostKey`) is ignored. | A |
 | TOK-2 | `roomId` MUST match `^[A-Za-z0-9_-]{8,80}$`; `roomKey` `^[A-Za-z0-9_-]{16,160}$`; otherwise 400. | U/A |
 | TOK-3 | `displayName` is trimmed and inner whitespace collapsed; length MUST be 1–42 after normalisation; otherwise 400. | U/A |
 | TOK-4 | On success returns `{ token, url }` (200) where `url` is `LIVEKIT_URL`. | A |
 | TOK-5 | The token MUST be a LiveKit JWT signed with the API key/secret, scoped to exactly the derived room, with the display name as `name`, valid for the configured TTL. | U |
 | TOK-6 | Grants MUST be: roomJoin, canPublish, canPublishData, canSubscribe. No canUpdateOwnMetadata (it would let people rename themselves past the 42-character limit or pose as someone else), and no admin, record, or hidden grants. | U |
 | TOK-7 | Each token MUST carry a unique participant identity (`<roomName>_<uuid>`). A valid `previousToken` this server issued for the same room returns its identity again (so a rejoin is the same person), unless the host removed that identity. | A |
-| TOK-11 | A valid `hostKey` makes the token carry the participant attribute `host = "1"` and the response `host: true`. Clients cannot set attributes themselves (no canUpdateOwnMetadata). | A |
-| TOK-12 | While the room is locked, the token is refused (403, "This room is locked…") unless the request has a valid `hostKey` or a `previousToken` whose identity was not removed. If LiveKit's server API is unreachable the room counts as unlocked and the error is logged. | A |
+| TOK-11 | No token marks anyone as host and the response has no `host` field; who is host lives only in the room's metadata (MOD-7). | A |
+| TOK-12 | While the room is locked and someone is in it, the token is refused (403, "This room is locked…") unless the request has a `previousToken` whose identity was not removed. A locked room that everyone has left lets the next person in (they become its host). If LiveKit's server API is unreachable the room counts as unlocked and the error is logged. | A |
 | TOK-8 | Any valid (id, key) pair yields a token; the server does not check that the room "exists" (rooms are implicit). A wrong key therefore lands in a different, empty room. | A |
 | TOK-9 | Server errors MUST return 500 with `{ error }` and `no-store`; the message SHOULD be generic. | A (see GAP-3) |
 | TOK-10 | `/api/rooms`, `/api/livekit-token` and `/api/moderate` MUST be rate-limited per IP. Done at the edge by a Cloudflare rate-limiting rule (README, server setup step 5); a blocked request gets 429 and the room page says "Too many attempts. Wait a few seconds and try again." | A (see GAP-2) |
@@ -94,7 +94,7 @@ Out of scope: accounts, persistence, recording, hosting LiveKit itself. Moderati
 | JOIN-2 | The key field is pre-filled when the key was supplied by the link. | B |
 | JOIN-3 | Submitting calls `/api/livekit-token`; on non-OK response shows the server's error message and returns to the form. | B/U |
 | JOIN-4 | While connecting the button is disabled and reads "Joining". | B |
-| JOIN-5 | After a successful join, the display name, key, whether the person joined listen-only, the last LiveKit token and (for the host) the host key are kept in the tab's `sessionStorage`. Reloading the page rejoins automatically (no form, no microphone explainer if they joined listen-only). Leaving on purpose, or a failed rejoin, erases it; closing the tab discards it. An invite link with `#key=` takes precedence over it. | B/U |
+| JOIN-5 | After a successful join, the display name, key, whether the person joined listen-only, and the last LiveKit token are kept in the tab's `sessionStorage`. Reloading the page rejoins automatically (no form, no microphone explainer if they joined listen-only). Leaving on purpose, or a failed rejoin, erases it; closing the tab discards it. An invite link with `#key=` takes precedence over it. | B/U |
 
 ### 8.2 In room (requires LiveKit)
 
@@ -130,12 +130,13 @@ Out of scope: accounts, persistence, recording, hosting LiveKit itself. Moderati
 
 | ID | Requirement | Verification |
 |----|-------------|--------------|
-| MOD-1 | The home page shows "Copy host link" (`/room/<id>#key=<key>&host=<hostKey>`) and "Open room as host". "Copy link with key", the in-room invite link and the room key never carry the host key. A pasted host link in the Join tab keeps it. | U/B |
-| MOD-2 | Everyone sees a crown next to each host. Only the host sees a lock button in the call controls and, next to each guest who is not a host, "Mute" (disabled while their mic is off) and "Remove" (needs a second click on "Remove?"). | U/B |
-| MOD-3 | `POST /api/moderate` `{ roomId, roomKey, hostKey, action, identity? }` with `action` one of lock, unlock, remove, mute. Wrong host key → 403; bad input or an identity outside the room → 400; empty room → 404; all with `no-store`. It uses LiveKit's server API; no client gets admin rights. | A |
-| MOD-4 | The lock and the removed identities (last 100) live in the LiveKit room's metadata, in LiveKit's memory, and are gone when the room is. Every tab shows "Room locked" in the top bar while it is locked. | A/B |
+| MOD-1 | There is no host link or host key. The home page shows "Open room" (`/room/<id>#key=<key>`), the same link as "Copy link with key". A pasted old host link (`&host=…`) joins as a normal link. | U/B |
+| MOD-2 | Everyone sees a crown next to the host. Only the host sees a lock button in the call controls and, next to everyone else, "Mute" (disabled while their mic is off) and "Remove" (needs a second click on "Remove?"). | U/B |
+| MOD-3 | `POST /api/moderate` `{ roomId, roomKey, token, action, identity? }` with `action` one of claim, lock, unlock, remove, mute. `token` is the caller's LiveKit token for this room, which proves who they are. lock, unlock, remove and mute need the caller to be the room's host. Not the host, or no valid token → 403; bad input, an identity outside the room or the caller themselves as target → 400; empty room → 404; all with `no-store`. It uses LiveKit's server API; no client gets admin rights. | A |
+| MOD-4 | The host, the lock and the removed identities (last 100) live in the LiveKit room's metadata, in LiveKit's memory, and are gone when the room is. Every tab shows "Room locked" in the top bar while it is locked. | A/B |
 | MOD-5 | Remove records the identity first, then disconnects them. The removed person sees "The host removed you from this room." and their session is cleared. If they come back with their old token, the host's tab removes them again; a fresh join gets a new identity, or nothing while the room is locked. | A/U |
 | MOD-6 | Mute mutes only the target's microphone; they can unmute themselves. | A |
+| MOD-7 | The first person to join a room becomes its host: once connected, the room page sends `claim`, and the server records them as host if the recorded host is not in the room and they have been in it the longest (earliest join time, ties by identity; `lib/host.ts`). A host who reloads comes back as the same person and stays host. When the host leaves, the person who has been in the room the longest claims after 10 seconds (so a reloading host can come back first); alone in the room, at once. A removed identity cannot claim. When everyone has left, the room and its host are gone, and the next person to join becomes host. | U/A |
 
 ## 9. Deployment
 

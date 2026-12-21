@@ -1,15 +1,18 @@
-import { TokenVerifier, TrackSource } from "livekit-server-sdk";
+import { ParticipantInfo_State, TokenVerifier, TrackSource } from "livekit-server-sdk";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createLiveKitToken } from "@/lib/livekit";
 import { serializeRoomState } from "@/lib/moderation";
-import { deriveHostKey, derivePrivateRoomName } from "@/lib/rooms";
+import { derivePrivateRoomName } from "@/lib/rooms";
 
 // LiveKit's server API, as the routes see it.
 const livekit = vi.hoisted(() => ({
   metadata: undefined as string | undefined,
   exists: true,
+  // Who is in the room: identity and when they joined (seconds).
+  participants: [] as { identity: string; joinedAt: bigint; state?: number }[],
   listRooms: vi.fn(),
+  listParticipants: vi.fn(),
   updateRoomMetadata: vi.fn(),
   removeParticipant: vi.fn(),
   getParticipant: vi.fn(),
@@ -22,6 +25,7 @@ vi.mock("livekit-server-sdk", async (importOriginal) => {
     ...actual,
     RoomServiceClient: class {
       listRooms = livekit.listRooms;
+      listParticipants = livekit.listParticipants;
       updateRoomMetadata = livekit.updateRoomMetadata;
       removeParticipant = livekit.removeParticipant;
       getParticipant = livekit.getParticipant;
@@ -37,7 +41,8 @@ const { POST: rooms } = await import("./rooms/route");
 const ROOM_ID = "room_12345";
 const ROOM_KEY = "key_123456789012345";
 const ROOM_NAME = derivePrivateRoomName("app-secret", ROOM_ID, ROOM_KEY);
-const HOST_KEY = deriveHostKey("app-secret", ROOM_ID, ROOM_KEY);
+const HOST = `${ROOM_NAME}_host`;
+const GUEST = `${ROOM_NAME}_guest`;
 
 function post(body: unknown) {
   return new Request("http://localhost/api", {
@@ -70,8 +75,23 @@ beforeEach(() => {
   vi.stubEnv("LIVEKIT_API_SECRET", "api-secret");
   livekit.metadata = undefined;
   livekit.exists = true;
+  livekit.participants = [];
   livekit.listRooms.mockImplementation(async () =>
-    livekit.exists ? [{ name: ROOM_NAME, metadata: livekit.metadata ?? "" }] : [],
+    livekit.exists
+      ? [
+          {
+            name: ROOM_NAME,
+            metadata: livekit.metadata ?? "",
+            numParticipants: livekit.participants.length,
+          },
+        ]
+      : [],
+  );
+  livekit.listParticipants.mockImplementation(async () =>
+    livekit.participants.map((participant) => ({
+      state: ParticipantInfo_State.ACTIVE,
+      ...participant,
+    })),
   );
   livekit.updateRoomMetadata.mockImplementation(async (_room, metadata: string) => {
     livekit.metadata = metadata;
@@ -93,60 +113,58 @@ afterEach(() => {
 });
 
 describe("POST /api/rooms", () => {
-  it("returns a host key that the server accepts for that room", async () => {
+  it("returns only the room's id and key, no host key", async () => {
     const created = (await (await rooms()).json()) as Record<string, string>;
-    expect(Object.keys(created).sort()).toEqual(["hostKey", "roomId", "roomKey"]);
-    expect(created.hostKey).toBe(
-      deriveHostKey("app-secret", created.roomId, created.roomKey),
-    );
+    expect(Object.keys(created).sort()).toEqual(["roomId", "roomKey"]);
   });
 });
 
 describe("POST /api/livekit-token", () => {
   const join = { roomId: ROOM_ID, roomKey: ROOM_KEY, displayName: "Ada" };
 
-  it("marks only a valid host key's holder as host", async () => {
-    const guest = await token(post(join));
-    expect((await guest.clone().json()).host).toBe(false);
-    expect((await claimsOf(guest)).attributes?.host).toBeUndefined();
-
-    const host = await token(post({ ...join, hostKey: HOST_KEY }));
-    expect((await host.clone().json()).host).toBe(true);
-    expect((await claimsOf(host)).attributes?.host).toBe("1");
-
-    const forged = await token(post({ ...join, hostKey: "x".repeat(32) }));
-    expect((await forged.json()).host).toBe(false);
+  it("gives nobody a host marker in the token or the response", async () => {
+    const response = await token(post({ ...join, hostKey: "x".repeat(32) }));
+    expect(response.status).toBe(200);
+    expect((await response.clone().json()).host).toBeUndefined();
+    expect((await claimsOf(response)).attributes?.host).toBeUndefined();
   });
 
-  it("refuses newcomers to a locked room, but not the host", async () => {
-    livekit.metadata = serializeRoomState({ locked: true, removed: [] });
+  it("refuses newcomers to a locked room with people in it", async () => {
+    livekit.metadata = serializeRoomState({ locked: true, removed: [], host: HOST });
+    livekit.participants = [{ identity: HOST, joinedAt: BigInt(100) }];
 
     const guest = await token(post(join));
     expect(guest.status).toBe(403);
     expect((await guest.json()).error).toMatch(/locked/);
     expect(guest.headers.get("Cache-Control")).toBe("no-store");
+  });
 
-    expect((await token(post({ ...join, hostKey: HOST_KEY }))).status).toBe(200);
+  it("lets the next person into a locked room that everyone has left", async () => {
+    livekit.metadata = serializeRoomState({ locked: true, removed: [], host: HOST });
+    livekit.participants = [];
+
+    expect((await token(post(join))).status).toBe(200);
   });
 
   it("lets someone already in a locked room back in as the same person", async () => {
-    livekit.metadata = serializeRoomState({ locked: true, removed: [] });
-    const identity = `${ROOM_NAME}_abc`;
+    livekit.metadata = serializeRoomState({ locked: true, removed: [], host: HOST });
+    livekit.participants = [{ identity: GUEST, joinedAt: BigInt(100) }];
 
-    const back = await token(post({ ...join, previousToken: await previousToken(identity) }));
+    const back = await token(post({ ...join, previousToken: await previousToken(HOST) }));
     expect(back.status).toBe(200);
-    expect((await claimsOf(back)).sub).toBe(identity);
+    expect((await claimsOf(back)).sub).toBe(HOST);
   });
 
   it("gives a removed person a new identity, and nothing while locked", async () => {
     const identity = `${ROOM_NAME}_abc`;
     const previous = await previousToken(identity);
+    livekit.participants = [{ identity: HOST, joinedAt: BigInt(100) }];
 
-    livekit.metadata = serializeRoomState({ locked: false, removed: [identity] });
+    livekit.metadata = serializeRoomState({ locked: false, removed: [identity], host: HOST });
     const open = await token(post({ ...join, previousToken: previous }));
     expect((await claimsOf(open)).sub).not.toBe(identity);
 
-    livekit.metadata = serializeRoomState({ locked: true, removed: [identity] });
+    livekit.metadata = serializeRoomState({ locked: true, removed: [identity], host: HOST });
     expect((await token(post({ ...join, previousToken: previous }))).status).toBe(403);
   });
 
@@ -157,51 +175,136 @@ describe("POST /api/livekit-token", () => {
 });
 
 describe("POST /api/moderate", () => {
-  const host = { roomId: ROOM_ID, roomKey: ROOM_KEY, hostKey: HOST_KEY };
-  const target = `${ROOM_NAME}_guest`;
+  const room = { roomId: ROOM_ID, roomKey: ROOM_KEY };
+  let hostToken: string;
+  let guestToken: string;
 
-  it("refuses anyone without the host key", async () => {
-    const response = await moderate(post({ ...host, hostKey: undefined, action: "lock" }));
-    expect(response.status).toBe(403);
+  beforeEach(async () => {
+    hostToken = await previousToken(HOST);
+    guestToken = await previousToken(GUEST);
+    livekit.metadata = serializeRoomState({ locked: false, removed: [], host: HOST });
+    livekit.participants = [
+      { identity: HOST, joinedAt: BigInt(100) },
+      { identity: GUEST, joinedAt: BigInt(200) },
+    ];
+  });
+
+  function asHost(body: object) {
+    return moderate(post({ ...room, token: hostToken, ...body }));
+  }
+
+  it("refuses anyone who is not the room's host", async () => {
+    const guest = await moderate(post({ ...room, token: guestToken, action: "lock" }));
+    expect(guest.status).toBe(403);
+    // An old host key, a token for another room, or none at all.
+    const oldStyle = await moderate(post({ ...room, hostKey: "x".repeat(32), action: "lock" }));
+    expect(oldStyle.status).toBe(403);
+    const otherRoom = await createLiveKitToken({
+      apiKey: "api-key",
+      apiSecret: "api-secret",
+      identity: "room_other_host",
+      name: "Ada",
+      roomName: "room_other",
+      ttlSeconds: 60,
+    });
+    expect((await moderate(post({ ...room, token: otherRoom, action: "lock" }))).status).toBe(403);
     expect(livekit.updateRoomMetadata).not.toHaveBeenCalled();
   });
 
-  it("rejects unknown actions and participants outside the room", async () => {
-    expect((await moderate(post({ ...host, action: "ban" }))).status).toBe(400);
-    const outsider = await moderate(post({ ...host, action: "remove", identity: "room_other_x" }));
-    expect(outsider.status).toBe(400);
+  it("rejects unknown actions, participants outside the room, and the host themselves", async () => {
+    expect((await asHost({ action: "ban" })).status).toBe(400);
+    expect((await asHost({ action: "remove", identity: "room_other_x" })).status).toBe(400);
+    expect((await asHost({ action: "remove", identity: HOST })).status).toBe(400);
     expect(livekit.removeParticipant).not.toHaveBeenCalled();
   });
 
-  it("locks and unlocks the room through its metadata", async () => {
-    expect((await moderate(post({ ...host, action: "lock" }))).status).toBe(200);
-    expect(JSON.parse(livekit.metadata!)).toEqual({ locked: true, removed: [] });
-    await moderate(post({ ...host, action: "unlock" }));
+  it("locks and unlocks the room through its metadata, keeping the host", async () => {
+    expect((await asHost({ action: "lock" })).status).toBe(200);
+    expect(JSON.parse(livekit.metadata!)).toEqual({ locked: true, removed: [], host: HOST });
+    await asHost({ action: "unlock" });
     expect(JSON.parse(livekit.metadata!).locked).toBe(false);
   });
 
   it("records a removed person before disconnecting them", async () => {
-    const response = await moderate(post({ ...host, action: "remove", identity: target }));
+    const response = await asHost({ action: "remove", identity: GUEST });
     expect(response.status).toBe(200);
-    expect(JSON.parse(livekit.metadata!).removed).toEqual([target]);
-    expect(livekit.removeParticipant).toHaveBeenCalledWith(ROOM_NAME, target);
+    expect(JSON.parse(livekit.metadata!).removed).toEqual([GUEST]);
+    expect(livekit.removeParticipant).toHaveBeenCalledWith(ROOM_NAME, GUEST);
     expect(livekit.updateRoomMetadata.mock.invocationCallOrder[0]).toBeLessThan(
       livekit.removeParticipant.mock.invocationCallOrder[0],
     );
   });
 
   it("mutes only the microphone", async () => {
-    await moderate(post({ ...host, action: "mute", identity: target }));
-    expect(livekit.mutePublishedTrack).toHaveBeenCalledWith(
-      ROOM_NAME,
-      target,
-      "TR_mic",
-      true,
-    );
+    await asHost({ action: "mute", identity: GUEST });
+    expect(livekit.mutePublishedTrack).toHaveBeenCalledWith(ROOM_NAME, GUEST, "TR_mic", true);
   });
 
   it("says so when nobody is in the room", async () => {
     livekit.exists = false;
-    expect((await moderate(post({ ...host, action: "lock" }))).status).toBe(404);
+    expect((await asHost({ action: "lock" })).status).toBe(404);
+  });
+
+  describe("claim", () => {
+    it("makes the first person in a new room its host", async () => {
+      livekit.metadata = undefined;
+      livekit.participants = [{ identity: GUEST, joinedAt: BigInt(200) }];
+
+      const response = await moderate(post({ ...room, token: guestToken, action: "claim" }));
+      expect(response.status).toBe(200);
+      expect(JSON.parse(livekit.metadata!).host).toBe(GUEST);
+    });
+
+    it("refuses while the host is still in the room", async () => {
+      const response = await moderate(post({ ...room, token: guestToken, action: "claim" }));
+      expect(response.status).toBe(409);
+      expect(livekit.updateRoomMetadata).not.toHaveBeenCalled();
+    });
+
+    it("hands over to whoever has been in the room longest once the host left", async () => {
+      const later = `${ROOM_NAME}_later`;
+      livekit.participants = [
+        { identity: later, joinedAt: BigInt(300) },
+        { identity: GUEST, joinedAt: BigInt(200) },
+        // Still listed while leaving: does not count.
+        { identity: HOST, joinedAt: BigInt(100), state: ParticipantInfo_State.DISCONNECTED },
+      ];
+
+      const notFirst = await moderate(
+        post({ ...room, token: await previousToken(later), action: "claim" }),
+      );
+      expect(notFirst.status).toBe(409);
+
+      const first = await moderate(post({ ...room, token: guestToken, action: "claim" }));
+      expect(first.status).toBe(200);
+      expect(JSON.parse(livekit.metadata!)).toEqual({ locked: false, removed: [], host: GUEST });
+    });
+
+    it("keeps the lock and removed list, and refuses removed people", async () => {
+      const removed = `${ROOM_NAME}_removed`;
+      livekit.metadata = serializeRoomState({ locked: true, removed: [removed], host: HOST });
+      livekit.participants = [{ identity: removed, joinedAt: BigInt(50) }];
+      const refused = await moderate(
+        post({ ...room, token: await previousToken(removed), action: "claim" }),
+      );
+      expect(refused.status).toBe(403);
+
+      livekit.participants = [{ identity: GUEST, joinedAt: BigInt(200) }];
+      await moderate(post({ ...room, token: guestToken, action: "claim" }));
+      expect(JSON.parse(livekit.metadata!)).toEqual({
+        locked: true,
+        removed: [removed],
+        host: GUEST,
+      });
+    });
+
+    it("lets the new host moderate and the old one no longer", async () => {
+      livekit.participants = [{ identity: GUEST, joinedAt: BigInt(200) }];
+      await moderate(post({ ...room, token: guestToken, action: "claim" }));
+
+      expect((await asHost({ action: "lock" })).status).toBe(403);
+      const lock = await moderate(post({ ...room, token: guestToken, action: "lock" }));
+      expect(lock.status).toBe(200);
+    });
   });
 });

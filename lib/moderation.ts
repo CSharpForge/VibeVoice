@@ -1,9 +1,16 @@
-import { RoomServiceClient, TokenVerifier } from "livekit-server-sdk";
+import { ParticipantInfo_State, RoomServiceClient, TokenVerifier } from "livekit-server-sdk";
 
 import type { AppConfig } from "./config";
+import type { PresentParticipant } from "./host";
 import { parseRoomState, type RoomState } from "./room-state";
 
-export { MAX_REMOVED, parseRoomState, serializeRoomState, type RoomState } from "./room-state";
+export {
+  EMPTY_ROOM_STATE,
+  MAX_REMOVED,
+  parseRoomState,
+  serializeRoomState,
+  type RoomState,
+} from "./room-state";
 
 export function createRoomService(config: AppConfig) {
   return new RoomServiceClient(
@@ -18,14 +25,41 @@ export async function readRoomState(
   service: RoomServiceClient,
   roomName: string,
 ): Promise<RoomState | null> {
-  const [room] = await service.listRooms([roomName]);
-  return room ? parseRoomState(room.metadata) : null;
+  const room = await readRoom(service, roomName);
+  return room ? room.state : null;
 }
 
-// A token this server issued earlier for this room, so someone dropped from
-// the call can come back as the same person (same identity), also while the
-// room is locked. Its age does not matter, only its signature and room: the
-// lock lasts only as long as the room, and removed identities are refused.
+// The room's state and how many people are in it; null when it does not exist.
+export async function readRoom(
+  service: RoomServiceClient,
+  roomName: string,
+): Promise<{ state: RoomState; numParticipants: number } | null> {
+  const [room] = await service.listRooms([roomName]);
+  return room
+    ? { state: parseRoomState(room.metadata), numParticipants: room.numParticipants ?? 0 }
+    : null;
+}
+
+// Everyone in the room right now (people still joining count too).
+export async function listPresent(
+  service: RoomServiceClient,
+  roomName: string,
+): Promise<PresentParticipant[]> {
+  const participants = await service.listParticipants(roomName);
+  return participants
+    .filter((participant) => participant.state !== ParticipantInfo_State.DISCONNECTED)
+    .map((participant) => ({
+      identity: participant.identity,
+      joinedAtSeconds: Number(participant.joinedAt),
+    }));
+}
+
+// A token this server issued earlier for this room: who it was issued to.
+// Lets someone dropped from the call come back as the same person (same
+// identity), also while the room is locked, and proves who is asking for a
+// host action. Its age does not matter, only its signature and room: the
+// lock and the host last only as long as the room, and removed identities
+// are refused.
 const PREVIOUS_TOKEN_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
 
 export async function identityFromPreviousToken(

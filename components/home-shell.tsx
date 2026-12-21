@@ -2,7 +2,6 @@
 
 import {
   Copy,
-  Crown,
   DoorOpen,
   KeyRound,
   Link2,
@@ -16,9 +15,6 @@ import { useState } from "react";
 type CreatedRoom = {
   roomId: string;
   roomKey: string;
-  // Lets its holder lock the room, mute and remove people. Only in the host
-  // link, never in the link or key that guests get.
-  hostKey: string;
   joinUrl: string;
 };
 
@@ -77,17 +73,13 @@ export function HomeShell() {
       // fragment, so the separate key field may stay empty.
       const fragment = new URLSearchParams(url.hash.slice(1));
       const key = roomKey.trim() || fragment.get("key")?.trim() || "";
-      // A pasted host link keeps its host key.
-      const host = fragment.get("host")?.trim();
       if (!key) {
         setNotice("Paste the room key before joining.");
         return;
       }
       // Full navigation on purpose: the key must only ever live in the fragment.
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-      window.location.href = `${url.pathname}#key=${encodeURIComponent(key)}${
-        host ? `&host=${encodeURIComponent(host)}` : ""
-      }`;
+      window.location.href = `${url.pathname}#key=${encodeURIComponent(key)}`;
     } catch {
       setNotice("Paste a valid room link.");
     }
@@ -97,10 +89,6 @@ export function HomeShell() {
   // server; the room page reads it into the form and strips it from the URL.
   function linkWithKey(created: CreatedRoom) {
     return `${created.joinUrl}#key=${encodeURIComponent(created.roomKey)}`;
-  }
-
-  function hostLink(created: CreatedRoom) {
-    return `${linkWithKey(created)}&host=${encodeURIComponent(created.hostKey)}`;
   }
 
   async function copy(value: string, label: string) {
@@ -247,22 +235,12 @@ export function HomeShell() {
                     <Link2 size={16} /> Copy link with key
                   </button>
 
-                  <button
-                    className="button secondary"
-                    onClick={() =>
-                      copy(hostLink(room), "Host link (keep it to yourself)")
-                    }
-                    title="Opens the room with host controls: lock it, mute or remove people"
-                    type="button"
-                  >
-                    <Crown size={16} /> Copy host link
-                  </button>
-
                   <a
                     className="button"
-                    href={`/room/${room.roomId}#key=${encodeURIComponent(room.roomKey)}&host=${encodeURIComponent(room.hostKey)}`}
+                    href={`/room/${room.roomId}#key=${encodeURIComponent(room.roomKey)}`}
+                    title="The first person to join becomes the host: they can lock the room, mute or remove people"
                   >
-                    Open room as host
+                    Open room
                   </a>
                 </div>
               ) : null}

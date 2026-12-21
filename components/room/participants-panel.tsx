@@ -7,7 +7,7 @@ export type ParticipantView = {
   isLocal: boolean;
   isSpeaking: boolean;
   isSharing: boolean;
-  // Joined with the host link (marked by the server, not by the client).
+  // The room's host, as the room's metadata says (lib/host.ts).
   isHost: boolean;
   micOn: boolean;
 };
@@ -24,7 +24,7 @@ export function ParticipantsPanel({
   // Local-only level for each person's voice, in percent (100 = normal).
   volumes: Record<string, number>;
   onVolumeChange: (identity: string, percent: number) => void;
-  // Host controls; never shown for other hosts, who could rejoin anyway.
+  // Host controls, shown to the host for everyone but themselves.
   canModerate: boolean;
   onMute: (identity: string) => void;
   onRemove: (identity: string) => void;
