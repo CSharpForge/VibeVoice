@@ -12,6 +12,7 @@ Private, ephemeral voice rooms for a self-hosted LiveKit OSS deployment.
 - Text chat is sent through LiveKit data packets and only lives in connected browser memory.
 - No cookies. The only browser storage is a `sessionStorage` entry (display name, room key, listen-only flag, and the last LiveKit token) that lets a reload rejoin the room as the same person; it is erased on leaving and discarded when the tab closes.
 - Moderation without accounts: the first person to join a room becomes its host, and can lock the room, mute someone's microphone and remove someone, through `POST /api/moderate`, which uses LiveKit's server API. The host proves who they are with their LiveKit token; there is no host key or host link. When the host leaves, whoever has been in the room the longest takes over after a 10-second grace period (so a host who reloads the page keeps the role). The host, the lock and the list of removed participant ids live in the LiveKit room's metadata, in LiveKit's memory, and vanish with the room.
+- The home page shows how many rooms are open and how many people are in them right now, from `GET /api/stats`. The numbers come from LiveKit's in-memory room list (read at most every 5 seconds and shared by all visitors) and are never stored; no room names, ids or people are shown.
 - Calls are encrypted in transit but not end-to-end encrypted: the LiveKit server can technically access media while relaying it.
 - The room key is sent to the app only in the token request body (never in the URL the server sees); it is used to derive the private room name and is not stored or logged.
 
@@ -35,7 +36,7 @@ Copy `.env.example` to `.env.local` for local development and set:
 - `LIVEKIT_URL`
 - `LIVEKIT_API_KEY`
 - `LIVEKIT_API_SECRET`
-- `LIVEKIT_API_URL` (optional): where the app server calls LiveKit's server API for moderation and the room lock. Defaults to `LIVEKIT_URL` with `wss://` turned into `https://`. If it cannot be reached, joining still works but rooms cannot be locked.
+- `LIVEKIT_API_URL` (optional): where the app server calls LiveKit's server API for moderation, the room lock and the home page's live count. Defaults to `LIVEKIT_URL` with `wss://` turned into `https://`. If it cannot be reached, joining still works but rooms cannot be locked and the live count is hidden.
 
 ## Server setup that `deploy/deploy.sh` does not do
 

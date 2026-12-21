@@ -83,6 +83,8 @@ Out of scope: accounts, persistence, recording, hosting LiveKit itself. Moderati
 | HOME-2a | A "Copy link with key" button copies `<room link>#key=<key>`; the key sits in the fragment, so the room page pre-fills it (JOIN-2). The plain room link stays keyless (ROOM-3). | B/U |
 | HOME-4 | Join tab: user pastes a room link and key; the key field MAY be left empty when the link carries `#key=`; no key anywhere → notice "Paste the room key before joining."; invalid URL → "Paste a valid room link."; otherwise navigates to the room page with the key. | B/U |
 | HOME-5 | Creation failure shows an error notice and re-enables the button. | B |
+| HOME-6 | The top bar shows a live count of open rooms and the people in them ("2 rooms · 5 people live now", "No rooms open right now"), from `GET /api/stats`. It refreshes every 15 seconds while the tab is visible and right away when it is shown again; it is hidden until the first answer and whenever the count is unavailable. | U/B |
+| HOME-7 | `GET /api/stats` returns `{ rooms, people }`: LiveKit rooms named `room_…` with at least one participant, and the sum of their participants. LiveKit is asked at most once every 5 seconds; the answer is shared by all visitors and never stored. Responses carry `Cache-Control: no-store`; if LiveKit or the configuration is unavailable it answers 503 with a generic error. | U/A |
 
 ## 8. Room page (`/room/[roomId]`)
 

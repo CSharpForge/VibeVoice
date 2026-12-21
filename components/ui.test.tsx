@@ -44,6 +44,33 @@ describe("room UI", () => {
     expect(screen.queryByRole("link", { name: /as host/i })).not.toBeInTheDocument();
   });
 
+  it("shows how many rooms and people are live, and hides it when unavailable", async () => {
+    // jsdom reports a hidden page; the count only refreshes while visible.
+    Object.defineProperty(document, "visibilityState", {
+      configurable: true,
+      get: () => "visible",
+    });
+    try {
+      const fetchMock = vi
+        .fn()
+        .mockResolvedValueOnce({ ok: true, json: async () => ({ rooms: 2, people: 5 }) });
+      vi.stubGlobal("fetch", fetchMock);
+
+      const { unmount } = render(<HomeShell />);
+      expect(await screen.findByText("2 rooms · 5 people live now")).toBeInTheDocument();
+      expect(fetchMock).toHaveBeenCalledWith("/api/stats", { cache: "no-store" });
+      unmount();
+
+      fetchMock.mockResolvedValueOnce({ ok: false, json: async () => ({}) });
+      render(<HomeShell />);
+      await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+      expect(screen.queryByText(/live now|rooms open/i)).not.toBeInTheDocument();
+    } finally {
+      // Back to the prototype's getter.
+      delete (document as { visibilityState?: unknown }).visibilityState;
+    }
+  });
+
   it("drops the host part of an old host link pasted into Join", async () => {
     const assign = vi.fn();
     const original = window.location;
