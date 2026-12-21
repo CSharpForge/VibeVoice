@@ -21,7 +21,9 @@ jobs:
       - run: npm run lint
       - run: npx tsc --noEmit
       - run: npm test
+  # No image is built, so nothing can be deployed, unless the checks pass.
   image:
+    needs: checks
     permissions: { contents: read, packages: write }
     uses: CSharpForge/app-deploy/.github/workflows/build-image.yml@main
   # Goes live on the Docker server through the private CSharpForge/deploys repository.
