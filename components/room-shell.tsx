@@ -32,6 +32,7 @@ import {
   retryDelaySince,
 } from "../lib/reconnect";
 import { createRnnoiseProcessor } from "../lib/rnnoise";
+import { ShareStage } from "../lib/screen-share";
 import {
   canChooseSpeaker,
   onSpeakerAudioState,
@@ -147,6 +148,12 @@ export function RoomShell({
   const [screenTrack, setScreenTrack] = useState<LocalTrack | RemoteTrack | null>(
     null,
   );
+  // Every live share in the order it started; the stage shows the newest.
+  // Normally there is only one (the server stops the older share), but for a
+  // moment there can be two.
+  const [stage] = useState(() => new ShareStage<LocalTrack | RemoteTrack>());
+  // Our own screen-share video, so its unpublish can take it off the stage.
+  const localShareRef = useRef<LocalTrack | null>(null);
 
   // A dropped connection (ours or the server's) keeps us in the room view and
   // retries for RECONNECT_WINDOW_MS. LiveKit retries first, with the same
@@ -421,7 +428,7 @@ export function RoomShell({
   // before joining. Chat goes too, since it only lives while we are in the room.
   function resetRoomView() {
     tonesReadyRef.current = false;
-    setScreenTrack(null);
+    clearStage();
     setSharing(false);
     setParticipants([]);
     setMessages([]);
@@ -489,25 +496,58 @@ export function RoomShell({
       .on(RoomEvent.AudioPlaybackStatusChanged, () =>
         setAudioBlocked(!room.canPlaybackAudio),
       )
-      .on(RoomEvent.TrackMuted, () => refreshParticipants(room))
-      .on(RoomEvent.TrackUnmuted, () => refreshParticipants(room))
+      .on(RoomEvent.TrackMuted, (publication, participant) => {
+        if (publication.source === Track.Source.ScreenShare) {
+          // A muted share shows nothing; the stage moves to a live one.
+          if (publication.track) {
+            // Every published track is a local or a remote one.
+            stage.remove(publication.track as LocalTrack | RemoteTrack);
+            showStage();
+          }
+          // We never mute our own share: this is the server stopping it
+          // because someone else started sharing (app/api/screen-share).
+          if (participant === room.localParticipant) {
+            void stopReplacedShare(room);
+          }
+        }
+        refreshParticipants(room);
+      })
+      .on(RoomEvent.TrackUnmuted, (publication, participant) => {
+        if (
+          publication.source === Track.Source.ScreenShare &&
+          publication.track &&
+          participant !== room.localParticipant
+        ) {
+          stage.add(publication.track as RemoteTrack);
+          showStage();
+        }
+        refreshParticipants(room);
+      })
       .on(RoomEvent.LocalTrackPublished, (publication) => {
         if (publication.source === Track.Source.ScreenShare && publication.track) {
-          setScreenTrack(publication.track);
+          localShareRef.current = publication.track;
+          stage.add(publication.track);
+          showStage();
           setSharing(true);
         }
         refreshParticipants(room);
       })
       .on(RoomEvent.LocalTrackUnpublished, (publication) => {
         if (publication.source === Track.Source.ScreenShare) {
-          setScreenTrack(null);
+          const track = publication.track ?? localShareRef.current;
+          if (track) {
+            stage.remove(track);
+          }
+          localShareRef.current = null;
+          showStage();
           setSharing(false);
         }
         refreshParticipants(room);
       })
       .on(RoomEvent.TrackSubscribed, (track, publication, participant) => {
         if (publication.source === Track.Source.ScreenShare) {
-          setScreenTrack(track);
+          stage.add(track);
+          showStage();
         }
         audio.attach(track, publication.source, participant.identity);
         refreshParticipants(room);
@@ -515,7 +555,8 @@ export function RoomShell({
       .on(RoomEvent.TrackUnsubscribed, (track, publication) => {
         audio.detach(track, publication.source);
         if (publication.source === Track.Source.ScreenShare) {
-          setScreenTrack(null);
+          stage.remove(track);
+          showStage();
         }
         refreshParticipants(room);
       })
@@ -551,7 +592,7 @@ export function RoomShell({
           // Stay in the room view (chat, volumes, deafen) and keep trying.
           roomRef.current = null;
           beginOutage();
-          setScreenTrack(null);
+          clearStage();
           setSharing(false);
           audio.forgetStreamAudio();
           scheduleRejoin();
@@ -570,6 +611,52 @@ export function RoomShell({
         }
         setConnectionState("idle");
       });
+  }
+
+  function showStage() {
+    setScreenTrack(stage.current());
+  }
+
+  function clearStage() {
+    stage.clear();
+    localShareRef.current = null;
+    setScreenTrack(null);
+  }
+
+  // Someone else started sharing and the server stopped our share: end the
+  // capture (the browser's "sharing this screen" bar goes away) and say why.
+  async function stopReplacedShare(room: Room) {
+    const sharer = Array.from(room.remoteParticipants.values()).find(
+      (participant) => participant.isScreenShareEnabled,
+    );
+    try {
+      await room.localParticipant.setScreenShareEnabled(false);
+    } catch {
+      // Already muted at the server, so nobody sees it either way.
+    }
+    setSharing(false);
+    setNotice(
+      `${sharer?.name || "Someone else"} started sharing, so your screen share stopped.`,
+    );
+  }
+
+  // One share per room: right after we start sharing, the server stops
+  // anyone else's share (app/api/screen-share). If this request fails, our
+  // share still runs and the stage shows the newest share.
+  async function claimScreen() {
+    try {
+      await fetch("/api/screen-share", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          roomId,
+          roomKey: credentialsRef.current?.roomKey ?? roomKey,
+          token: lastTokenRef.current,
+        }),
+      });
+    } catch {
+      // See above: nothing for the person to do.
+    }
   }
 
   function refreshParticipants(room: Room) {
@@ -747,6 +834,9 @@ export function RoomShell({
       setSharing(next);
       // An earlier failed attempt's message no longer applies.
       setNotice("");
+      if (next) {
+        void claimScreen();
+      }
     } catch (caught) {
       if (!isCancelledPicker(caught)) {
         setNotice(
