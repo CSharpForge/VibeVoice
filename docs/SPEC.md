@@ -25,7 +25,7 @@ Out of scope: accounts, persistence, recording, hosting LiveKit itself. Moderati
 | PRV-6 | Responses carrying credentials (room key, token) MUST send `Cache-Control: no-store`. | A |
 | PRV-7 | The room key MUST NOT be sent to the server except in the token request body. It lives in the URL fragment. | review |
 | PRV-8 | A public privacy notice at `/privacy` MUST describe what is not stored, what is processed, and what servers log, and MUST name Cloudflare as the proxy for the website (it terminates TLS and so sees the join request, room key included) and its Web Analytics script. | B |
-| PRV-9 | LiveKit logs at `warn` and container logs are size-capped so IPs and timestamps rotate out quickly. | review (deploy/) |
+| PRV-9 | LiveKit logs at `warn` and container logs are size-capped so IPs and timestamps rotate out quickly. | review (deploy settings) |
 
 ## 3. Configuration
 
@@ -71,7 +71,7 @@ Out of scope: accounts, persistence, recording, hosting LiveKit itself. Moderati
 | TOK-12 | While the room is locked and someone is in it, the token is refused (403, "This room is locked…") unless the request has a `previousToken` whose identity was not removed. A locked room that everyone has left lets the next person in (they become its host). If LiveKit's server API is unreachable the room counts as unlocked and the error is logged. | A |
 | TOK-8 | Any valid (id, key) pair yields a token; the server does not check that the room "exists" (rooms are implicit). A wrong key therefore lands in a different, empty room. | A |
 | TOK-9 | Server errors MUST return 500 with `{ error }` and `no-store`; the message SHOULD be generic. | A (see GAP-3) |
-| TOK-10 | `/api/rooms`, `/api/livekit-token` and `/api/moderate` MUST be rate-limited per IP. Done at the edge by a Cloudflare rate-limiting rule (README, server setup step 5); a blocked request gets 429 and the room page says "Too many attempts. Wait a few seconds and try again." | A (see GAP-2) |
+| TOK-10 | `/api/rooms`, `/api/livekit-token` and `/api/moderate` MUST be rate-limited per IP. Done at the edge by a Cloudflare rate-limiting rule (server setup notes); a blocked request gets 429 and the room page says "Too many attempts. Wait a few seconds and try again." | A (see GAP-2) |
 
 ## 7. Home page (`/`)
 
@@ -116,7 +116,7 @@ Out of scope: accounts, persistence, recording, hosting LiveKit itself. Moderati
 | LIVE-6 | Leave disconnects and returns to the pre-join form, with chat, volumes, deafen and stream mute reset. Unmounting the page disconnects. | M, U |
 | LIVE-7 | A deliberate server-initiated disconnect (participant removed, room deleted, same identity joined elsewhere) returns the UI to idle and clears participants and screen. | M |
 | LIVE-7a | A lost connection (the client's network or the server going away, including a server restart) does not leave the room: the room view, chat, volumes and deafen stay, a "Connection lost. Reconnecting…" banner counts down, and the mic, screen-share and send controls are disabled. Reconnects are retried for 10 minutes from the drop, first by LiveKit itself (`reconnectPolicy`, resuming the same session) and, if it gives up early, by joining again with a fresh token. After 10 minutes the join form shows "The connection to the room was lost for 10 minutes…" and the session is kept, so a refresh tries again. | B/U |
-| LIVE-7b | A room holds at most 25 people (`room.max_participants` in `deploy/livekit.yaml`). LiveKit refuses a join past that with the same bare error as an unreachable server, so the join form shows "Could not connect to the room. It may be full, or the voice server may be unreachable. Try again in a moment." | B |
+| LIVE-7b | A room holds at most 25 people (`room.max_participants` in the LiveKit config). LiveKit refuses a join past that with the same bare error as an unreachable server, so the join form shows "Could not connect to the room. It may be full, or the voice server may be unreachable. Try again in a moment." | B |
 
 ### 8.3 Chat
 
@@ -148,9 +148,9 @@ Out of scope: accounts, persistence, recording, hosting LiveKit itself. Moderati
 | DEP-1 | `npm run build` produces a Next.js standalone output; `poweredByHeader` disabled. | build |
 | DEP-2 | The Dockerfile builds a multi-stage image (ARM64 supported via buildx), runs as a non-root user, listens on port 3000. | docker build |
 | DEP-3 | The container needs only the env vars in §3. | review |
-| DEP-6 | `deploy/deploy.sh` pushes the image to the private registry `ghcr.io/csharpforge/vibevoice` (tags: short commit id and `latest`); the server pulls it from there. The image carries no secrets (they stay in the server's `.env`). | deploy |
+| DEP-6 | CI (`.github/workflows/image.yml`) publishes the image `ghcr.io/csharpforge/vibevoice` (tags: commit id and `latest`) after the checks pass. The image carries no secrets (they stay in the server's environment). | CI |
 | DEP-4 | `GET /api/health` answers `{ "ok": true }` without touching configuration; the compose healthcheck uses it. | A |
-| DEP-5 | Requests for `natuvella.com` that bypass Cloudflare MUST be refused at the proxy (zone-level Authenticated Origin Pulls, README server setup step 6), so the rate limit in TOK-10 cannot be skipped. | manual (see GAP-11) |
+| DEP-5 | Requests for `natuvella.com` that bypass Cloudflare MUST be refused at the proxy (zone-level Authenticated Origin Pulls, the server setup notes), so the rate limit in TOK-10 cannot be skipped. | manual (see GAP-11) |
 
 ## 10. Known gaps (spec vs. current implementation)
 
@@ -159,7 +159,7 @@ These are requirements above that the implementation does not (fully) meet; they
 | ID | Gap | Affects |
 |----|-----|---------|
 | GAP-1 | ~~Room key in the query string~~ — fixed: the key now lives in the URL fragment (`#key=`). | PRV-7, HOME-3 |
-| GAP-2 | ~~No rate limiting on `/api/livekit-token` or `/api/rooms`.~~ — fixed: Cloudflare rate-limiting rule, 20 requests per 10 s per IP, then blocked for 10 s (README, server setup step 5). | TOK-10 |
+| GAP-2 | ~~No rate limiting on `/api/livekit-token` or `/api/rooms`.~~ — fixed: Cloudflare rate-limiting rule, 20 requests per 10 s per IP, then blocked for 10 s (server setup notes). | TOK-10 |
 | GAP-3 | ~~500 responses return raw `error.message`~~ — fixed: generic "Unable to create room token."; details go to the server log only. | CFG-4, TOK-9 |
 | GAP-4 | ~~`joinUrl` origin trusts `x-forwarded-host` / `x-forwarded-proto` from the request.~~ — fixed: `/api/rooms` returns only id and key; the home page builds the link from its own origin. | ROOM-6 |
 | GAP-5 | ~~Dockerfile copies a missing `/app/public`~~ — fixed: `npm run build` (prebuild) creates `public/rnnoise/`, so the folder exists in the image build. | DEP-2 |
@@ -169,7 +169,7 @@ These are requirements above that the implementation does not (fully) meet; they
 | GAP-9 | ~~No security headers~~ — fixed in `next.config.ts` (CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy `no-referrer`, Permissions-Policy). | PRV-7 |
 | GAP-10 | ~~`npm start` runs `next start`~~ — fixed: it copies `public/` and `.next/static/` into the standalone output and runs `node .next/standalone/server.js`. | DEP-1 |
 
-| GAP-11 | The origin answered `natuvella.com` directly on its public IP (checked 2026-12-15), bypassing Cloudflare and its rate limit. Fix on the server: README server setup step 6. Open until done there. | DEP-5, TOK-10 |
+| GAP-11 | The origin answered `natuvella.com` directly on its public IP (checked 2026-12-15), bypassing Cloudflare and its rate limit. Fix on the server: the server setup notes. Open until done there. | DEP-5, TOK-10 |
 
 ## 11. Test report (2026-12-16)
 
@@ -214,7 +214,7 @@ and a canvas stream standing in for a real screen). Media and data went through 
 | LIVE-6, CHAT-4 | pass — after Leave and Join again, Alice's chat is empty and her notice is gone; Bob, who stayed, keeps his history; Bob's list drops to 1 and the stage empties while Alice is away |
 | LIVE-1b | pass — deafen toggles `aria-pressed`, per-person volume slider present |
 | JOIN-5 | pass — a reload puts Alice straight back in the room |
-| DEP-5 / GAP-11 | open — the origin still answers `natuvella.com` directly; needs README server setup step 6 on the server |
+| DEP-5 / GAP-11 | open — the origin still answers `natuvella.com` directly; needs the server setup notes on the server |
 
 Unit tests added in this run (each failed against the previous `room-shell.tsx`): a cancelled screen
 picker shows nothing; a failed share says so and a later success clears it; an unsent message stays in
