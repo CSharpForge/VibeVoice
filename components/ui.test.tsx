@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -42,6 +42,19 @@ describe("room UI", () => {
     );
     expect(screen.queryByRole("button", { name: /host link/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /as host/i })).not.toBeInTheDocument();
+  });
+
+  it("tells assistive technology which room action is selected", async () => {
+    render(<HomeShell />);
+    const actions = screen.getByRole("group", { name: "Room actions" });
+    const create = within(actions).getByRole("button", { name: "Create" });
+    const join = within(actions).getByRole("button", { name: "Join" });
+    expect(create).toHaveAttribute("aria-pressed", "true");
+    expect(join).toHaveAttribute("aria-pressed", "false");
+
+    await userEvent.click(join);
+    expect(create).toHaveAttribute("aria-pressed", "false");
+    expect(join).toHaveAttribute("aria-pressed", "true");
   });
 
   it("shows how many rooms and people are live, and hides it when unavailable", async () => {

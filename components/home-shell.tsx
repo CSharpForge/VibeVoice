@@ -211,7 +211,7 @@ export function HomeShell() {
             </p>
           </div>
 
-          <div className="proof-row" aria-label="Privacy defaults">
+          <div className="proof-row" role="group" aria-label="Privacy defaults">
             <div className="proof">
               <strong>No accounts</strong>
               <span>
@@ -230,8 +230,9 @@ export function HomeShell() {
         </div>
 
         <div className="action-panel">
-          <div className="tabs" role="tablist" aria-label="Room actions">
+          <div className="tabs" role="group" aria-label="Room actions">
             <button
+              aria-pressed={mode === "create"}
               className={mode === "create" ? "tab active" : "tab"}
               onClick={() => setMode("create")}
               type="button"
@@ -239,6 +240,7 @@ export function HomeShell() {
               <Plus size={16} /> Create
             </button>
             <button
+              aria-pressed={mode === "join"}
               className={mode === "join" ? "tab active" : "tab"}
               onClick={() => setMode("join")}
               type="button"
