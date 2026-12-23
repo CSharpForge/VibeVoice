@@ -26,6 +26,7 @@ Out of scope: accounts, persistence, recording, hosting LiveKit itself. Moderati
 | PRV-7 | The room key MUST NOT be sent to the server except in the token request body. It lives in the URL fragment. | review |
 | PRV-8 | A public privacy notice at `/privacy` MUST describe what is not stored, what is processed, and what servers log, and MUST name Cloudflare as the proxy for the website (it terminates TLS and so sees the join request, room key included) and its Web Analytics script. | B |
 | PRV-9 | LiveKit logs at `warn` and container logs are size-capped so IPs and timestamps rotate out quickly. | review (deploy settings) |
+| PRV-10 | The Content-Security-Policy MUST limit the browser's connections to this site and the configured LiveKit server, and MUST NOT allow inline styles. | U, B |
 
 ## 3. Configuration
 
@@ -166,7 +167,7 @@ These are requirements above that the implementation does not (fully) meet; they
 | GAP-6 | No end-to-end media encryption; LiveKit server can see media. Now stated in the README, the privacy notice and the home page. Accepted: the operator runs both the app and LiveKit (decision 2026-12-15). | PRV |
 | GAP-7 | ~~No moderation~~ — fixed: host controls (§8.4). Guests still have full publish rights while in the room. | TOK-6 |
 | GAP-8 | ~~500 responses lack `Cache-Control: no-store`~~ — fixed. | TOK-9 |
-| GAP-9 | ~~No security headers~~ — fixed in `next.config.ts` (CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy `no-referrer`, Permissions-Policy). | PRV-7 |
+| GAP-9 | ~~No security headers~~ — fixed in `proxy.ts` (CSP) and `next.config.ts` (X-Frame-Options, X-Content-Type-Options, Referrer-Policy `no-referrer`, Permissions-Policy). | PRV-7 |
 | GAP-10 | ~~`npm start` runs `next start`~~ — fixed: it copies `public/` and `.next/static/` into the standalone output and runs `node .next/standalone/server.js`. | DEP-1 |
 
 | GAP-11 | The origin answered `natuvella.com` directly on its public IP (checked 2026-12-15), bypassing Cloudflare and its rate limit. Fix on the server: the server setup notes. Open until done there. | DEP-5, TOK-10 |
