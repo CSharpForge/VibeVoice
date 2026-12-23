@@ -16,7 +16,7 @@ Private, ephemeral voice rooms for a self-hosted LiveKit OSS deployment.
 - Calls are encrypted in transit but not end-to-end encrypted: the LiveKit server can technically access media while relaying it.
 - The room key is sent to the app only in the token request body (never in the URL the server sees); it is used to derive the private room name and is not stored or logged.
 
-A public notice lives at `/privacy`. Set `PRIVACY_CONTACT` (an email address) in the app's environment to show a contact line on it. The reverse proxy's default logrotate keeps access logs about 5 weeks and error logs about 10 weeks, which is what the notice states (change the notice if you change that); LiveKit logs at `warn` and container logs are size-capped.
+A public notice lives at `/privacy` and the terms of use at `/terms`. Both name who runs the site: if you host your own copy, change `lib/operator.ts` and review both texts. `PRIVACY_CONTACT` (an email address) in the app's environment replaces the contact address. The reverse proxy's default logrotate keeps access logs about 5 weeks and error logs about 10 weeks, which is what the notice states (change the notice if you change that); LiveKit logs at `warn` and container logs are size-capped.
 
 The app still depends on your infrastructure. Disable or minimize ingress, proxy, and LiveKit logs if IP addresses and timestamps are also considered sensitive in your threat model.
 
