@@ -24,9 +24,10 @@ Out of scope: accounts, persistence, recording, hosting LiveKit itself. Moderati
 | PRV-5 | The app's own code MUST NOT load remote fonts, CDNs, analytics, or other third-party runtime assets. Exception (decision 2026-12-16): Cloudflare Web Analytics, which Cloudflare injects at the edge on the proxied production site; it MUST stay disclosed on `/privacy` (PRV-8). Its beacon sends the page address without query string or fragment, so the room key never reaches it. | B (network log), review |
 | PRV-6 | Responses carrying credentials (room key, token) MUST send `Cache-Control: no-store`. | A |
 | PRV-7 | The room key MUST NOT be sent to the server except in the token request body. It lives in the URL fragment. | review |
-| PRV-8 | A public privacy notice at `/privacy` MUST describe what is not stored, what is processed, and what servers log, and MUST name Cloudflare as the proxy for the website (it terminates TLS and so sees the join request, room key included) and its Web Analytics script. | B |
+| PRV-8 | A public privacy notice at `/privacy` MUST describe what is not stored, what is processed, and what servers log, and MUST name Cloudflare as the proxy for the website (it terminates TLS and so sees the join request, room key included) and its Web Analytics script. It MUST also name who runs the site and from where (`lib/operator.ts`), and state the contact address, the legal grounds, where data is processed, people's rights with the one-month reply and the authority to complain to, how Do Not Track and Global Privacy Control are handled, the children's age limit and the date of the last change. | U, B |
 | PRV-9 | LiveKit logs at `warn` and container logs are size-capped so IPs and timestamps rotate out quickly. | review (deploy settings) |
 | PRV-10 | The Content-Security-Policy MUST limit the browser's connections to this site and the configured LiveKit server, and MUST NOT allow inline styles. | U, B |
+| PRV-11 | Public terms of use at `/terms`, linked from the home page footer and the join form, MUST name who runs the site, say that it is free, what is not allowed, how to report misuse and ask for a review, that emergency services cannot be reached, and that mandatory consumer rights stay. They MUST NOT name an applicable law or a registered company that the owner has not confirmed. | U, B |
 
 ## 3. Configuration
 

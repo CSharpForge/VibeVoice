@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { contactAddress, OPERATOR, OPERATOR_COUNTRY } from "@/lib/operator";
+
 export const metadata: Metadata = {
   title: "Privacy notice",
   description: "What Natuvella processes, what it keeps, and what it does not.",
@@ -12,7 +14,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default function PrivacyPage() {
-  const contact = process.env.PRIVACY_CONTACT?.trim();
+  const contact = contactAddress();
 
   return (
     <main className="app-shell">
@@ -24,6 +26,16 @@ export default function PrivacyPage() {
         <p className="note">
           Natuvella is built to keep as little as possible. This page says
           plainly what that means, including the parts that are not zero.
+        </p>
+
+        <p className="note">Last updated: December 23, 2026</p>
+
+        <h2>Who we are</h2>
+        <p>
+          Natuvella is run by {OPERATOR}, based in {OPERATOR_COUNTRY}. We decide
+          how and why the data described here is used, which makes us the
+          &ldquo;controller&rdquo; under EU and UK law. You can reach us at{" "}
+          <a href={`mailto:${contact}`}>{contact}</a>.
         </p>
 
         <h2>What we do not keep</h2>
@@ -126,38 +138,84 @@ export default function PrivacyPage() {
           everything after <code>?</code> or <code>#</code> removed, so it can
           include a room id but never the room key. It uses no cookies or other
           browser storage and does not follow you across sites. Cloudflare does
-          not add it for visitors from the EU. Cloudflare keeps the detailed
+          not add it for visitors from the EU, the EEA, the UK and Switzerland. Cloudflare keeps the detailed
           measurements for seven days and then only a reduced summary.
         </p>
 
-        <h2>Who runs it</h2>
+        <h2>Who else is involved</h2>
         <p>
-          The application and the media server run on infrastructure operated by
-          the site owner. Apart from Cloudflare, described above, no third-party
-          service is used, and no third-party media, signalling or STUN/TURN
-          service at all, so call data and call connection metadata are not
-          sent to other companies. The hosting provider of the server can see
-          network-level traffic metadata, as with any hosted service.
+          The application and the media server run on our own server. Apart from
+          Cloudflare, described above, no third-party service is used, and no
+          third-party media, signalling or STUN/TURN service at all, so call
+          data and call connection metadata are not sent to other companies. As
+          with any website, internet providers on the way can see network-level
+          traffic metadata.
         </p>
 
-        <h2>Your rights and contact</h2>
+        <h2>Our legal grounds (EU, EEA and UK)</h2>
+        <ul>
+          <li>
+            <strong>Contract:</strong> to provide the room you create or join,
+            under our <Link href="/terms">terms of use</Link>.
+          </li>
+          <li>
+            <strong>Legitimate interests:</strong> to keep the service secure,
+            prevent abuse, fix faults and see overall how pages perform.
+          </li>
+          <li>
+            <strong>Legal obligation:</strong> when a law requires us to keep or
+            disclose information.
+          </li>
+        </ul>
+
+        <h2>Where data is processed</h2>
         <p>
-          Because nothing is tied to an account, we generally cannot look up or
-          delete data about a particular person. If you believe a server log
-          contains your data, or you have a question about this notice, contact
-          the operator
-          {contact ? (
-            <>
-              : <a href={`mailto:${contact}`}>{contact}</a>
-            </>
-          ) : (
-            "."
-          )}
+          Our server is in {OPERATOR_COUNTRY}, and Cloudflare may process data in
+          other countries. If you live in the EU, the EEA, the UK or
+          Switzerland, these countries may protect personal data less strictly
+          than your own.
         </p>
 
-        <p className="note">
-          If this notice changes, the updated version will be published on this
-          page.
+        <h2>Your rights</h2>
+        <p>
+          Wherever you live, you can ask for a copy of your personal data, ask us
+          to correct it, delete it, pause using it or send it to you in a common
+          file format, and object to how we use it. Write to{" "}
+          <a href={`mailto:${contact}`}>{contact}</a>. We reply within one month,
+          free of charge, and if we turn a request down we tell you why. Because
+          nothing is tied to an account, we usually cannot tell which log entries
+          are yours unless you give us details such as your IP address and the
+          time. If you email us, we keep the email for as long as we need it to
+          deal with your request.
+        </p>
+        <p>
+          You can also complain to the data protection authority where you live
+          or work: the{" "}
+          <a href="https://www.edpb.europa.eu/about-edpb/about-edpb/members_en">
+            EDPB lists the authorities
+          </a>{" "}
+          in the EU and EEA, and in the UK it is the ICO. In the US you can
+          contact your state attorney general.
+        </p>
+
+        <h2>Do Not Track and Global Privacy Control</h2>
+        <p>
+          We do not track you across other websites, do not let other companies
+          do so through Natuvella, and do not sell or share personal data. So the
+          site works the same whether or not your browser sends these signals.
+        </p>
+
+        <h2>Children</h2>
+        <p>
+          Natuvella is not directed to children under 16, and we do not knowingly
+          collect personal data from them. If you believe a child has given us
+          personal data, contact us and we will delete it.
+        </p>
+
+        <h2>Changes</h2>
+        <p>
+          When this notice changes, we publish the new version here and update the
+          date at the top.
         </p>
       </article>
     </main>

@@ -28,10 +28,15 @@ export function JoinCard({
       <h1>{heading}</h1>
       <p>
         Your name and key are used only to enter this LiveKit room. No account
-        is created.{" "}
-        <a href="/privacy" rel="noreferrer" target="_blank">
-          Privacy notice
+        is created. By joining you accept the{" "}
+        <a href="/terms" rel="noreferrer" target="_blank">
+          terms of use
         </a>
+        ; the{" "}
+        <a href="/privacy" rel="noreferrer" target="_blank">
+          privacy notice
+        </a>{" "}
+        says how your data is used.
       </p>
       <div className="form-stack">
         <div className="field">
