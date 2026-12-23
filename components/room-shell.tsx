@@ -1011,7 +1011,7 @@ export function RoomShell({
       <>
         <main className="app-shell">
           <RoomTopbar status="Room key required" />
-          <section className="stage">
+          <section className="stage stage-join">
             <JoinCard
               connecting={connectionState === "connecting"}
               displayName={displayName}

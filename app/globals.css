@@ -695,6 +695,11 @@ h1 {
   margin-top: 12px;
 }
 
+/* The join form decides the height, so a narrow window never cuts it off. */
+.stage.stage-join {
+  aspect-ratio: auto;
+}
+
 .join-card {
   width: min(520px, 100%);
   padding: 22px;

@@ -354,6 +354,7 @@ export function HomeShell() {
 
       <footer className="site-footer">
         <a href="/privacy">Privacy notice</a>
+        <a href="/terms">Terms of use</a>
         <span>Free and open source.</span>
         <a href={`${REPO_URL}/blob/main/LICENSE`} rel="license">
           MIT License
