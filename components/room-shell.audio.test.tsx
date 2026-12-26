@@ -243,10 +243,9 @@ describe("remote audio", () => {
     const mic = (live.micTrack = live.makeMicTrack());
     await joinRoom();
 
-    const toggle = await screen.findByRole("button", {
-      name: /turn off noise cancellation/i,
-    });
-    expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(await screen.findByRole("button", { name: /audio settings/i }));
+    const toggle = screen.getByRole("switch", { name: /noise cancellation/i });
+    expect(toggle).toBeChecked();
     // Raw capture (the browser's own suppression would double-process it).
     expect(setMicrophoneEnabled).toHaveBeenLastCalledWith(
       true,
@@ -260,13 +259,9 @@ describe("remote audio", () => {
 
     await userEvent.click(toggle);
     expect(mic.stopProcessor).toHaveBeenCalled();
-    expect(
-      screen.getByRole("button", { name: /turn on noise cancellation/i }),
-    ).toHaveAttribute("aria-pressed", "false");
+    expect(toggle).not.toBeChecked();
 
-    await userEvent.click(
-      screen.getByRole("button", { name: /turn on noise cancellation/i }),
-    );
+    await userEvent.click(toggle);
     await vi.waitFor(() => expect(mic.setProcessor).toHaveBeenCalledTimes(2));
   });
 
@@ -819,7 +814,7 @@ describe("remote audio", () => {
     it("switches the live microphone to the chosen device", async () => {
       live.micTrack = live.makeMicTrack();
       await joinRoom();
-      await userEvent.click(await screen.findByRole("button", { name: /audio devices/i }));
+      await userEvent.click(await screen.findByRole("button", { name: /audio settings/i }));
       const select = await screen.findByLabelText(/^microphone$/i);
       await screen.findByRole("option", { name: "USB microphone" });
 
@@ -831,7 +826,7 @@ describe("remote audio", () => {
 
     it("uses the chosen microphone the next time the mic is turned on", async () => {
       await joinRoom();
-      await userEvent.click(await screen.findByRole("button", { name: /audio devices/i }));
+      await userEvent.click(await screen.findByRole("button", { name: /audio settings/i }));
       await screen.findByRole("option", { name: "USB microphone" });
       await userEvent.selectOptions(screen.getByLabelText(/^microphone$/i), "mic-usb");
       // No mic track yet: nothing to switch, only remembered.
@@ -850,7 +845,7 @@ describe("remote audio", () => {
       live.micTrack = live.makeMicTrack();
       live.switchActiveDevice.mockRejectedValue(new Error("device busy"));
       await joinRoom();
-      await userEvent.click(await screen.findByRole("button", { name: /audio devices/i }));
+      await userEvent.click(await screen.findByRole("button", { name: /audio settings/i }));
       await screen.findByRole("option", { name: "USB microphone" });
       await userEvent.selectOptions(screen.getByLabelText(/^microphone$/i), "mic-usb");
 

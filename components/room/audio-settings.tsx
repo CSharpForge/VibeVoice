@@ -3,32 +3,48 @@
 import { Room } from "livekit-client";
 import { useEffect, useState } from "react";
 
-// Lets the listener pick which microphone and which speaker the call uses.
-// The choice lives only in this tab's memory and is not sent to anyone.
-// Devices are listed without asking for permission. Until the browser has
-// granted the microphone it hides them (blank ids), so only "System default"
-// is offered then, with a hint.
-export function DeviceMenu({
-  micId,
-  speakerId,
-  canChooseSpeaker,
-  onChooseMic,
-  onChooseSpeaker,
-}: {
-  // "" means the browser's default device.
+export type AudioSettingsProps = {
+  noiseCancellation: boolean;
+  // Chosen devices, "" for the browser's default one.
   micId: string;
   speakerId: string;
   // Speaker choice needs AudioContext.setSinkId (Chrome and Edge, not yet
   // Firefox or Safari); without it the speaker list is left out.
   canChooseSpeaker: boolean;
+  onToggleNoiseCancellation: () => void;
   onChooseMic: (deviceId: string) => void;
   onChooseSpeaker: (deviceId: string) => void;
-}) {
+};
+
+// Noise cancellation, and which microphone and speaker the call uses.
+// The choices live only in this tab's memory and are not sent to anyone.
+// Devices are listed without asking for permission. Until the browser has
+// granted the microphone it hides them (blank ids), so only "System default"
+// is offered then, with a hint.
+export function AudioSettings({
+  noiseCancellation,
+  micId,
+  speakerId,
+  canChooseSpeaker,
+  onToggleNoiseCancellation,
+  onChooseMic,
+  onChooseSpeaker,
+}: AudioSettingsProps) {
   const mics = useDevices("audioinput");
   const speakers = useDevices("audiooutput");
 
   return (
-    <div aria-label="Audio devices" className="device-menu" role="group">
+    <>
+      <label className="switch-row">
+        <span>Noise cancellation</span>
+        <input
+          checked={noiseCancellation}
+          className="switch"
+          onChange={onToggleNoiseCancellation}
+          role="switch"
+          type="checkbox"
+        />
+      </label>
       <DeviceSelect
         devices={mics}
         label="Microphone"
@@ -45,7 +61,7 @@ export function DeviceMenu({
       ) : (
         <p className="note">This browser can&apos;t switch speakers. Use your system settings.</p>
       )}
-    </div>
+    </>
   );
 }
 

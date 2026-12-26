@@ -123,12 +123,34 @@ describe("room UI", () => {
     render(<HomeShell />);
     await userEvent.click(screen.getByRole("button", { name: /create private/i }));
     await userEvent.click(
-      await screen.findByRole("button", { name: /copy link with key/i }),
+      await screen.findByRole("button", { name: /copy invite/i }),
     );
 
     expect(writeText).toHaveBeenCalledWith(
       `${window.location.origin}/room/room_123456#key=key_123456789012345`,
     );
+  });
+
+  it("shows the separate link and key when copying is not possible", async () => {
+    Object.assign(navigator, {
+      clipboard: { writeText: vi.fn().mockRejectedValue(new Error("denied")) },
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ roomId: "room_123456", roomKey: "key_123456789012345" }),
+      }),
+    );
+
+    render(<HomeShell />);
+    await userEvent.click(screen.getByRole("button", { name: /create private/i }));
+    const separate = (await screen.findByText(/link and key separately/i)).closest("details");
+    expect(separate).not.toHaveAttribute("open");
+    await userEvent.click(screen.getByRole("button", { name: /copy invite/i }));
+
+    expect(await screen.findByText(/couldn't copy/i)).toBeInTheDocument();
+    expect(separate).toHaveAttribute("open");
   });
 
   it("joins from a pasted link that already carries the key", async () => {

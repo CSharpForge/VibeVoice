@@ -1,4 +1,4 @@
-import { Crown, Mic, MicOff, MonitorUp, UserX } from "lucide-react";
+import { Check, Crown, Link2, Lock, LockOpen, Mic, MicOff, MonitorUp, UserX } from "lucide-react";
 import { useState } from "react";
 
 export type ParticipantView = {
@@ -19,6 +19,12 @@ export function ParticipantsPanel({
   canModerate,
   onMute,
   onRemove,
+  linkCopied,
+  onCopyInvite,
+  isHost,
+  locked,
+  lockDisabled,
+  onToggleLock,
 }: {
   participants: ParticipantView[];
   // Local-only level for each person's voice, in percent (100 = normal).
@@ -28,6 +34,14 @@ export function ParticipantsPanel({
   canModerate: boolean;
   onMute: (identity: string) => void;
   onRemove: (identity: string) => void;
+  // True for a moment after the invite link was copied.
+  linkCopied: boolean;
+  onCopyInvite: () => void;
+  // Only the host sees the lock button.
+  isHost: boolean;
+  locked: boolean;
+  lockDisabled: boolean;
+  onToggleLock: () => void;
 }) {
   // Removing takes a second click, so a slip does not throw someone out.
   const [confirming, setConfirming] = useState<string | null>(null);
@@ -37,6 +51,34 @@ export function ParticipantsPanel({
       <div className="panel-title">
         <span>People</span>
         <span>{participants.length}</span>
+      </div>
+      <div className="people-actions">
+        <button
+          aria-label={linkCopied ? "Link copied" : "Copy invite link (includes key)"}
+          className="button secondary"
+          onClick={onCopyInvite}
+          title="Copies a link that lets anyone who has it join"
+          type="button"
+        >
+          {linkCopied ? <Check size={16} /> : <Link2 size={16} />}
+          {linkCopied ? "Link copied" : "Invite"}
+        </button>
+        {isHost ? (
+          <button
+            className="button secondary"
+            disabled={lockDisabled}
+            onClick={onToggleLock}
+            title={
+              locked
+                ? "Nobody new can join. Unlock to let people in."
+                : "Lock the room so nobody new can join"
+            }
+            type="button"
+          >
+            {locked ? <Lock size={16} /> : <LockOpen size={16} />}
+            {locked ? "Unlock room" : "Lock room"}
+          </button>
+        ) : null}
       </div>
       <div className="participant-list">
         {participants.map((participant) => {
