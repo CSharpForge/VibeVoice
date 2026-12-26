@@ -80,9 +80,9 @@ Out of scope: accounts, persistence, recording, hosting LiveKit itself. Moderati
 | ID | Requirement | Verification |
 |----|-------------|--------------|
 | HOME-1 | Shows Create and Join tabs; Create is the default. | B |
-| HOME-2 | "Create private room" calls `/api/rooms` and displays the room link and the room key as separate, individually copyable values. | B/U |
+| HOME-2 | "Create private room" calls `/api/rooms` and shows "Open room" and "Copy invite" first; the room link and the room key stay available as separate, individually copyable values under "Share link and key separately", closed by default. If copying fails, a notice says so and that part opens. | B/U |
 | HOME-3 | An "Open room" action navigates to `/room/<roomId>` carrying the key to the room page. | B/U (see GAP-1) |
-| HOME-2a | A "Copy link with key" button copies `<room link>#key=<key>`; the key sits in the fragment, so the room page pre-fills it (JOIN-2). The plain room link stays keyless (ROOM-3). | B/U |
+| HOME-2a | A "Copy invite" button copies `<room link>#key=<key>`; the key sits in the fragment, so the room page pre-fills it (JOIN-2). The plain room link stays keyless (ROOM-3). | B/U |
 | HOME-4 | Join tab: user pastes a room link and key; the key field MAY be left empty when the link carries `#key=`; no key anywhere → notice "Paste the room key before joining."; invalid URL → "Paste a valid room link."; otherwise navigates to the room page with the key. | B/U |
 | HOME-5 | Creation failure shows an error notice and re-enables the button. | B |
 | HOME-6 | The top bar shows a live count of open rooms and the people in them ("2 rooms · 5 people live now", "No rooms open right now"), from `GET /api/stats`. It refreshes every 15 seconds while the tab is visible and right away when it is shown again; it is hidden until the first answer and whenever the count is unavailable. | U/B |
@@ -106,15 +106,17 @@ Out of scope: accounts, persistence, recording, hosting LiveKit itself. Moderati
 |----|-------------|--------------|
 | LIVE-1 | After connect, the microphone is enabled by default and audio playback is started. | M |
 | LIVE-1a | The microphone stays off, and its button looks unavailable, until the browser has granted microphone permission. Pressing it while blocked repeats the "Microphone is blocked" reminder. When the permission becomes granted (watched through the Permissions API), the mic turns on by itself and the reminder clears. Browsers that cannot report the permission keep the click-to-enable behaviour. | B/U |
-| LIVE-1b | Each other participant has a volume slider (0 to 200 %, default 100 %) in the People list. It changes only what that listener hears of that person's voice, is not sent to anyone, and resets when the listener leaves. Voices play through Web Audio (a gain node per voice) so they can be louder than 100 %; deafen still silences everything and restores the chosen level afterwards. The shared screen's sound has its own "Mute stream sound" button, only shown while a share has sound, and is not affected by the slider. | B/U |
+| LIVE-1b | Each other participant has a volume slider (0 to 200 %, default 100 %) in the People list. It changes only what that listener hears of that person's voice, is not sent to anyone, and resets when the listener leaves. Voices play through Web Audio (a gain node per voice) so they can be louder than 100 %; deafen still silences everything and restores the chosen level afterwards. The shared screen's sound has its own "Mute stream sound" button on the shared screen, next to its full-screen button, only shown while a share has sound (and always visible while muted), and is not affected by the slider. | B/U |
 | LIVE-2 | Participant list shows every participant with name, "(you)" marker for self, a speaking indicator, and a screen-share indicator. | M |
 | LIVE-3 | Mute toggle enables/disables the microphone and reflects state in label and style. | M |
-| LIVE-4 | Screen-share toggle starts/stops sharing (with audio); the shared track is shown on the stage for all participants; otherwise an empty-state message is shown. Closing the browser's screen picker without choosing changes nothing and shows no message; any other failure says "Couldn't start screen sharing. Try again." and the call goes on. | M, U |
+| LIVE-4 | Screen-share toggle starts/stops sharing (with audio); the shared track is shown on the stage for all participants; otherwise everyone in the call is shown as a tile that lights up while they speak and marks a microphone that is off. Closing the browser's screen picker without choosing changes nothing and shows no message; any other failure says "Couldn't start screen sharing. Try again." and the call goes on. | M, U |
 | LIVE-4a | One screen share per room at a time. Right after a share starts, the page calls `POST /api/screen-share` `{ roomId, roomKey, token }` with its LiveKit token. The server checks the token's identity and signature for that room (else 403), keeps the caller's share and stops every other share in the room, sound included, with a server mute through LiveKit's server API; if the caller's own share is no longer live it does nothing (409). Requests for one room run one at a time in the app server, so two people starting at once leave exactly one share. The person whose share was stopped sees "<name> started sharing, so your screen share stopped.", their capture ends and the share button goes back to start. Everyone's stage shows the newest live share and never goes blank while one is still live. | U |
 | LIVE-5 | Remote audio tracks are attached on subscribe and removed on unsubscribe. | M |
-| LIVE-8 | A "Copy invite link (includes key)" control in the call controls copies `<origin>/room/<roomId>#key=<key>` and briefly shows "Link copied". | B/U |
-| LIVE-9 | A noise-cancellation toggle (on by default) in the call controls runs the microphone through RNNoise (`@sapphi-red/web-noise-suppressor`, an AudioWorklet loaded from this app's own origin) before it is sent, which handles clicks and keystrokes far better than the browser's built-in suppression. The mic is captured with echo cancellation and auto-gain but without the browser's noise suppression, which is used only as a fallback when RNNoise cannot run. Toggling applies to the live mic track, or on next unmute if there is none. Processing happens on the user's device. | B/U |
-| LIVE-10 | An "Audio devices" button in the call controls opens a menu to choose the microphone and, where the browser can (`AudioContext.setSinkId`: Chrome, Edge), the speaker. A chosen microphone switches the live track through LiveKit (`switchActiveDevice`, noise cancellation kept) or is used the next time the mic is turned on, and is kept through every restart of the mic track. A chosen speaker moves every voice (the Web Audio context) and the screen share's sound (its element). The choice lives in the tab's memory only; a failed switch says so and keeps the previous device. | U, B |
+| LIVE-8 | A "Copy invite link (includes key)" "Invite" control at the top of the People list copies `<origin>/room/<roomId>#key=<key>` and briefly shows "Link copied". | B/U |
+| LIVE-9 | A noise-cancellation switch (on by default) in the "Audio settings" menu runs the microphone through RNNoise (`@sapphi-red/web-noise-suppressor`, an AudioWorklet loaded from this app's own origin) before it is sent, which handles clicks and keystrokes far better than the browser's built-in suppression. The mic is captured with echo cancellation and auto-gain but without the browser's noise suppression, which is used only as a fallback when RNNoise cannot run. Toggling applies to the live mic track, or on next unmute if there is none. Processing happens on the user's device. | B/U |
+| LIVE-10 | An "Audio settings" button in the call controls opens a menu, closed by its button, Escape or a press elsewhere, to switch noise cancellation (LIVE-9) and choose the microphone and, where the browser can (`AudioContext.setSinkId`: Chrome, Edge), the speaker. A chosen microphone switches the live track through LiveKit (`switchActiveDevice`, noise cancellation kept) or is used the next time the mic is turned on, and is kept through every restart of the mic track. A chosen speaker moves every voice (the Web Audio context) and the screen share's sound (its element). The choice lives in the tab's memory only; a failed switch says so and keeps the previous device. | U, B |
+| LIVE-11 | The call controls hold only microphone, deafen, screen share (where supported), audio settings and leave. Normal states are neutral; red means the microphone or hearing is off. | U, B |
+| LIVE-12 | The room page is one screen high; the People list and the chat scroll inside themselves. Up to 1020 px wide, People and Chat take turns below the call, picked with two buttons; Chat shows how many messages arrived while it was hidden. | U, B |
 | LIVE-6 | Leave disconnects and returns to the pre-join form, with chat, volumes, deafen and stream mute reset. Unmounting the page disconnects. | M, U |
 | LIVE-7 | A deliberate server-initiated disconnect (participant removed, room deleted, same identity joined elsewhere) returns the UI to idle and clears participants and screen. | M |
 | LIVE-7a | A lost connection (the client's network or the server going away, including a server restart) does not leave the room: the room view, chat, volumes and deafen stay, a "Connection lost. Reconnecting…" banner counts down, and the mic, screen-share and send controls are disabled. Reconnects are retried for 10 minutes from the drop, first by LiveKit itself (`reconnectPolicy`, resuming the same session) and, if it gives up early, by joining again with a fresh token. After 10 minutes the join form shows "The connection to the room was lost for 10 minutes…" and the session is kept, so a refresh tries again. | B/U |
@@ -128,15 +130,16 @@ Out of scope: accounts, persistence, recording, hosting LiveKit itself. Moderati
 | CHAT-2 | Outgoing messages are trimmed; empty messages are not sent; input max length is 500. | B/M |
 | CHAT-3 | Incoming messages on other topics, empty, or >500 chars are ignored. | M |
 | CHAT-4 | Own messages are shown as "You"; others by display name. History exists only in memory and is cleared when the person leaves the room (on purpose, by a final disconnect, or after 10 minutes without a connection) or reloads. A message that could not be sent stays in the input and "Message not sent. Try again." is shown. Only the last 200 messages are kept (`lib/chat.ts`), so a flood cannot slow down or exhaust anyone's tab. | U/B |
-| CHAT-5 | Message text MUST be rendered as plain text (no HTML injection). | B |
+| CHAT-5 | Message text MUST be rendered as plain text (no HTML injection). `http(s)` addresses in it become links that show the full address and open in a new tab without referrer or opener; addresses with a user name in them and any other scheme stay text (`lib/links.ts`). | U, B |
 | CHAT-6 | Each browser allows every sender a burst of 5 messages, then one per second (`lib/chat.ts`). Incoming messages past that are dropped; our own are not sent, stay in the input, and "You're sending messages too fast. Wait a moment." is shown. | U |
+| CHAT-7 | The chat follows new messages. Someone who scrolled up stays where they are and gets a "New messages" button; sending a message returns to the end. | U, B |
 
 ### 8.4 Host controls (moderation)
 
 | ID | Requirement | Verification |
 |----|-------------|--------------|
-| MOD-1 | There is no host link or host key. The home page shows "Open room" (`/room/<id>#key=<key>`), the same link as "Copy link with key". A pasted old host link (`&host=…`) joins as a normal link. | U/B |
-| MOD-2 | Everyone sees a crown next to the host. Only the host sees a lock button in the call controls and, next to everyone else, "Mute" (disabled while their mic is off) and "Remove" (needs a second click on "Remove?"). | U/B |
+| MOD-1 | There is no host link or host key. The home page shows "Open room" (`/room/<id>#key=<key>`), the same link as "Copy invite". A pasted old host link (`&host=…`) joins as a normal link. | U/B |
+| MOD-2 | Everyone sees a crown next to the host. Only the host sees a "Lock room" button at the top of the People list and, next to everyone else, "Mute" (disabled while their mic is off) and "Remove" (needs a second click on "Remove?"). | U/B |
 | MOD-3 | `POST /api/moderate` `{ roomId, roomKey, token, action, identity? }` with `action` one of claim, lock, unlock, remove, mute. `token` is the caller's LiveKit token for this room, which proves who they are. lock, unlock, remove and mute need the caller to be the room's host. Not the host, or no valid token → 403; bad input, an identity outside the room or the caller themselves as target → 400; empty room → 404; all with `no-store`. It uses LiveKit's server API; no client gets admin rights. | A |
 | MOD-4 | The host, the lock and the removed identities (last 100) live in the LiveKit room's metadata, in LiveKit's memory, and are gone when the room is. Every tab shows "Room locked" in the top bar while it is locked. | A/B |
 | MOD-5 | Remove records the identity first, then disconnects them. The removed person sees "The host removed you from this room." and their session is cleared. If they come back with their old token, the host's tab removes them again; a fresh join gets a new identity, or nothing while the room is locked. | A/U |
@@ -173,7 +176,24 @@ These are requirements above that the implementation does not (fully) meet; they
 
 | GAP-11 | The origin answered `natuvella.com` directly on its public IP (checked 2026-12-15), bypassing Cloudflare and its rate limit. Fix on the server: the server setup notes. Open until done there. | DEP-5, TOK-10 |
 
-## 11. Test report (2026-12-16)
+## 11. Test report (2026-12-26)
+
+Environment: production build (`npm start` layout), LiveKit OSS v1.13.11 in Docker (`--dev`), Chrome on Linux
+(listen-only) in a call with headless Chrome using fake microphone and screen devices.
+
+| Check | Result |
+|-------|--------|
+| lint, `tsc --noEmit`, build, `npm test` (149 tests) | pass |
+| LIVE-11, LIVE-10 | pass: five controls in one row at 360, 390, 693, 1280 and 1440 px; the menu closes on Escape and fits at 360x640 and 844x390 |
+| LIVE-9 | pass: switched off and on with a live microphone, no error shown |
+| LIVE-1b, LIVE-4 | pass: tiles light up while speaking; the stream sound button silences only the shared screen |
+| LIVE-12 | pass: 12 messages counted on the Chat button while People was shown, cleared on opening |
+| CHAT-5, CHAT-7 | pass: `https` address linked, `<b>` and `javascript:` left as text; a reader who scrolled up kept their place and got "New messages" |
+| MOD-2, LIVE-8 | pass: lock from the People list shows "Room locked" for both; Invite shows "Link copied" |
+
+Not covered: real phones, Safari and Firefox.
+
+## 12. Test report (2026-12-16)
 
 Environment: Node 26, Next.js 16.4.6 (`next dev`), LiveKit OSS v1.13.11 in Docker (`--dev`), Chrome on Linux
 with two tabs (host and guest, both listen-only because this Chrome has no microphone permission for the
@@ -195,7 +215,7 @@ devices, driven over the DevTools protocol.
 | CHAT-6 | pass — 5 quick messages go out, the 6th stays in the input with the warning and the host received exactly 5; a second later it sends and the warning clears (cleared after a fix in this run) |
 | LIVE-10 | pass — without permission the menu offers only "System default" with "Allow the microphone to choose a device." (blank entries hidden after a fix in this run); with fake devices it lists Fake Audio Input 1/2 and Output 1/2, switching the mic gets the chosen device with noise cancellation still on, and the speaker switches without error |
 
-## 12. Test report (2026-12-15)
+## 13. Test report (2026-12-15)
 
 Environment: Node 24, Next.js 16.4.6 (`next dev` for the in-room checks, `next build` for the build),
 LiveKit OSS v1.13.11 in Docker (`--dev`), Chrome on Linux with two tabs (Alice and Bob) joined listen-only.
@@ -227,7 +247,7 @@ screen-share logic; `components/room/` holds the presentational parts (top bar, 
 dialog, people, call controls, chat, reconnect banner, screen viewer) and two hooks, `useRemoteAudio`
 (voices, volumes, deafen, stream sound) and `useMicPermission`.
 
-## 13. Earlier test report (2026-11-26)
+## 14. Earlier test report (2026-11-26)
 
 Kept for history; several failures listed here were fixed since (see §10).
 

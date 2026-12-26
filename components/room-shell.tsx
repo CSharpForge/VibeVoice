@@ -1,6 +1,5 @@
 "use client";
 
-import { MonitorUp } from "lucide-react";
 import {
   type AudioCaptureOptions,
   DisconnectReason,
@@ -54,6 +53,8 @@ import { type ParticipantView, ParticipantsPanel } from "./room/participants-pan
 import { ReconnectBanner } from "./room/reconnect-banner";
 import { RoomTopbar } from "./room/room-topbar";
 import { ScreenTrack } from "./room/screen-track";
+import { type SidePanel, SidePanelTabs } from "./room/side-panel-tabs";
+import { VoiceTiles } from "./room/voice-tiles";
 import { useMicPermission } from "./room/use-mic-permission";
 import { useRemoteAudio } from "./room/use-remote-audio";
 
@@ -118,6 +119,11 @@ export function RoomShell({
   const [error, setError] = useState("");
   const [participants, setParticipants] = useState<ParticipantView[]>([]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  // Narrow screens show one side panel at a time, picked with tabs; wide ones
+  // show both. Unread counts chat that arrived while the chat was not shown.
+  const [sidePanel, setSidePanel] = useState<SidePanel>("people");
+  const sidePanelRef = useRef<SidePanel>("people");
+  const [unread, setUnread] = useState(0);
   // Incoming chat per sender, and our own, so nobody can flood the room.
   const [chatLimits] = useState(() => ({
     incoming: createChatRateLimiter(),
@@ -435,6 +441,8 @@ export function RoomShell({
     setSharing(false);
     setParticipants([]);
     setMessages([]);
+    showSidePanel("people");
+    setUnread(0);
     chatLimits.incoming.reset();
     chatLimits.outgoing.reset();
     window.clearTimeout(hostClaimTimerRef.current);
@@ -586,6 +594,11 @@ export function RoomShell({
             mine: false,
           }),
         );
+        // Matches the width where globals.css starts showing both panels.
+        const bothShown = window.matchMedia?.("(min-width: 1021px)").matches;
+        if (sidePanelRef.current !== "chat" && !bothShown) {
+          setUnread((current) => current + 1);
+        }
       })
       .on(RoomEvent.SignalReconnecting, beginOutage)
       .on(RoomEvent.Reconnecting, beginOutage)
@@ -619,6 +632,14 @@ export function RoomShell({
         }
         setConnectionState("idle");
       });
+  }
+
+  function showSidePanel(panel: SidePanel) {
+    sidePanelRef.current = panel;
+    setSidePanel(panel);
+    if (panel === "chat") {
+      setUnread(0);
+    }
   }
 
   function showStage() {
@@ -1038,32 +1059,21 @@ export function RoomShell({
 
   return (
     <>
-      <main className="app-shell">
+      <main className="app-shell in-room">
         <RoomTopbar
           status={roomState.locked ? "Room locked" : "Ephemeral room active"}
         />
-        <section className="room-layout">
-          <ParticipantsPanel
-            canModerate={isHost && !reconnecting}
-            onMute={(identity) => void moderate("mute", identity)}
-            onRemove={(identity) => void moderate("remove", identity)}
-            onVolumeChange={audio.setVolume}
-            participants={participants}
-            volumes={audio.volumes}
-          />
-
-          <section className="stage" aria-label="Screen share stage">
+        <section className="room-layout" data-panel={sidePanel}>
+          <section className="stage" aria-label="Call stage">
             {screenTrack ? (
-              <ScreenTrack track={screenTrack} />
+              <ScreenTrack
+                audioMuted={audio.streamMuted}
+                hasAudio={audio.streamHasAudio}
+                onToggleAudio={audio.toggleStreamMute}
+                track={screenTrack}
+              />
             ) : (
-              <div className="empty-stage">
-                <MonitorUp size={42} />
-                <h2>No screen is being shared.</h2>
-                <p>
-                  Voice is live. Start screen sharing when you want the room to
-                  focus on what you are working on.
-                </p>
-              </div>
+              <VoiceTiles participants={participants} />
             )}
 
             {reconnectDeadline !== null ? (
@@ -1091,35 +1101,50 @@ export function RoomShell({
               canChooseSpeaker={speakerChoosable}
               canShare={canShare}
               deafened={audio.deafened}
-              isHost={isHost}
-              linkCopied={linkCopied}
-              locked={roomState.locked}
               micAllowed={micAllowed}
               micId={micId}
               muted={muted}
               noiseCancellation={noiseCancellation}
               onChooseMic={(deviceId) => void chooseMic(deviceId)}
               onChooseSpeaker={(deviceId) => void chooseSpeaker(deviceId)}
-              onCopyInvite={() => void copyInviteLink()}
               onLeave={() => void leaveRoom()}
               onToggleDeafen={audio.toggleDeafen}
-              onToggleLock={() => void moderate(roomState.locked ? "unlock" : "lock")}
               onToggleMute={() => void toggleMute()}
               onToggleNoiseCancellation={() => void toggleNoiseCancellation()}
               onToggleScreenShare={() => void toggleScreenShare()}
-              onToggleStreamMute={audio.toggleStreamMute}
               reconnecting={reconnecting}
               sharing={sharing}
               speakerId={speakerId}
-              streamHasAudio={audio.streamHasAudio}
-              streamMuted={audio.streamMuted}
             />
           </section>
+
+          <SidePanelTabs
+            onSelect={showSidePanel}
+            peopleCount={participants.length}
+            selected={sidePanel}
+            unread={unread}
+          />
+
+          <ParticipantsPanel
+            canModerate={isHost && !reconnecting}
+            isHost={isHost}
+            linkCopied={linkCopied}
+            lockDisabled={reconnecting}
+            locked={roomState.locked}
+            onCopyInvite={() => void copyInviteLink()}
+            onMute={(identity) => void moderate("mute", identity)}
+            onRemove={(identity) => void moderate("remove", identity)}
+            onToggleLock={() => void moderate(roomState.locked ? "unlock" : "lock")}
+            onVolumeChange={audio.setVolume}
+            participants={participants}
+            volumes={audio.volumes}
+          />
 
           <ChatPanel
             disabled={reconnecting}
             messages={messages}
             onSend={sendMessage}
+            selected={sidePanel === "chat"}
           />
         </section>
       </main>

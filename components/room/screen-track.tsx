@@ -1,6 +1,6 @@
 "use client";
 
-import { Maximize, Minimize } from "lucide-react";
+import { Maximize, Minimize, Volume2, VolumeX } from "lucide-react";
 import type { LocalTrack, RemoteTrack } from "livekit-client";
 import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from "react";
 
@@ -12,9 +12,20 @@ import {
   type ZoomState,
 } from "../../lib/zoom";
 
-// The shared screen on the stage: wheel/pinch zoom, drag to pan, and a
-// full-screen (or, where the browser refuses, maximized) view.
-export function ScreenTrack({ track }: { track: LocalTrack | RemoteTrack }) {
+// The shared screen on the stage: wheel/pinch zoom, drag to pan, a full-screen
+// (or, where the browser refuses, maximized) view, and a mute for its sound.
+export function ScreenTrack({
+  track,
+  hasAudio,
+  audioMuted,
+  onToggleAudio,
+}: {
+  track: LocalTrack | RemoteTrack;
+  // The sound button only shows while the shared screen has sound.
+  hasAudio: boolean;
+  audioMuted: boolean;
+  onToggleAudio: () => void;
+}) {
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const pointersRef = useRef(new Map<number, { x: number; y: number }>());
@@ -177,6 +188,7 @@ export function ScreenTrack({ track }: { track: LocalTrack | RemoteTrack }) {
 
   const zoomed = zoom.scale > MIN_ZOOM;
   const expanded = fullscreen || maximized;
+  const audioLabel = audioMuted ? "Unmute stream sound" : "Mute stream sound";
 
   return (
     <div
@@ -197,7 +209,8 @@ export function ScreenTrack({ track }: { track: LocalTrack | RemoteTrack }) {
           transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.scale})`,
         }}
       />
-      <div className="stage-controls">
+      {/* Stays visible while the sound is off, so silence is never a riddle. */}
+      <div className={hasAudio && audioMuted ? "stage-controls pinned" : "stage-controls"}>
         {zoomed ? (
           <button
             aria-label="Reset zoom"
@@ -206,6 +219,17 @@ export function ScreenTrack({ track }: { track: LocalTrack | RemoteTrack }) {
             type="button"
           >
             {Math.round(zoom.scale * 100)}%
+          </button>
+        ) : null}
+        {hasAudio ? (
+          <button
+            aria-label={audioLabel}
+            className={audioMuted ? "off" : undefined}
+            onClick={onToggleAudio}
+            title={audioLabel}
+            type="button"
+          >
+            {audioMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}
           </button>
         ) : null}
         <button

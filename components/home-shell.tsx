@@ -102,6 +102,8 @@ export function HomeShell() {
   const [roomKey, setRoomKey] = useState("");
   const [isCreating, setIsCreating] = useState(false);
   const [notice, setNotice] = useState("");
+  // The link and key as two separate values, tucked away by default.
+  const [separateOpen, setSeparateOpen] = useState(false);
   const appName = process.env.NEXT_PUBLIC_APP_NAME ?? "Natuvella";
   const liveStats = useLiveStats();
 
@@ -133,7 +135,7 @@ export function HomeShell() {
     setNotice("");
     try {
       const url = new URL(joinUrl.trim());
-      // A link copied with "Copy link with key" already carries the key in its
+      // A link copied with "Copy invite" already carries the key in its
       // fragment, so the separate key field may stay empty.
       const fragment = new URLSearchParams(url.hash.slice(1));
       const key = roomKey.trim() || fragment.get("key")?.trim() || "";
@@ -155,9 +157,14 @@ export function HomeShell() {
     return `${created.joinUrl}#key=${encodeURIComponent(created.roomKey)}`;
   }
 
-  async function copy(value: string, label: string) {
-    await navigator.clipboard.writeText(value);
-    setNotice(`${label} copied.`);
+  async function copy(value: string, done: string) {
+    try {
+      await navigator.clipboard.writeText(value);
+      setNotice(done);
+    } catch {
+      setNotice("Couldn't copy. Select the text and copy it yourself.");
+      setSeparateOpen(true);
+    }
   }
 
   return (
@@ -252,71 +259,82 @@ export function HomeShell() {
           {mode === "create" ? (
             <div className="form-stack">
               <p className="note">
-                Room access is split into a link and a separate key. Share them
-                through different channels when you want a little more friction.
+                One click makes a room. Send the invite to your people: only
+                someone who has it can join.
               </p>
               <button
-                className="button"
+                className={room ? "button secondary" : "button"}
                 disabled={isCreating}
                 onClick={createPrivateRoom}
                 type="button"
               >
                 <Lock size={18} />
-                {isCreating ? "Creating room" : "Create private room"}
+                {isCreating
+                  ? "Creating room"
+                  : room
+                    ? "Create another room"
+                    : "Create private room"}
               </button>
 
               {room ? (
                 <div className="generated-room">
-                  <div className="field">
-                    <label>Room link</label>
-                    <div className="copy-line">
-                      <div className="mono">{room.joinUrl}</div>
-                      <button
-                        aria-label="Copy room link"
-                        className="button secondary"
-                        onClick={() => copy(room.joinUrl, "Room link")}
-                        type="button"
-                      >
-                        <Copy size={16} />
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="field">
-                    <label>Room key</label>
-                    <div className="copy-line">
-                      <div className="mono">{room.roomKey}</div>
-                      <button
-                        aria-label="Copy room key"
-                        className="button secondary"
-                        onClick={() => copy(room.roomKey, "Room key")}
-                        type="button"
-                      >
-                        <KeyRound size={16} />
-                      </button>
-                    </div>
-                  </div>
-
-                  <button
-                    className="button secondary"
-                    onClick={() =>
-                      copy(
-                        linkWithKey(room),
-                        "Link with key (anyone with it can join)",
-                      )
-                    }
-                    type="button"
-                  >
-                    <Link2 size={16} /> Copy link with key
-                  </button>
-
+                  <h2>Your room is ready</h2>
                   <a
                     className="button"
                     href={`/room/${room.roomId}#key=${encodeURIComponent(room.roomKey)}`}
                     title="The first person to join becomes the host: they can lock the room, mute or remove people"
                   >
-                    Open room
+                    <DoorOpen size={18} /> Open room
                   </a>
+                  <button
+                    className="button secondary"
+                    onClick={() =>
+                      copy(linkWithKey(room), "Invite copied. Anyone with it can join.")
+                    }
+                    type="button"
+                  >
+                    <Link2 size={16} /> Copy invite
+                  </button>
+
+                  <details
+                    className="share-separately"
+                    onToggle={(event) => setSeparateOpen(event.currentTarget.open)}
+                    open={separateOpen}
+                  >
+                    <summary>Share link and key separately</summary>
+                    <p className="note">
+                      Send them through different channels, so that one leaked
+                      message is not enough to get in.
+                    </p>
+                    <div className="field">
+                      <span className="field-label">Room link</span>
+                      <div className="copy-line">
+                        <div className="mono">{room.joinUrl}</div>
+                        <button
+                          aria-label="Copy room link"
+                          className="button secondary"
+                          onClick={() => copy(room.joinUrl, "Room link copied.")}
+                          type="button"
+                        >
+                          <Copy size={16} />
+                        </button>
+                      </div>
+                    </div>
+                    <div className="field">
+                      <span className="field-label">Room key</span>
+                      <div className="copy-line">
+                        <div className="mono">{room.roomKey}</div>
+                        <button
+                          aria-label="Copy room key"
+                          className="button secondary"
+                          onClick={() => copy(room.roomKey, "Room key copied.")}
+                          type="button"
+                        >
+                          <KeyRound size={16} />
+                        </button>
+                      </div>
+                    </div>
+                  </details>
                 </div>
               ) : null}
             </div>
@@ -348,7 +366,11 @@ export function HomeShell() {
             </div>
           )}
 
-          {notice ? <p className="note">{notice}</p> : null}
+          {notice ? (
+            <p className="note" role="status">
+              {notice}
+            </p>
+          ) : null}
         </div>
       </section>
 
