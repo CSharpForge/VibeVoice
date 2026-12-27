@@ -171,6 +171,12 @@ export default function PrivacyPage() {
             disclose information.
           </li>
         </ul>
+        <p>
+          We do not rely on your consent for anything on this page. If we ever
+          ask for it, you can withdraw your consent at any time by writing to us.
+          That does not affect what we did before. We make no automated decisions
+          about you that have legal or similarly significant effects.
+        </p>
 
         <h2>Where data is processed</h2>
         <p>

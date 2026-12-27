@@ -17,6 +17,8 @@ describe("legal pages", () => {
     for (const part of [
       "run by Cobaltwright, based in the United States",
       "IONOS hosts our mailbox",
+      "withdraw your consent",
+      "no automated decisions",
       "Our legal grounds",
       "within one month",
       "data protection authority",
@@ -33,6 +35,9 @@ describe("legal pages", () => {
     for (const part of [
       "run by Cobaltwright, based in the United States",
       "there is nothing to pay",
+      "stays yours",
+      "MIT License",
+      "for example when Natuvella or the law changes",
       "cannot reach emergency services",
       "tell you what we decided and why",
       "mandatory laws of the country or state where you live",

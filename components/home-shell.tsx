@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { REPO_URL } from "@/lib/operator";
 import { describeLiveStats, isLiveStats, type LiveStats } from "@/lib/stats";
 
 type CreatedRoom = {
@@ -19,8 +20,6 @@ type CreatedRoom = {
   roomKey: string;
   joinUrl: string;
 };
-
-const REPO_URL = "https://github.com/CSharpForge/VibeVoice";
 
 // How often the home page refreshes the live count while the tab is visible.
 const LIVE_STATS_INTERVAL_MS = 15_000;

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { contactAddress, OPERATOR, OPERATOR_COUNTRY } from "@/lib/operator";
+import { contactAddress, OPERATOR, OPERATOR_COUNTRY, REPO_URL } from "@/lib/operator";
 
 export const metadata: Metadata = {
   title: "Terms of use",
@@ -23,7 +23,7 @@ export default function TermsPage() {
           ← Back to Natuvella
         </Link>
         <h1>Terms of use</h1>
-        <p className="note">Last updated: December 23, 2026</p>
+        <p className="note">Last updated: December 27, 2026</p>
 
         <h2>Who we are</h2>
         <p>
@@ -73,6 +73,15 @@ export default function TermsPage() {
           address and we will look at it again.
         </p>
 
+        <h2>Who owns what</h2>
+        <p>
+          What you say, show or write in a room stays yours. We only pass it on to
+          the people in the room. The code of Natuvella is open source under the{" "}
+          <a href={`${REPO_URL}/blob/main/LICENSE`}>MIT License</a>, which says
+          what you may do with it. The rest of this site belongs to {OPERATOR} or
+          its licensors.
+        </p>
+
         <h2>What we do not promise</h2>
         <p>
           Natuvella is offered as it is. We do not promise that it is always
@@ -85,8 +94,11 @@ export default function TermsPage() {
 
         <h2>Changes</h2>
         <p>
-          When these terms change, we publish the new version here and update the
-          date at the top. It applies to rooms you create or join after that.
+          We can change these terms, for example when Natuvella or the law
+          changes. We then publish the new version here and update the date at the
+          top. It applies to rooms you create or join after that. If you do not
+          agree with it, please do not create or join rooms. There are no accounts,
+          so we cannot tell you about a change by email.
         </p>
       </article>
     </main>
