@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { contactAddress, OPERATOR, OPERATOR_COUNTRY } from "@/lib/operator";
+import { contactAddress, MAILBOX_HOST, OPERATOR, OPERATOR_COUNTRY } from "@/lib/operator";
 
 export const metadata: Metadata = {
   title: "Privacy notice",
@@ -28,7 +28,7 @@ export default function PrivacyPage() {
           plainly what that means, including the parts that are not zero.
         </p>
 
-        <p className="note">Last updated: December 23, 2026</p>
+        <p className="note">Last updated: December 27, 2026</p>
 
         <h2>Who we are</h2>
         <p>
@@ -145,11 +145,15 @@ export default function PrivacyPage() {
         <h2>Who else is involved</h2>
         <p>
           The application and the media server run on our own server. Apart from
-          Cloudflare, described above, no third-party service is used, and no
-          third-party media, signalling or STUN/TURN service at all, so call
-          data and call connection metadata are not sent to other companies. As
-          with any website, internet providers on the way can see network-level
-          traffic metadata.
+          Cloudflare, described above, no third-party service is used to run
+          them, and no third-party media, signalling or STUN/TURN service at
+          all, so call data and call connection metadata are not sent to other
+          companies. As with any website, internet providers on the way can see
+          network-level traffic metadata.
+        </p>
+        <p>
+          If you email us, {MAILBOX_HOST} hosts our mailbox, so it stores your
+          message.
         </p>
 
         <h2>Our legal grounds (EU, EEA and UK)</h2>
@@ -170,10 +174,10 @@ export default function PrivacyPage() {
 
         <h2>Where data is processed</h2>
         <p>
-          Our server is in {OPERATOR_COUNTRY}, and Cloudflare may process data in
-          other countries. If you live in the EU, the EEA, the UK or
-          Switzerland, these countries may protect personal data less strictly
-          than your own.
+          Our server is in {OPERATOR_COUNTRY}, and Cloudflare and{" "}
+          {MAILBOX_HOST} may process data in other countries. If you live in the
+          EU, the EEA, the UK or Switzerland, these countries may protect
+          personal data less strictly than your own.
         </p>
 
         <h2>Your rights</h2>
