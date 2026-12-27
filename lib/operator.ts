@@ -2,6 +2,8 @@
 export const OPERATOR = "Cobaltwright";
 export const OPERATOR_COUNTRY = "the United States";
 export const DEFAULT_CONTACT = "support@cobaltwright.com";
+/** The company that hosts the mailbox behind the contact address. */
+export const MAILBOX_HOST = "IONOS";
 
 /** Read at request time, so a deployment can set PRIVACY_CONTACT without rebuilding. */
 export function contactAddress() {

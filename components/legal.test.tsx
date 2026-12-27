@@ -16,6 +16,7 @@ describe("legal pages", () => {
     render(<PrivacyPage />);
     for (const part of [
       "run by Cobaltwright, based in the United States",
+      "IONOS hosts our mailbox",
       "Our legal grounds",
       "within one month",
       "data protection authority",
